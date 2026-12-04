@@ -13,6 +13,7 @@ Branch `nuzul` = upstream Kamra release (`main`) + `gulfotel/rebrand.py`.
 git fetch upstream main            # upstream = https://github.com/Kamra-PMS/kamra-pms
 git checkout nuzul && git merge upstream/main
 python3 gulfotel/rebrand.py        # idempotent; re-applies names, logos, colours, /pms
+(cd frontend && npm ci && npm run build)   # rebuild the bundled screens (kamra/public/frontend)
 git commit -am "Sync Kamra vX.Y.Z + rebrand" && git push
 ```
 Then on the Gulfotel server: `sudo /opt/kamra/install.sh update` (its `apps.json` points at
