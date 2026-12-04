@@ -93,7 +93,7 @@ export interface ShellContext {
 // fallback for Reservation: Handle Stays (kamra.api.create_booking / walk_in)
 const BOOKING_ROLES = [
   "Front Desk",
-  "Kamra Agent",
+  "Nuzul Agent",
   "Hotel Admin",
   "System Manager",
   "Administrator",
@@ -412,7 +412,7 @@ export default function AppShell() {
   const [property, setProperty] = useState(getCurrentProperty())
   const [demoMode, setDemoMode] = useState(false)
   const [build, setBuild] = useState<string | null>(null)
-  // co-branding: the hotel's name and logo on top, Kamra PMS kept beneath
+  // co-branding: the hotel's name and logo on top, Nuzul PMS kept beneath
   const [brand, setBrand] = useState<{ name: string | null; logo: string | null }>({ name: null, logo: null })
   const [navOpen, setNavOpen] = useState(false)
 
@@ -420,7 +420,7 @@ export default function AppShell() {
     getSiteInfo().then((info) => {
       setBuild(versionLabel(info))
       setBrand({ name: info.brand_name ?? null, logo: info.brand_logo ?? null })
-      document.title = info.brand_name ? `${info.brand_name} · Kamra PMS` : "Kamra PMS"
+      document.title = info.brand_name ? `${info.brand_name} · Nuzul PMS` : "Nuzul PMS"
     })
   }, [])
 
@@ -625,7 +625,7 @@ export default function AppShell() {
       {brand.name ? (
         <span className="min-w-0 leading-tight">
           <span className="block truncate text-sm font-semibold text-zinc-900">{brand.name}</span>
-          <span className="block text-[10px] font-semibold tracking-[0.2em] text-brand-600">KAMRA PMS</span>
+          <span className="block text-[10px] font-semibold tracking-[0.2em] text-brand-600">NUZUL PMS</span>
         </span>
       ) : (
         <span className="text-lg font-semibold tracking-tight text-zinc-900">
@@ -662,9 +662,9 @@ export default function AppShell() {
       {build ? (
         <p
           className="px-2.5 pt-2 text-[11px] text-zinc-400"
-          title={t("The Kamra version this site is running")}
+          title={t("The Nuzul version this site is running")}
         >
-          Kamra v{build}
+          Nuzul v{build}
         </p>
       ) : null}
     </>
@@ -683,7 +683,7 @@ export default function AppShell() {
             href="https://kamrapms.com"
             className="underline underline-offset-2 hover:text-black"
           >
-            {t("Get your own Kamra →")}
+            {t("Get your own Nuzul →")}
           </a>
         </div>
       )}

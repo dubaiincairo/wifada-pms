@@ -1,0 +1,161 @@
+#!/usr/bin/env python3
+"""
+Nuzul (نُزُل) rebrand for Kamra PMS — Gulfotel's hotel PMS, based on Kamra PMS (Apache-2.0).
+
+Run from the repository root after every sync with upstream Kamra:
+
+    python3 gulfotel/rebrand.py
+
+It is idempotent (running it twice changes nothing the second time). What it does:
+
+* Visible text in the staff/guest app (screens, translation catalog, all locales,
+  index.html, manifest): "Kamra" -> "Nuzul", Arabic "كامرا" -> "نُزُل".
+  Kamra's own paid cloud services keep neutral names ("Verify", "Connect",
+  "Enterprise") so we never present them as ours.
+* Things that are data, not text, are left alone so nothing breaks: DocType and
+  Role names sent to the server, X-Kamra-* webhook headers, Python module paths,
+  demo logins.
+* The app address moves from /kamra to /pms in the front end (the server keeps
+  /kamra internally; the Gulfotel proxy maps /pms -> /kamra and redirects old links).
+* Logos and icons -> Gulfotel mark; brand colour scale -> Gulfotel cobalt.
+* Desk/app-launcher title -> Nuzul.
+
+Licence: Kamra's LICENSE/NOTICE files are kept untouched, and the About credit
+"based on Kamra PMS" stays in gulfotel/README.md, as Kamra's TRADEMARK.md asks.
+"""
+from __future__ import annotations
+
+import pathlib
+import re
+import shutil
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+ASSETS = ROOT / "gulfotel" / "assets"
+
+# Server-side names the front end sends or compares as data. Never renamed.
+PROTECTED_LITERALS = [
+    "Kamra App",
+    "Kamra Connect Settings",
+    "Kamra Custom Report",
+    "Kamra Notification Read",
+    "Kamra Notification",
+    "Kamra Service Account",
+]
+# A line that handles roles/doctypes/permissions keeps "Kamra Agent" (it is a Role name there).
+DATA_LINE = re.compile(r"\broles?\b|ROLES|doctype|\.role\b|has_role|perm:")
+
+TEXT_RULES: list[tuple[re.Pattern[str], str]] = [
+    (re.compile(r"Powered by Kamra - the open-source, agent-ready hotel PMS"), "Nuzul PMS by Gulfotel"),
+    (re.compile(r"\bKamra (Verify|Connect|Enterprise)\b"), r"\1"),
+    (re.compile(r"\bKAMRA\b"), "NUZUL"),
+    (re.compile(r"(?<![\w-])Kamra(?![A-Z\w-])"), "Nuzul"),  # skips KamraDesk, X-Kamra-Event
+    (re.compile(r"كامرا"), "نُزُل"),
+]
+
+PLACEHOLDER = "\u0000P{}\u0000"
+
+
+def rebrand_text(text: str, code: bool) -> str:
+    out_lines = []
+    for line in text.split("\n"):
+        saved: list[str] = []
+
+        def protect(m: re.Match[str]) -> str:
+            saved.append(m.group(0))
+            return PLACEHOLDER.format(len(saved) - 1)
+
+        for lit in PROTECTED_LITERALS:
+            line = re.sub(re.escape(f'"{lit}"'), protect, line)
+            line = re.sub(re.escape(f"'{lit}'"), protect, line)
+        if code and DATA_LINE.search(line):
+            line = re.sub(r"[\"']Kamra Agent[\"']", protect, line)
+        for pattern, repl in TEXT_RULES:
+            line = pattern.sub(repl, line)
+        for i, original in enumerate(saved):
+            line = line.replace(PLACEHOLDER.format(i), original)
+        out_lines.append(line)
+    return "\n".join(out_lines)
+
+
+def rewrite(path: pathlib.Path, fn) -> bool:
+    before = path.read_text(encoding="utf-8")
+    after = fn(before)
+    if after != before:
+        path.write_text(after, encoding="utf-8")
+        return True
+    return False
+
+
+def main() -> None:
+    changed: list[str] = []
+    fe = ROOT / "frontend"
+
+    # 1. Visible text
+    for path in sorted((fe / "src").rglob("*")):
+        if path.suffix in {".ts", ".tsx"} and path.is_file():
+            if rewrite(path, lambda t: rebrand_text(t, code=True)):
+                changed.append(str(path.relative_to(ROOT)))
+    for path in [fe / "src" / "i18n" / "catalog.csv", fe / "index.html", fe / "public" / "manifest.webmanifest",
+                 *sorted((fe / "src" / "i18n" / "locales").glob("*.json"))]:
+        if path.exists() and rewrite(path, lambda t: rebrand_text(t, code=False)):
+            changed.append(str(path.relative_to(ROOT)))
+
+    # 2. Address /kamra -> /pms in the browser (server keeps /kamra; proxy maps it)
+    def to_pms(t: str) -> str:
+        t = t.replace('ROUTER_BASENAME = import.meta.env.PROD ? "/kamra" : "/"', 'ROUTER_BASENAME = import.meta.env.PROD ? "/pms" : "/"')
+        t = t.replace('startsWith("/kamra")', 'startsWith("/pms")')
+        t = t.replace('{ scope: "/kamra" }', '{ scope: "/pms" }')
+        t = re.sub(r'(["`(\s])/kamra/', r"\1/pms/", t)
+        return t
+
+    for path in sorted((fe / "src").rglob("*.ts*")):
+        if rewrite(path, to_pms):
+            changed.append(str(path.relative_to(ROOT)) + " (/pms)")
+    rewrite(fe / "public" / "manifest.webmanifest", lambda t: t.replace('"/kamra"', '"/pms"'))
+
+    # 3. Brand colour scale -> Gulfotel cobalt (light and dark)
+    light = {"50": "#f1f5ff", "100": "#e6edff", "600": "#1b4dff", "700": "#123acc", "900": "#0d268a"}
+    dark = {"50": "#0b1536", "100": "#121e47", "600": "#5c85ff", "700": "#8fb0ff", "900": "#e6edff"}
+    kamra_light = {"50": "#ecf7f2", "100": "#d2ece0", "600": "#0f6b54", "700": "#0b5442", "900": "#073527"}
+    kamra_dark = {"50": "#10312a", "100": "#154438", "600": "#189776", "700": "#41c39e", "900": "#cdeee0"}
+
+    def recolour(t: str) -> str:
+        for step in light:
+            t = t.replace(f"--color-brand-{step}: {kamra_light[step]};", f"--color-brand-{step}: {light[step]};")
+            t = t.replace(f"--color-brand-{step}: {kamra_dark[step]};", f"--color-brand-{step}: {dark[step]};")
+        return t
+
+    if rewrite(fe / "src" / "index.css", recolour):
+        changed.append("frontend/src/index.css (colours)")
+
+    # 4. Logos and icons
+    copies = {
+        ASSETS / "mark.svg": [fe / "public" / "kamra-mark.svg", ROOT / "kamra" / "public" / "kamra-mark.svg"],
+        ASSETS / "favicon-32.png": [fe / "public" / "favicon-32.png"],
+        ASSETS / "apple-touch-180.png": [fe / "public" / "apple-touch-180.png"],
+        ASSETS / "logo.png": [ROOT / "kamra" / "public" / "kamra-logo.png", ROOT / "kamra" / "public" / "kamra-horizontal.png"],
+    }
+    for src, targets in copies.items():
+        for dst in targets:
+            if dst.exists() and dst.read_bytes() != src.read_bytes():
+                shutil.copyfile(src, dst)
+                changed.append(str(dst.relative_to(ROOT)) + " (logo)")
+
+    # 5. Desk title, app launcher, theme colour
+    def hooks(t: str) -> str:
+        t = t.replace('app_title = "Kamra"', 'app_title = "Nuzul"')
+        t = t.replace('"title": "Kamra",', '"title": "Nuzul",')
+        t = t.replace('"route": "/kamra",\n\t}', '"route": "/pms",\n\t}')
+        t = t.replace('app_color = "#1E7B4F"', 'app_color = "#1B4DFF"')
+        return t
+
+    if rewrite(ROOT / "kamra" / "hooks.py", hooks):
+        changed.append("kamra/hooks.py")
+
+    print(f"rebrand: {len(changed)} change(s)")
+    for c in changed:
+        print("  ", c)
+
+
+if __name__ == "__main__":
+    main()

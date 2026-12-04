@@ -92,7 +92,7 @@ export default function Login(props: { onSuccess: () => void }) {
           </p>
         )}
         <div className="mb-6 flex flex-col items-center gap-2">
-          <img src={asset("kamra-mark.svg")} alt="Kamra" className="size-16" />
+          <img src={asset("kamra-mark.svg")} alt="Nuzul" className="size-16" />
           <span
             className="text-2xl font-semibold tracking-[0.02em] text-[#1C3F38]"
             style={{ fontFamily: "Montserrat, ui-sans-serif, system-ui, sans-serif" }}
@@ -195,7 +195,7 @@ export default function Login(props: { onSuccess: () => void }) {
         >
           <h1 className="text-base font-semibold text-[#1C3F38]">{t("Reset password")}</h1>
           <p className="text-sm text-[#6f7a71]">
-            {t("Enter the email or username for your Kamra account. If it is registered, we will send a reset link.")}
+            {t("Enter the email or username for your Nuzul account. If it is registered, we will send a reset link.")}
           </p>
           <label className="block">
             <span className="mb-1 block text-xs font-medium text-[#3f4941]">
@@ -271,7 +271,7 @@ export default function Login(props: { onSuccess: () => void }) {
         )}
         {version && (
           <p className="mt-6 text-center text-[11px] text-[#6f7a71]">
-            Kamra PMS v{version}
+            Nuzul PMS v{version}
           </p>
         )}
       </div>

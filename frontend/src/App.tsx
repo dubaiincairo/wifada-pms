@@ -124,7 +124,7 @@ function RequireAuth() {
 /** Roles the Today board's API accepts (kamra front_desk_today). Anyone else
  *  would land on a permission error, so they start in their own app instead. */
 const TODAY_ROLES = [
-  "Front Desk", "Finance", "Night Auditor", "Revenue Manager", "Kamra Agent",
+  "Front Desk", "Finance", "Night Auditor", "Revenue Manager", "Nuzul Agent",
   "Hotel Admin", "System Manager", "Administrator",
 ]
 
