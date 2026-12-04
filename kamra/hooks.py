@@ -10,7 +10,7 @@ app_email = "hello@kamrapms.com"
 app_license = "apache-2.0"
 
 # Branding shown in the Desk navbar, app switcher and marketplace listing.
-app_logo_url = "/assets/kamra/kamra-mark.svg"
+app_logo_url = "/assets/kamra/gulfotel-mark.svg"
 app_icon = "octicon octicon-home"
 app_color = "#1B4DFF"
 
@@ -19,7 +19,7 @@ app_color = "#1B4DFF"
 add_to_apps_screen = [
 	{
 		"name": "kamra",
-		"logo": "/assets/kamra/kamra-mark.svg",
+		"logo": "/assets/kamra/gulfotel-mark.svg",
 		"title": "Wifada",
 		"route": "/pms",
 	}
@@ -536,3 +536,6 @@ auth_hooks = [
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
 
+
+# Gulfotel: favicon on Frappe pages (login, desk)
+website_context = {"favicon": "/assets/kamra/gulfotel-favicon-32.png"}

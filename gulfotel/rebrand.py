@@ -141,8 +141,34 @@ def main() -> None:
                 shutil.copyfile(src, dst)
                 changed.append(str(dst.relative_to(ROOT)) + " (logo)")
 
-    # 5. Desk title, app launcher, theme colour
+    # 4b. Icons under Gulfotel file names, so browsers and the offline cache never reuse an
+    #     old Kamra icon saved under the old name.
+    new_icons = {
+        ASSETS / "mark.svg": [fe / "public" / "gulfotel-mark.svg", ROOT / "kamra" / "public" / "gulfotel-mark.svg"],
+        ASSETS / "favicon-32.png": [fe / "public" / "gulfotel-favicon-32.png", ROOT / "kamra" / "public" / "gulfotel-favicon-32.png"],
+        ASSETS / "apple-touch-180.png": [fe / "public" / "gulfotel-apple-touch-180.png"],
+    }
+    for src, targets in new_icons.items():
+        for dst in targets:
+            if not dst.exists() or dst.read_bytes() != src.read_bytes():
+                shutil.copyfile(src, dst)
+                changed.append(str(dst.relative_to(ROOT)) + " (icon)")
+
+    def icon_names(t: str) -> str:
+        return (t.replace('"kamra-mark.svg"', '"gulfotel-mark.svg"')
+                 .replace('"favicon-32.png"', '"gulfotel-favicon-32.png"')
+                 .replace('"apple-touch-180.png"', '"gulfotel-apple-touch-180.png"'))
+
+    if rewrite(fe / "src" / "main.tsx", icon_names):
+        changed.append("frontend/src/main.tsx (icons)")
+    rewrite(fe / "public" / "manifest.webmanifest",
+            lambda t: t.replace("/kamra-mark.svg", "/gulfotel-mark.svg").replace("/apple-touch-180.png", "/gulfotel-apple-touch-180.png"))
+
+    # 5. Desk title, app launcher, theme colour, favicon of Frappe's own pages (login, desk)
     def hooks(t: str) -> str:
+        if "website_context" not in t.split("# 	")[0] and "\nwebsite_context = " not in t:
+            t += '\n# Gulfotel: favicon on Frappe pages (login, desk)\nwebsite_context = {"favicon": "/assets/kamra/gulfotel-favicon-32.png"}\n'
+        t = t.replace('"/assets/kamra/kamra-mark.svg"', '"/assets/kamra/gulfotel-mark.svg"')
         t = t.replace('app_title = "Kamra"', 'app_title = "Wifada"')
         t = t.replace('"title": "Kamra",', '"title": "Wifada",')
         t = t.replace('"route": "/kamra",\n\t}', '"route": "/pms",\n\t}')
