@@ -1,7 +1,7 @@
 {
-  "name": "Nuzul PMS",
-  "short_name": "Nuzul",
-  "description": "Nuzul hotel PMS - front desk, housekeeping and billing.",
+  "name": "Wifada PMS",
+  "short_name": "Wifada",
+  "description": "Wifada hotel PMS - front desk, housekeeping and billing.",
   "start_url": "/pms",
   "scope": "/pms",
   "display": "standalone",

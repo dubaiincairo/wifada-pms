@@ -313,7 +313,7 @@ function FixHelp({ check, date }: { check: Check; date: string }) {
           onClick={() => navigate("/assistant", { state: { prompt: translate(fix.ask(check.count, date)), property } })}
         >
           <Sparkles className="me-1.5 size-3.5" aria-hidden />
-          {t("Ask Nuzul Agent to help")}
+          {t("Ask Wifada Agent to help")}
         </Button>
         <span className="text-xs text-zinc-400">{t("It opens the agent with this check described. You approve what it changes.")}</span>
       </div>

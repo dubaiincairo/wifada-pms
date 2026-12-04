@@ -1,5 +1,5 @@
 app_name = "kamra"
-app_title = "Nuzul"
+app_title = "Wifada"
 app_publisher = "HeyKoala"
 app_description = (
 	"Open-source, AI-native hotel PMS — front desk, direct booking, "
@@ -20,7 +20,7 @@ add_to_apps_screen = [
 	{
 		"name": "kamra",
 		"logo": "/assets/kamra/kamra-mark.svg",
-		"title": "Nuzul",
+		"title": "Wifada",
 		"route": "/pms",
 	}
 ]
@@ -158,7 +158,7 @@ website_redirects = [
 # 	{
 # 		"name": "kamra",
 # 		"logo": "/assets/kamra/logo.png",
-# 		"title": "Nuzul",
+# 		"title": "Wifada",
 # 		"route": "/kamra",
 # 		"has_permission": "kamra.api.permission.has_app_permission"
 # 	}

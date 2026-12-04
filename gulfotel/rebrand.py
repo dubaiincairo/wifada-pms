@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Nuzul (نُزُل) rebrand for Kamra PMS — Gulfotel's hotel PMS, based on Kamra PMS (Apache-2.0).
+Wifada (وِفادة) rebrand for Kamra PMS — Gulfotel's hotel PMS, based on Kamra PMS (Apache-2.0).
 
 Run from the repository root after every sync with upstream Kamra:
 
@@ -9,7 +9,7 @@ Run from the repository root after every sync with upstream Kamra:
 It is idempotent (running it twice changes nothing the second time). What it does:
 
 * Visible text in the staff/guest app (screens, translation catalog, all locales,
-  index.html, manifest): "Kamra" -> "Nuzul", Arabic "كامرا" -> "نُزُل".
+  index.html, manifest): "Kamra" -> "Wifada", Arabic "كامرا" -> "وِفادة".
   Kamra's own paid cloud services keep neutral names ("Verify", "Connect",
   "Enterprise") so we never present them as ours.
 * Things that are data, not text, are left alone so nothing breaks: DocType and
@@ -18,7 +18,7 @@ It is idempotent (running it twice changes nothing the second time). What it doe
 * The app address moves from /kamra to /pms in the front end (the server keeps
   /kamra internally; the Gulfotel proxy maps /pms -> /kamra and redirects old links).
 * Logos and icons -> Gulfotel mark; brand colour scale -> Gulfotel cobalt.
-* Desk/app-launcher title -> Nuzul.
+* Desk/app-launcher title -> Wifada.
 
 Licence: Kamra's LICENSE/NOTICE files are kept untouched, and the About credit
 "based on Kamra PMS" stays in gulfotel/README.md, as Kamra's TRADEMARK.md asks.
@@ -45,11 +45,11 @@ PROTECTED_LITERALS = [
 DATA_LINE = re.compile(r"\broles?\b|ROLES|doctype|\.role\b|has_role|perm:")
 
 TEXT_RULES: list[tuple[re.Pattern[str], str]] = [
-    (re.compile(r"Powered by Kamra - the open-source, agent-ready hotel PMS"), "Nuzul PMS by Gulfotel"),
+    (re.compile(r"Powered by Kamra - the open-source, agent-ready hotel PMS"), "Wifada PMS by Gulfotel"),
     (re.compile(r"\bKamra (Verify|Connect|Enterprise)\b"), r"\1"),
-    (re.compile(r"\bKAMRA\b"), "NUZUL"),
-    (re.compile(r"(?<![\w-])Kamra(?![A-Z\w-])"), "Nuzul"),  # skips KamraDesk, X-Kamra-Event
-    (re.compile(r"كامرا"), "نُزُل"),
+    (re.compile(r"\bKAMRA\b"), "WIFADA"),
+    (re.compile(r"(?<![\w-])Kamra(?![A-Z\w-])"), "Wifada"),  # skips KamraDesk, X-Kamra-Event
+    (re.compile(r"كامرا"), "وِفادة"),
 ]
 
 PLACEHOLDER = "\u0000P{}\u0000"
@@ -143,8 +143,8 @@ def main() -> None:
 
     # 5. Desk title, app launcher, theme colour
     def hooks(t: str) -> str:
-        t = t.replace('app_title = "Kamra"', 'app_title = "Nuzul"')
-        t = t.replace('"title": "Kamra",', '"title": "Nuzul",')
+        t = t.replace('app_title = "Kamra"', 'app_title = "Wifada"')
+        t = t.replace('"title": "Kamra",', '"title": "Wifada",')
         t = t.replace('"route": "/kamra",\n\t}', '"route": "/pms",\n\t}')
         t = t.replace('app_color = "#1E7B4F"', 'app_color = "#1B4DFF"')
         return t
