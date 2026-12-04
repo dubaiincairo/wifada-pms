@@ -12,12 +12,21 @@ Branch `wifada` = upstream Kamra release (`main`) + `gulfotel/rebrand.py`.
 ```
 git fetch upstream main            # upstream = https://github.com/Kamra-PMS/kamra-pms
 git checkout wifada && git merge upstream/main
+git rm -q --ignore-unmatch $(git ls-files .github/workflows | grep -v gulfotel-image.yml)   # keep upstream CI out
 python3 gulfotel/rebrand.py        # idempotent; re-applies names, logos, colours, /pms
 (cd frontend && npm ci && npm run build)   # rebuild the bundled screens (kamra/public/frontend)
 git commit -am "Sync Kamra vX.Y.Z + rebrand" && git push
 ```
-Then on the Gulfotel server: `sudo /opt/kamra/install.sh update` (its `apps.json` points at
-`dubaiincairo/nuzul-pms`, branch `wifada`).
+
+## How a change goes live (auto-deploy)
+- Work on `wifada`. Nothing there touches the live server.
+- To release: `git push origin wifada:release` (or merge `wifada` into `release` on GitHub).
+- GitHub builds the image (`.github/workflows/gulfotel-image.yml`, ~20 min) and publishes
+  `ghcr.io/dubaiincairo/wifada-pms:release`. A failed build publishes nothing.
+- The Gulfotel server checks that tag every 5 minutes (`gulfotel-autodeploy.timer`) and, when it
+  changes, runs `/opt/kamra/install.sh update`: backup first, then swap and migrate. If the backup
+  fails, nothing changes. Log: `/var/log/gulfotel-autodeploy.log`.
+- Roll back: push the previous commit to `release` (`git push -f origin <old-sha>:release`).
 
 ## What the rebrand changes
 - Every visible "Kamra" → "Wifada" (Arabic: "وِفادة") in screens, translations, titles, manifest.

@@ -1,0 +1,75 @@
+name: Wifada image
+
+# Gulfotel auto-deploy, step 1 of 2.
+# A push to the `release` branch builds the Wifada PMS image on GitHub's
+# machines and publishes it as ghcr.io/dubaiincairo/wifada-pms:release.
+# Step 2 runs on the Gulfotel server: a timer checks that tag every few
+# minutes and, when it changes, runs `install.sh update` (backup, swap,
+# migrate). A failed build publishes nothing, so the server keeps the
+# version it has.
+#
+# The upstream Kamra workflows were removed from this fork on purpose
+# (they publish to Kamra's own registry and demo server). When merging
+# upstream, keep them deleted.
+
+on:
+  push:
+    branches: [release]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: wifada-image
+  cancel-in-progress: false
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout frappe_docker (pinned, same ref as install.sh)
+        uses: actions/checkout@v4
+        with:
+          repository: frappe/frappe_docker
+          ref: 3d0a0e53d8ab03903f6c3f125976a37d7a0f9875
+
+      - name: Write apps.json
+        run: |
+          cat > apps.json <<JSON
+          [
+            {"url": "https://github.com/frappe/payments", "branch": "version-16"},
+            {"url": "https://github.com/${GITHUB_REPOSITORY}", "branch": "release"}
+          ]
+          JSON
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Log in to ghcr.io
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: images/layered/Containerfile
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ghcr.io/dubaiincairo/wifada-pms:release
+            ghcr.io/dubaiincairo/wifada-pms:sha-${{ github.sha }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          build-args: |
+            FRAPPE_PATH=https://github.com/frappe/frappe
+            FRAPPE_BRANCH=version-16
+            CACHE_BUST=${{ github.sha }}
+          secret-files: |
+            apps_json=./apps.json
