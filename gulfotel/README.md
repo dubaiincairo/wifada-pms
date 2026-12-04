@@ -20,13 +20,13 @@ git commit -am "Sync Kamra vX.Y.Z + rebrand" && git push
 
 ## How a change goes live (auto-deploy)
 - Work on `wifada`. Nothing there touches the live server.
-- To release: `git push origin wifada:release` (or merge `wifada` into `release` on GitHub).
+- To release: `git push origin wifada:live` (or merge `wifada` into `live` on GitHub).
 - GitHub builds the image (`.github/workflows/gulfotel-image.yml`, ~20 min) and publishes
-  `ghcr.io/dubaiincairo/wifada-pms:release`. A failed build publishes nothing.
+  `ghcr.io/dubaiincairo/wifada-pms:live`. A failed build publishes nothing.
 - The Gulfotel server checks that tag every 5 minutes (`gulfotel-autodeploy.timer`) and, when it
   changes, runs `/opt/kamra/install.sh update`: backup first, then swap and migrate. If the backup
   fails, nothing changes. Log: `/var/log/gulfotel-autodeploy.log`.
-- Roll back: push the previous commit to `release` (`git push -f origin <old-sha>:release`).
+- Roll back: push the previous commit to `live` (`git push -f origin <old-sha>:live`).
 
 ## What the rebrand changes
 - Every visible "Kamra" → "Wifada" (Arabic: "وِفادة") in screens, translations, titles, manifest.

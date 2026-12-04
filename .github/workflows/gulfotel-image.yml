@@ -1,8 +1,8 @@
 name: Wifada image
 
 # Gulfotel auto-deploy, step 1 of 2.
-# A push to the `release` branch builds the Wifada PMS image on GitHub's
-# machines and publishes it as ghcr.io/dubaiincairo/wifada-pms:release.
+# A push to the `live` branch builds the Wifada PMS image on GitHub's
+# machines and publishes it as ghcr.io/dubaiincairo/wifada-pms:live.
 # Step 2 runs on the Gulfotel server: a timer checks that tag every few
 # minutes and, when it changes, runs `install.sh update` (backup, swap,
 # migrate). A failed build publishes nothing, so the server keeps the
@@ -14,7 +14,7 @@ name: Wifada image
 
 on:
   push:
-    branches: [release]
+    branches: [live]
   workflow_dispatch:
 
 permissions:
@@ -41,7 +41,7 @@ jobs:
           cat > apps.json <<JSON
           [
             {"url": "https://github.com/frappe/payments", "branch": "version-16"},
-            {"url": "https://github.com/${GITHUB_REPOSITORY}", "branch": "release"}
+            {"url": "https://github.com/${GITHUB_REPOSITORY}", "branch": "live"}
           ]
           JSON
 
@@ -62,7 +62,7 @@ jobs:
           platforms: linux/amd64
           push: true
           tags: |
-            ghcr.io/dubaiincairo/wifada-pms:release
+            ghcr.io/dubaiincairo/wifada-pms:live
             ghcr.io/dubaiincairo/wifada-pms:sha-${{ github.sha }}
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
