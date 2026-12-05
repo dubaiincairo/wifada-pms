@@ -32,7 +32,7 @@ def get_context(context):
 	with open(index_path, encoding="utf-8") as f:  # nosemgrep: frappe-security-file-traversal -- serves the app's own built index.html from a fixed app path, not user input
 		html = f.read()
 
-	csrf = frappe.sessions.get_csrf_token()
+	csrf = _csrf_token()
 	# The socket.io namespace is the site name, which is not the hostname on
 	# a custom domain - without it live updates silently never arrive.
 	site = json.dumps(frappe.local.site).replace("<", "\\u003c")
@@ -44,6 +44,23 @@ def get_context(context):
 	context.spa_html = html
 	context.no_cache = 1
 	return context
+
+
+def _csrf_token() -> str:
+	"""The session's CSRF token. Making one writes the user's last-active
+	time; several tabs (or API calls) of one user opening at the same moment
+	can deadlock on that row, and the page must not fail over a bookkeeping
+	write: roll back and try once more, then serve the page without a token
+	(token-authenticated callers do not need one; the app fetches a fresh one
+	on its first refused POST)."""
+	for attempt in range(2):
+		try:
+			return frappe.sessions.get_csrf_token()
+		except Exception:
+			frappe.db.rollback()
+			if attempt:
+				frappe.log_error(title="Wifada page: CSRF token not issued")
+	return ""
 
 
 # Link previews and most crawlers never run the SPA, so the guest pages get

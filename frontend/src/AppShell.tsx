@@ -170,12 +170,12 @@ function AccountMenu({
         aria-label={t("Account menu")}
         aria-expanded={open}
         aria-haspopup="menu"
-        title={user}
+        title={t(user)}
         className="inline-flex max-w-[11rem] items-center gap-1.5 rounded-lg px-1.5 py-1 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900"
       >
         <Avatar name={user} className="size-7 text-[10px]" />
         <span className="hidden min-w-0 truncate text-xs font-medium sm:inline">
-          {user}
+          {t(user)}
         </span>
         <ChevronDown className="size-3.5 shrink-0 text-zinc-400" aria-hidden />
       </button>
@@ -185,7 +185,7 @@ function AccountMenu({
           className="absolute end-0 top-10 z-50 w-56 rounded-lg border border-zinc-200 bg-white p-1.5 shadow-lg ring-1 ring-black/5"
         >
           <p className="truncate px-2.5 py-1.5 text-xs font-medium text-zinc-500">
-            {user}
+            {t(user)}
           </p>
           <div className="my-1 border-t border-zinc-100" />
           <button
@@ -669,7 +669,7 @@ export default function AppShell() {
           className="px-2.5 pt-2 text-[11px] text-zinc-400"
           title={t("The Wifada version this site is running")}
         >
-          Wifada v{build}
+          {t("Wifada v{build}", { build })}
         </p>
       ) : null}
     </>

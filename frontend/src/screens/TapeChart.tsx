@@ -12,7 +12,7 @@ import { Button } from "../components/ui/button"
 import { Sheet } from "../components/ui/sheet"
 import { cn } from "../lib/utils"
 import { parseDate, shiftDate } from "../lib/stay"
-import { cur, moneyLocale } from "../lib/money"
+import { cur, moneyLocale, isWeekend } from "../lib/money"
 import { useT, t as translate, uiDateLocale, localName } from "../lib/i18n"
 import CheckOutDialog from "../components/CheckOutDialog"
 import CheckInDialog from "../components/CheckInDialog"
@@ -517,7 +517,7 @@ export default function TapeChart() {
             <div className="w-[130px] shrink-0 px-3 py-2">{t("Room")}</div>
             {data?.dates.map((d) => {
               const day = new Date(d)
-              const weekend = day.getDay() === 0 || day.getDay() === 6
+              const weekend = isWeekend(day)
               return (
                 <div key={d} style={{ width: cellW }}
                   className={cn("shrink-0 border-s border-zinc-100 px-1 py-2 text-center",
@@ -683,7 +683,7 @@ export default function TapeChart() {
                               ) : (
                                 <span className={cn("size-2 shrink-0 rounded-full", seg.dot)} aria-hidden />
                               )}
-                              <span className="truncate">
+                              <span className="truncate" dir="auto">
                                 {eta && <span className="me-1 font-normal opacity-75">{eta}</span>}
                                 {b.guest_name}
                               </span>
@@ -1074,7 +1074,7 @@ function TapeHourly({
                     title={(`${b.guest_name} · ${t("overnight stay")}`)}
                   >
                     {seg.vip && <Star className="size-3 fill-amber-400 text-amber-400" />}
-                    <span className="truncate">{b.guest_name} · {t("staying over")}</span>
+                    <span className="truncate"><bdi>{b.guest_name}</bdi> · {t("staying over")}</span>
                   </button>
                 )
               }
@@ -1094,7 +1094,7 @@ function TapeHourly({
                   ) : (
                     <span className={cn("size-2 shrink-0 rounded-full", seg.dot)} />
                   )}
-                  <span className="truncate">
+                  <span className="truncate" dir="auto">
                     {b.guest_name} · {b.from_hour}
                   </span>
                 </button>

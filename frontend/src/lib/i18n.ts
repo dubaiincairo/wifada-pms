@@ -149,7 +149,11 @@ export function useOfferedLanguages(): LangDef[] {
 /** Translate month/weekday names while retaining the existing EN/AR date formats. */
 export function uiDateLocale(locales?: string | string[]) {
   const language = getLang()
-  if (language !== "en" && language !== "ar") return language
+  // Arabic screens name days and months in Arabic ("السبت 5 ديسمبر"), on the
+  // Gregorian calendar with Western digits like the rest of the app's
+  // figures; a bare "ar-SA" would switch to the Hijri calendar.
+  if (language === "ar") return "ar-SA-u-ca-gregory-nu-latn"
+  if (language !== "en") return language
   // a country pack's number locale (th-TH) would print Thai month names and
   // the Buddhist year on an English screen
   if (language === "en" && typeof locales === "string" && !locales.startsWith("en")) return "en-GB"

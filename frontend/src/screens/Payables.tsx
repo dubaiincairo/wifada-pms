@@ -89,7 +89,11 @@ export default function Payables() {
         setCategories(v.categories)
         setAging(a.totals)
       })
-      .catch((e) => setErr(serverError(e)))
+      .catch((e) => {
+        setErr(serverError(e))
+        // the error says what went wrong; don't leave "Loading..." under it
+        setBills((b) => b ?? [])
+      })
   }, [status])
   useEffect(load, [load])
 

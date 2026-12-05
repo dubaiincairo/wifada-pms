@@ -14,6 +14,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useNavigate } from "react-router-dom"
+import { isWeekend } from "../lib/money"
 import { CalendarRange, ChevronLeft, ChevronRight, Sparkles } from "lucide-react"
 
 import {
@@ -50,7 +51,7 @@ const monthLabel = (m: string) =>
     month: "long",
     year: "numeric",
   })
-const weekend = (iso: string) => [0, 6].includes(new Date(iso + "T00:00:00").getDay())
+const weekend = (iso: string) => isWeekend(new Date(iso + "T00:00:00"))
 
 export default function BanquetMonth() {
   useUILanguage()

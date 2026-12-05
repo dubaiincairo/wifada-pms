@@ -192,3 +192,20 @@ export function useLocale(): Locale {
   }, [])
   return l
 }
+
+/** Is this a weekend day where the property is? Saudi Arabia and most of
+ *  the Gulf rest on Friday and Saturday, Europe and India on Saturday and
+ *  Sunday: read it from the property's locale, Sat/Sun if the browser can't. */
+export function isWeekend(d: Date): boolean {
+  let days = [6, 7]
+  try {
+    const loc = new Intl.Locale(cache.locale || "en") as Intl.Locale & {
+      getWeekInfo?: () => { weekend: number[] }
+      weekInfo?: { weekend: number[] }
+    }
+    days = (loc.getWeekInfo?.() ?? loc.weekInfo)?.weekend ?? days
+  } catch {
+    /* unknown locale */
+  }
+  return days.includes(d.getDay() === 0 ? 7 : d.getDay())
+}

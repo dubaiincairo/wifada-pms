@@ -4,7 +4,7 @@ import { getCalendar, type CalendarData } from "../lib/api"
 import { Button } from "./ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card"
 import { cn } from "../lib/utils"
-import { cur, moneyLocale, fmtAmount } from "../lib/money"
+import { cur, moneyLocale, fmtAmount, isWeekend } from "../lib/money"
 import { t as translate, useUILanguage, uiDateLocale, localName } from "../lib/i18n"
 
 const inr = (n: number) =>
@@ -65,7 +65,7 @@ export function CalendarView(props: {
     return {
       dow: d.toLocaleDateString(uiDateLocale(moneyLocale()), { weekday: "short" }),
       day: d.getDate(),
-      weekend: d.getDay() === 0 || d.getDay() === 6,
+      weekend: isWeekend(d),
     }
   }
 
