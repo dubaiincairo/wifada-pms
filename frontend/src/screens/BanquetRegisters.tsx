@@ -22,6 +22,7 @@ import {
   inr,
   StatusPill,
   today,
+  banquetWord,
 } from "./banquet/shared"
 import { t as translate, useUILanguage } from "../lib/i18n"
 
@@ -250,7 +251,7 @@ function FunctionList({
                 <span className="text-zinc-400"> · {translate(r.session)}</span>
               </td>
               <td className="py-1.5 pe-3 text-zinc-600">
-                {r.event_name || translate(r.event_type)}
+                {r.event_name || banquetWord(r.event_type)}
               </td>
               <td className="py-1.5 pe-3 text-end tabular-nums">
                 {r.pax || "-"}
@@ -373,7 +374,7 @@ function Bars({ rows }: { rows: RegisterRollup[] }) {
       {rows.map((r) => (
         <li key={r.key}>
           <div className="flex justify-between text-sm">
-            <span className="truncate text-zinc-600">{r.key}</span>
+            <span className="truncate text-zinc-600">{banquetWord(r.key)}</span>
             <span className="shrink-0 tabular-nums">
               {inr(r.value)}{" "}
               <span className="text-zinc-400">

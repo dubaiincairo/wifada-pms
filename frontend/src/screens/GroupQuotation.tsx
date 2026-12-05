@@ -81,7 +81,7 @@ export default function GroupQuotation() {
           to={`/groups?open=${encodeURIComponent(g.name)}`}
           className="inline-flex items-center gap-1.5 text-sm text-zinc-500 hover:text-zinc-800"
         >
-          <ArrowLeft className="size-4" aria-hidden />{translate("Back to the group")}
+          <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden />{translate("Back to the group")}
         </Link>
         <Button onClick={() => window.print()}>
           <Printer className="size-4" aria-hidden />{translate("Print / Save as PDF")}

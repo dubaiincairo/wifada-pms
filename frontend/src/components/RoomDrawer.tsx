@@ -718,7 +718,7 @@ function AvailabilityTab({ room }: { room: string }) {
                   const nights = a.cells.filter((x) => x.reservation === c.reservation).length
                   return (
                     <li key={c.reservation} className="flex items-center justify-between gap-2 py-2 text-sm">
-                      <span className="min-w-0 truncate font-medium">{c.guest_name}</span>
+                      <span className="min-w-0 truncate font-medium rtl:text-right" dir="auto">{c.guest_name}</span>
                       <span className="shrink-0 text-zinc-500">
                         {t("from {date}", { date: day(c.date) })} · {t(c.status ?? "")} ·{" "}
                         {t("{n} nights shown", { n: nights })}
@@ -759,7 +759,7 @@ function HistoryTab({ room }: { room: string }) {
             {h.stays.map((s) => (
               <li key={s.name} className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1 py-2.5">
                 <div className="min-w-0">
-                  <div className="truncate font-medium text-zinc-800">{s.guest_name}</div>
+                  <div className="truncate font-medium text-zinc-800 rtl:text-right" dir="auto">{s.guest_name}</div>
                   <div className="text-xs text-zinc-500">
                     {t("{from} to {to}", { from: day(s.check_in_date), to: day(s.check_out_date) })}
                     {" · "}

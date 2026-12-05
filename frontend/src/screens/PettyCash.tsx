@@ -8,7 +8,7 @@ import { Button } from "../components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card"
 import { fmtAmount } from "../lib/money"
 import { useT, t as translate, localName } from "../lib/i18n"
-import { fmtDay } from "./AuditPack"
+import { fmtDay } from "../components/financeDates"
 
 
 const inr = (n: unknown) =>

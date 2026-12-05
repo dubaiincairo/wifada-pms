@@ -142,15 +142,15 @@ export default function Recreation() {
               (facility === f.name ? "border-zinc-900" : "border-zinc-200 bg-white")}>
             <div className="font-medium">{f.facility_name}</div>
             <div className="text-zinc-500">
-              {f.category} · {f.inside}/{f.capacity} · {f.access}
+              {t(f.category)} · {f.inside}/{f.capacity} · {t(f.access)}
               {f.price ? ` · ${f.price}` : ""}
-              {f.status !== "Open" ? ` · ${f.status}` : ""}
+              {f.status !== "Open" ? ` · ${t(f.status)}` : ""}
             </div>
           </button>
         ))}
       </div>
       <div className="space-y-2 rounded-2xl border border-zinc-200 bg-white p-4">
-        <select className={inputCls} value={who} onChange={(e) => setWho(e.target.value)}>
+        <select className={inputCls} value={who} onChange={(e) => setWho(e.target.value)} aria-label={t("Who is coming in?")}>
           <option value="">{t("Who is coming in?")}</option>
           {stays.map((s) => (
             <option key={s.name} value={`res:${s.name}`}>{s.guest_name}</option>
@@ -196,7 +196,7 @@ export default function Recreation() {
           <li key={v.name} className="flex items-center justify-between rounded-2xl border border-zinc-200 bg-white p-3 text-sm">
             <div>
               <div className="font-medium">{v.who}</div>
-              <div className="text-zinc-500">{v.facility_name} · {v.payment_mode}{v.amount ? ` · ${v.amount}` : ""}</div>
+              <div className="text-zinc-500">{v.facility_name} · {t(v.payment_mode)}{v.amount ? ` · ${v.amount}` : ""}</div>
             </div>
             <button type="button" disabled={busy} className="text-sm underline"
               onClick={() => act(() => call("kamra.recreation.check_out", { visit: v.name }))}>
@@ -207,7 +207,7 @@ export default function Recreation() {
       </ul>
       <div className="space-y-2 rounded-2xl border border-zinc-200 bg-white p-4">
         <h2 className="text-sm font-semibold">{t("Membership")}</h2>
-        <input className={inputCls} placeholder={t("Customer name")} value={customerName}
+        <input className={inputCls} placeholder={t("Customer name")} aria-label={t("Customer name")} value={customerName}
           onChange={(e) => setCustomerName(e.target.value)} />
         <button type="button" disabled={busy || !customerName}
           className="rounded-lg border border-zinc-300 px-3 py-2 text-sm"
@@ -217,13 +217,13 @@ export default function Recreation() {
           })}>
           {t("Add customer")}
         </button>
-        <select className={inputCls} value={customer} onChange={(e) => setCustomer(e.target.value)}>
+        <select className={inputCls} value={customer} onChange={(e) => setCustomer(e.target.value)} aria-label={t("Customer")}>
           <option value="">{t("Customer")}</option>
           {(desk?.customers ?? []).map((c) => (
             <option key={c.name} value={c.name}>{c.full_name}</option>
           ))}
         </select>
-        <select className={inputCls} value={plan} onChange={(e) => setPlan(e.target.value)}>
+        <select className={inputCls} value={plan} onChange={(e) => setPlan(e.target.value)} aria-label={t("Plan")}>
           <option value="">{t("Plan")}</option>
           {(desk?.plans ?? []).map((p) => (
             <option key={p.name} value={p.name}>{p.plan_name} · {p.period} · {p.price}</option>
@@ -242,16 +242,16 @@ export default function Recreation() {
       {admin && (
         <div className="space-y-2 rounded-2xl border border-zinc-200 bg-white p-4">
           <h2 className="text-sm font-semibold">{t("Add a facility or a plan")}</h2>
-          <input className={inputCls} placeholder={t("Facility name")} value={facName}
+          <input className={inputCls} placeholder={t("Facility name")} aria-label={t("Facility name")} value={facName}
             onChange={(e) => setFacName(e.target.value)} />
           <select className={inputCls} value={facCategory} onChange={(e) => setFacCategory(e.target.value)}
             aria-label={t("Category")}>
             {["Gym", "Pool", "Spa", "Sauna", "Steam", "Yoga", "Court", "Other"].map((c) =>
               <option key={c} value={c}>{t(c)}</option>)}
           </select>
-          <input className={inputCls} placeholder={t("Session price")} value={facPrice}
+          <input className={inputCls} placeholder={t("Session price")} aria-label={t("Session price")} value={facPrice}
             onChange={(e) => setFacPrice(e.target.value)} />
-          <input className={inputCls} placeholder={t("Session minutes (pool or court slots, 0 for none)")}
+          <input className={inputCls} placeholder={t("Session minutes (pool or court slots, 0 for none)")} aria-label={t("Session minutes (pool or court slots, 0 for none)")}
             value={facSlot} onChange={(e) => setFacSlot(e.target.value)} />
           <button type="button" disabled={busy || !facName}
             className="rounded-lg border border-zinc-300 px-3 py-2 text-sm"
@@ -265,15 +265,15 @@ export default function Recreation() {
             })}>
             {t("Add facility")}
           </button>
-          <input className={inputCls} placeholder={t("Plan name")} value={planName}
+          <input className={inputCls} placeholder={t("Plan name")} aria-label={t("Plan name")} value={planName}
             onChange={(e) => setPlanName(e.target.value)} />
-          <select className={inputCls} value={planPeriod} onChange={(e) => setPlanPeriod(e.target.value)}>
+          <select className={inputCls} value={planPeriod} onChange={(e) => setPlanPeriod(e.target.value)} aria-label={t("Period")}>
             <option value="Day">{t("Day")}</option>
             <option value="Week">{t("Week")}</option>
             <option value="Month">{t("Month")}</option>
             <option value="Year">{t("Year")}</option>
           </select>
-          <input className={inputCls} placeholder={t("Plan price")} value={planPrice}
+          <input className={inputCls} placeholder={t("Plan price")} aria-label={t("Plan price")} value={planPrice}
             onChange={(e) => setPlanPrice(e.target.value)} />
           <fieldset className="flex flex-wrap gap-3 text-sm">
             <legend className="mb-1 text-zinc-500">{t("Opens (none ticked: every facility)")}</legend>
@@ -445,9 +445,9 @@ function Bookings({ property, facilities, stays, customers, admin, onError, onRe
         <div className="space-y-2 rounded-2xl border border-zinc-200 bg-white p-4">
           <h2 className="text-sm font-semibold">{t("Treatments and therapists")}</h2>
           <div className="grid gap-2 sm:grid-cols-3">
-            <input className={inputCls} placeholder={t("Treatment name")} value={newTreatment} onChange={(e) => setNewTreatment(e.target.value)} />
-            <input className={inputCls} placeholder={t("Minutes")} value={newMinutes} onChange={(e) => setNewMinutes(e.target.value)} />
-            <input className={inputCls} placeholder={t("Price")} value={newPrice} onChange={(e) => setNewPrice(e.target.value)} />
+            <input className={inputCls} placeholder={t("Treatment name")} aria-label={t("Treatment name")} value={newTreatment} onChange={(e) => setNewTreatment(e.target.value)} />
+            <input className={inputCls} placeholder={t("Minutes")} aria-label={t("Minutes")} value={newMinutes} onChange={(e) => setNewMinutes(e.target.value)} />
+            <input className={inputCls} placeholder={t("Price")} aria-label={t("Price")} value={newPrice} onChange={(e) => setNewPrice(e.target.value)} />
           </div>
           <button type="button" disabled={!newTreatment} className="rounded-lg border border-zinc-300 px-3 py-2 text-sm"
             onClick={() => void run(async () => {
@@ -459,7 +459,7 @@ function Bookings({ property, facilities, stays, customers, admin, onError, onRe
             })}>
             {t("Add treatment (booked in the facility picked above)")}
           </button>
-          <input className={inputCls} placeholder={t("Therapist name")} value={newTherapist} onChange={(e) => setNewTherapist(e.target.value)} />
+          <input className={inputCls} placeholder={t("Therapist name")} aria-label={t("Therapist name")} value={newTherapist} onChange={(e) => setNewTherapist(e.target.value)} />
           <button type="button" disabled={!newTherapist} className="rounded-lg border border-zinc-300 px-3 py-2 text-sm"
             onClick={() => void run(async () => {
               await call("kamra.recreation.save_therapist", { property, therapist_name: newTherapist })

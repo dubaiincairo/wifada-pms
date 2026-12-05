@@ -49,10 +49,14 @@ def _finance_slice(property: str, date: str):
 	from kamra.api import cash_summary
 	collections = cash_summary(property, date)
 	outstanding, open_folios = _open_folio_totals(property)
+	owed, prepaid = _open_folio_split(property)
 	return {
 		"collections_today": collections.get("grand_total", 0),
 		"collections_by_mode": collections.get("modes", []),
 		"outstanding": outstanding,
+		# the net above lets a deposit hide a debt: show both sides
+		"owed": owed,
+		"prepaid": prepaid,
 		"open_folios": open_folios,
 	}
 
@@ -183,6 +187,17 @@ def _open_folio_totals(property: str) -> tuple[float, int]:
 		   WHERE property = %(p)s AND status = 'Open'""",
 		{"p": property})[0]
 	return float(total or 0), int(count or 0)
+
+
+def _open_folio_split(property: str) -> tuple[float, float]:
+	"""Open folios split by side: what guests owe (balances above zero) and
+	what they have paid ahead of their charges (balances below zero)."""
+	owed, prepaid = frappe.db.sql(
+		"""SELECT COALESCE(SUM(CASE WHEN balance > 0 THEN balance END), 0),
+		          COALESCE(-SUM(CASE WHEN balance < 0 THEN balance END), 0)
+		   FROM `tabFolio` WHERE property = %(p)s AND status = 'Open'""",
+		{"p": property})[0]
+	return float(owed or 0), float(prepaid or 0)
 
 
 @frappe.whitelist()

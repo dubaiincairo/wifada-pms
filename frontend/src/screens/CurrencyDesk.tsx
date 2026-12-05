@@ -6,6 +6,7 @@ import { useAuth } from "../lib/auth"
 import { Button } from "../components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card"
 import { fmtAmount } from "../lib/money"
+import { fmtDay } from "../components/financeDates"
 import { useT, t as translate } from "../lib/i18n"
 
 
@@ -279,7 +280,7 @@ export default function CurrencyDesk() {
                 <td className="px-3 py-2 tabular-nums">{r.buy_rate}</td>
                 <td className="px-3 py-2 tabular-nums">{r.sell_rate}</td>
                 <td className="px-3 py-2">{r.service_tax_pct}</td>
-                <td className="px-3 py-2 tabular-nums">{r.rate_date}</td>
+                <td className="whitespace-nowrap px-3 py-2">{fmtDay(r.rate_date)}</td>
                 <td className="px-3 py-2 text-xs text-zinc-500">
                   {r.source === "Online"
                     ? t("Online, market {v0}", { v0: String(r.market_rate ?? "") })

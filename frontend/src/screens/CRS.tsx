@@ -147,7 +147,7 @@ const roomNo = (room: string, property?: string) =>
 /** Open a leg in Reservations at its own property (deposit, dates, cancel). */
 function openLeg(property: string, reservation: string) {
   setCurrentProperty(property)
-  window.location.assign(toFullPath(`/reservations?q=${encodeURIComponent(reservation)}`))
+  window.location.assign(toFullPath(`/reservations?open=${encodeURIComponent(reservation)}`))
 }
 
 function isoToday() {

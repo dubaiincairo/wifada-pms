@@ -22,10 +22,10 @@ export default function AllowanceApprovals() {
           {t("Nothing is taken off a bill until a manager approves it. A rejection is kept with who and why.")}
         </p>
       </div>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2" role="group" aria-label={t("Show")}>
         {TABS.map((k) => (
-          <button key={k} type="button" onClick={() => setTab(k)}
-            className={`rounded-full border px-3 py-1 text-xs ${tab === k
+          <button key={k} type="button" aria-pressed={tab === k} onClick={() => setTab(k)}
+            className={`min-h-8 rounded-full border px-3 py-1 text-xs ${tab === k
               ? "border-brand-600 bg-brand-50 text-brand-800"
               : "border-zinc-200 text-zinc-600 hover:bg-zinc-50"}`}>
             {label[k]}

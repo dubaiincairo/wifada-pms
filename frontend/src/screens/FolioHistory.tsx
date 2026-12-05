@@ -6,6 +6,7 @@ import { Button } from "../components/ui/button"
 import { Badge } from "../components/ui/badge"
 import { fmtAmount } from "../lib/money"
 import { t as translate, useUILanguage } from "../lib/i18n"
+import { fmtDay } from "../components/financeDates"
 
 const inr = (n: unknown) =>
   fmtAmount(n ?? 0)
@@ -28,7 +29,7 @@ export default function FolioHistory() {
   const [status, setStatus] = useState("")
   const [fromDate, setFromDate] = useState("") // closed on, "" = any day
   const [toDate, setToDate] = useState("")
-  const [rows, setRows] = useState<FolioRow[]>([])
+  const [rows, setRows] = useState<FolioRow[] | null>(null)
   const [selected, setSelected] = useState<string[]>([])
   const [err, setErr] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -46,7 +47,9 @@ export default function FolioHistory() {
         },
       )
       setRows(out.folios)
+      setErr(null)
     } catch (e) {
+      setRows((cur) => cur ?? [])
       setErr(serverError(e))
     }
   }, [q, status, fromDate, toDate])
@@ -86,11 +89,14 @@ export default function FolioHistory() {
           <input
             className="rounded-lg border border-zinc-300 px-3 py-1.5 text-sm"
             placeholder={translate("Search guest / invoice")}
+            aria-label={translate("Search guest / invoice")}
+            type="search"
             value={q}
             onChange={(e) => setQ(e.target.value)}
           />
           <select
             className="rounded-lg border border-zinc-300 px-2 py-1.5 text-sm"
+            aria-label={translate("Folio status")}
             value={status}
             onChange={(e) => setStatus(e.target.value)}
           >
@@ -104,6 +110,7 @@ export default function FolioHistory() {
               type="date"
               className="rounded-lg border border-zinc-300 px-2 py-1.5 text-sm"
               value={fromDate}
+              max={toDate || undefined}
               onChange={(e) => setFromDate(e.target.value)}
             />
           </label>
@@ -122,40 +129,48 @@ export default function FolioHistory() {
             variant="outline"
             disabled={!selected.length || busy}
             onClick={() => void batchPrint()}
-          >{translate("Batch print (")}{selected.length})
+          >{translate("Batch print ({n})", { n: selected.length })}
           </Button>
         </div>
       </div>
       {err ? <p className="text-sm text-rose-600">{translate(err)}</p> : null}
-      <div className="overflow-x-auto rounded-xl border border-zinc-200 bg-white">
-        <table className="w-full text-start text-sm">
+      <div className="overflow-x-auto rounded-xl border border-zinc-200 bg-white" tabIndex={0} role="region" aria-label={translate("Folio History")}>
+        <table className="w-full min-w-[44rem] text-start text-sm">
           <thead className="border-b text-xs uppercase text-zinc-400">
             <tr>
-              <th className="px-3 py-2" />
-              <th className="px-3 py-2">{translate("Guest")}</th>
-              <th className="px-3 py-2">{translate("Invoice")}</th>
-              <th className="px-3 py-2">{translate("Status")}</th>
-              <th className="px-3 py-2">{translate("Total")}</th>
-              <th className="px-3 py-2">{translate("Balance")}</th>
-              <th className="px-3 py-2">{translate("Reprints")}</th>
+              <th className="px-3 py-2"><span className="sr-only">{translate("Select")}</span></th>
+              <th className="px-3 py-2 text-start">{translate("Guest")}</th>
+              <th className="px-3 py-2 text-start">{translate("Invoice")}</th>
+              <th className="px-3 py-2 text-start">{translate("Status")}</th>
+              <th className="px-3 py-2 text-start">{translate("Closed on")}</th>
+              <th className="px-3 py-2 text-end">{translate("Total")}</th>
+              <th className="px-3 py-2 text-end">{translate("Balance")}</th>
+              <th className="px-3 py-2 text-end">{translate("Reprints")}</th>
             </tr>
           </thead>
           <tbody>
-            {rows.map((r) => (
+            {rows === null ? (
+              <tr><td colSpan={8} className="px-3 py-8 text-center text-zinc-400">{translate("Loading…")}</td></tr>
+            ) : !rows.length && !err ? (
+              <tr><td colSpan={8} className="px-3 py-8 text-center text-zinc-400">{translate("No folios found.")}</td></tr>
+            ) : null}
+            {(rows ?? []).map((r) => (
               <tr key={r.name} className="border-t border-zinc-50">
                 <td className="px-3 py-2">
                   <input
                     type="checkbox"
                     checked={selected.includes(r.name)}
+                    aria-label={translate("Select {v0}", { v0: r.invoice_number || r.name })}
+                    className="size-4"
                     onChange={() => toggle(r.name)}
                   />
                 </td>
                 <td className="px-3 py-2">
                   <Link
-                    to={`/billing/${r.name}`}
+                    to={`/billing/${encodeURIComponent(r.name)}`}
                     className="font-medium text-brand-700 hover:underline"
                   >
-                    {r.guest_name || r.name}
+                    <bdi>{r.guest_name || r.name}</bdi>
                   </Link>
                   <div className="text-xs text-zinc-400">{r.reservation}</div>
                 </td>
@@ -167,9 +182,10 @@ export default function FolioHistory() {
                     {translate(r.status)}
                   </Badge>
                 </td>
-                <td className="px-3 py-2 tabular-nums">{inr(r.grand_total)}</td>
-                <td className="px-3 py-2 tabular-nums">{inr(r.balance)}</td>
-                <td className="px-3 py-2">{r.reprints}</td>
+                <td className="whitespace-nowrap px-3 py-2 text-zinc-500">{r.closed_on ? fmtDay(r.closed_on) : "-"}</td>
+                <td className="whitespace-nowrap px-3 py-2 text-end tabular-nums">{inr(r.grand_total)}</td>
+                <td className="whitespace-nowrap px-3 py-2 text-end tabular-nums">{inr(r.balance)}</td>
+                <td className="px-3 py-2 text-end tabular-nums">{r.reprints}</td>
               </tr>
             ))}
           </tbody>

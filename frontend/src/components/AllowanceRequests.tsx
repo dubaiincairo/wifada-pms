@@ -10,8 +10,8 @@ import { Link } from "react-router-dom"
 import { call } from "../lib/api"
 import { serverError } from "../lib/resource"
 import { useCashierAuth } from "../lib/cashierAuth"
-import { cur, fmtAmount } from "../lib/money"
-import { useT, t as translate } from "../lib/i18n"
+import { cur, fmtAmount, moneyLocale } from "../lib/money"
+import { useT, t as translate, uiDateLocale } from "../lib/i18n"
 import { Button } from "./ui/button"
 
 interface Req {
@@ -43,6 +43,13 @@ const inputCls =
   "focus:outline-2 focus:outline-offset-1 focus:outline-brand-600"
 const money = (n: number) =>
   `${cur()}${fmtAmount(n || 0)}`
+/** "05 Dec 2026, 14:30" in the screen's language (Gregorian, Western digits in Arabic). */
+const stamp = (d: unknown) =>
+  d
+    ? new Date(String(d).replace(" ", "T").slice(0, 19)).toLocaleString(uiDateLocale(moneyLocale()), {
+        day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false,
+      })
+    : ""
 
 export default function AllowanceRequests({ property, folio, cityLedgerAccount, status = "Pending", refreshKey, onChanged, showStay }: {
   property: string
@@ -101,7 +108,9 @@ export default function AllowanceRequests({ property, folio, cityLedgerAccount, 
         .catch(() => setApprovers([]))
   }
 
-  if (!rows) return error ? <p className="text-sm text-rose-600">{translate(error)}</p> : null
+  if (!rows)
+    return error ? <p className="text-sm text-rose-600">{translate(error)}</p>
+      : showStay ? <p className="py-6 text-center text-sm text-zinc-400">{t("Loading…")}</p> : null
   if (!rows.length)
     return showStay ? <p className="py-6 text-center text-sm text-zinc-400">{t("Nothing here.")}</p> : null
 
@@ -120,7 +129,7 @@ export default function AllowanceRequests({ property, folio, cityLedgerAccount, 
               {r.kind === "Write Off" && (
                 <span className="me-1.5 rounded bg-rose-100 px-1.5 py-0.5 text-xs font-medium text-rose-800">{t("Bad debt write-off")}</span>
               )}
-              {r.reason}
+              <bdi>{r.reason}</bdi>
             </span>
             {showStay && r.kind === "Write Off" && r.city_ledger_account ? (
               <Link to={`/receivables/${encodeURIComponent(r.city_ledger_account)}`} className="text-xs text-brand-700 hover:underline">
@@ -133,8 +142,8 @@ export default function AllowanceRequests({ property, folio, cityLedgerAccount, 
             )}
           </div>
           <p className="mt-0.5 text-xs text-zinc-500">
-            {t("Asked by {who} on {when}", { who: r.requested_by, when: String(r.requested_on).slice(0, 16) })}
-            {r.channel && r.channel !== "Desk" ? ` · ${r.channel}` : ""}
+            {t("Asked by {who} on {when}", { who: r.requested_by, when: stamp(r.requested_on) })}
+            {r.channel && r.channel !== "Desk" ? ` · ${translate(r.channel)}` : ""}
           </p>
           {r.status !== "Pending" && (
             <p className="mt-0.5 text-xs text-zinc-600">
@@ -206,7 +215,8 @@ export default function AllowanceRequests({ property, folio, cityLedgerAccount, 
           {rejecting === r.name && (
             <div className="mt-2 flex flex-wrap gap-2">
               <input autoFocus className={`${inputCls} min-w-48 flex-1`} value={note}
-                onChange={(e) => setNote(e.target.value)} placeholder={t("Why it is rejected (required)")} />
+                onChange={(e) => setNote(e.target.value)} placeholder={t("Why it is rejected (required)")}
+                aria-label={t("Why it is rejected (required)")} />
               <Button variant="outline" disabled={busy || !note.trim()}
                 onClick={() => void decide(r.name, { approve: 0, note: note.trim() }, true)}>
                 {t("Reject")}

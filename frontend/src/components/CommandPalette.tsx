@@ -441,12 +441,13 @@ export function CommandPalette() {
             onChange={(e) => setQ(e.target.value)}
             onKeyDown={onKeyDown}
             placeholder={t("Search guests, bookings, invoices, screens, features, settings…")}
+            aria-label={t("Search guests, bookings, invoices, screens, features, settings…")}
             className="flex-1 bg-transparent text-sm outline-none placeholder:text-zinc-400"
           />
           {searching ? (
             <Loader2 className="size-4 animate-spin text-zinc-400" aria-hidden />
           ) : (
-            <kbd className="hidden rounded-md border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 text-[10px] font-medium text-zinc-500 md:inline">
+            <kbd className="hidden rounded-md border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 text-[10px] font-medium text-zinc-500 md:inline rtl:md:hidden">
               esc
             </kbd>
           )}
@@ -512,7 +513,8 @@ export function CommandPalette() {
         </div>
 
         <div className="flex items-center justify-between border-t border-zinc-100 bg-zinc-50 px-3 py-2 text-[11px] text-zinc-500">
-          <span className="inline-flex items-center gap-1.5">
+          {/* key names are Latin: the hint stays off Arabic pages */}
+          <span className="inline-flex items-center gap-1.5 rtl:hidden">
             <CmdIcon className="size-3" aria-hidden />
             <kbd className="rounded bg-white px-1 font-mono">K</kbd>
             {t("to open")} ·{" "}

@@ -564,7 +564,9 @@ function InHouseTable({
                 </td>
                 <td className="py-2.5 pe-1 text-end">
                   <div className="tabular-nums text-zinc-600">
-                    {row.check_out_date}
+                    {new Date(row.check_out_date + "T00:00:00").toLocaleDateString(uiDateLocale(undefined), {
+                      day: "numeric", month: "short",
+                    })}
                   </div>
                   <div className="text-[11px] text-zinc-400">
                     {relDay(row.check_out_date, t, today)}
@@ -824,7 +826,7 @@ export default function Today() {
                     {t("Check out")}
                   </button>
                   <button role="menuitem" className={cn(item, "text-zinc-700")}
-                    onClick={() => { setRoomMenu(null); navigate(`/reservations/${stay.name}`) }}>
+                    onClick={() => { setRoomMenu(null); navigate(`/reservations?open=${encodeURIComponent(stay.name)}`) }}>
                     {t("Extend stay")}
                   </button>
                   <button role="menuitem" className={cn(item, "text-zinc-700")} onClick={() => openRoom("billing")}>

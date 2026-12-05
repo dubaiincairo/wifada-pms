@@ -7,7 +7,13 @@ import EditableNationality from "../components/EditableNationality"
 import { Button } from "../components/ui/button"
 import { chargesTax, cur, locale, taxLabel, useLocale, fmtAmount } from "../lib/money"
 import { serverError } from "../lib/resource"
-import { useT, t as translate, useUILanguage, localName } from "../lib/i18n"
+import { useT, t as translate, useUILanguage, localName, uiDateLocale } from "../lib/i18n"
+
+/** "2026-12-05" as "Sat 5 Dec 2026" in the card's language. */
+const fmtDay = (d: string) =>
+  new Date(d + "T00:00:00").toLocaleDateString(uiDateLocale(undefined), {
+    weekday: "short", day: "numeric", month: "short", year: "numeric",
+  })
 import { cn } from "../lib/utils"
 import RoomChangeDialog from "../components/RoomChangeDialog"
 
@@ -105,7 +111,8 @@ function Row(props: { label: string; value?: string | null }) {
   return (
     <div className="flex border-b border-zinc-200 py-1.5 text-sm">
       <span className="w-40 shrink-0 text-zinc-500">{translate(props.label)}</span>
-      <span className="min-w-0 break-words font-medium">{props.value || "-"}</span>
+      {/* bdi: a phone, email or Latin name keeps its own order on an Arabic card */}
+      <span className="min-w-0 break-words font-medium"><bdi>{props.value || "-"}</bdi></span>
     </div>
   )
 }
@@ -597,7 +604,7 @@ export default function RegistrationCard() {
       {/* action bar - never printed */}
       <div className="mb-4 flex flex-wrap items-center gap-3 print:hidden">
         <Link to="/reservations" className="inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-800">
-          <ArrowLeft className="size-4" aria-hidden /> {t("Reservations")}
+          <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden /> {t("Reservations")}
         </Link>
         <div className="flex min-w-0 items-center gap-2">
           <h1 className="truncate text-lg font-semibold text-zinc-900">{t("Registration card")}</h1>
@@ -652,7 +659,7 @@ export default function RegistrationCard() {
                       {translate(d.property.tax_id_label ?? "Tax ID")} {d.property.gstin} ·{" "}
                     </>
                   )}
-                  {d.property.phone}
+                  {d.property.phone && <bdi dir="ltr">{d.property.phone}</bdi>}
                 </p>
               </div>
             </div>
@@ -704,8 +711,8 @@ export default function RegistrationCard() {
                   </button>
                 )}
               </div>
-              <Row label={t("Check-in")} value={`${r.check_in_date} (${(r.planned_check_in_time || d.property.checkin_time).slice(0, 5)})`} />
-              <Row label={t("Check-out")} value={`${r.check_out_date} (${(r.planned_check_out_time || d.property.checkout_time).slice(0, 5)})`} />
+              <Row label={t("Check-in")} value={`${fmtDay(r.check_in_date)} (${(r.planned_check_in_time || d.property.checkin_time).slice(0, 5)})`} />
+              <Row label={t("Check-out")} value={`${fmtDay(r.check_out_date)} (${(r.planned_check_out_time || d.property.checkout_time).slice(0, 5)})`} />
               <ActualTimeRow label={t("Actual check-in")} reservation={r.name}
                 field="actual_check_in" value={r.actual_check_in} onSaved={load} />
               <ActualTimeRow label={t("Actual check-out")} reservation={r.name}

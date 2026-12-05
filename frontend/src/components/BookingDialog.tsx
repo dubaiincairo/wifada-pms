@@ -728,7 +728,7 @@ export function BookingDialog(props: {
         }>("kamra.api.create_group_booking", {
           property: getCurrentProperty(),
           group_name:
-            groupName.trim() || `${form.guest_name} · ${roomCount} rooms`,
+            groupName.trim() || `${form.guest_name} · ${tn(roomCount, "{n} room", "{n} rooms")}`,
           check_in_date: form.check_in_date,
           check_out_date: checkOut,
           rooms,

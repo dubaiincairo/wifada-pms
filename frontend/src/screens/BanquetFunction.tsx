@@ -43,7 +43,7 @@ import { useAuth } from "../lib/auth"
 import { Button } from "../components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card"
 import { Sheet } from "../components/ui/sheet"
-import { chargesTax, sellsAlcohol, taxLabel } from "../lib/money"
+import { chargesTax, locale, sellsAlcohol, taxLabel } from "../lib/money"
 import {
   daysAway,
   Empty,
@@ -61,11 +61,16 @@ import {
   SOURCES,
   StatusPill,
   UOMS,
+  banquetWord,
 } from "./banquet/shared"
 import { Steps, stepsFor, type StepId } from "./banquet/Steps"
 import Economics from "./banquet/Economics"
 import MenuComposer from "./banquet/MenuComposer"
 import { t as translate, tn, useUILanguage, localName } from "../lib/i18n"
+
+/** The country pack files a GST-style return (India): tax splits by state,
+ *  so a place of supply and a GSTIN-shaped example mean something. */
+const splitsTaxByState = () => !!locale().integrations?.tax_return
 
 export default function BanquetFunction() {
   useUILanguage()
@@ -128,7 +133,7 @@ export default function BanquetFunction() {
                   onClick={() => navigate("/banquet")}
                   className="inline-flex items-center gap-1 hover:text-zinc-700"
                 >
-                  <ArrowLeft className="size-3.5" />{translate("Banquets")}</button>
+                  <ArrowLeft className="size-3.5 rtl:rotate-180" aria-hidden />{translate("Banquets")}</button>
               </li>
               <li aria-hidden>/</li>
               <li className="font-mono">{fn.name}</li>
@@ -146,11 +151,11 @@ export default function BanquetFunction() {
             </span>
           </h1>
           <p className="mt-0.5 text-sm text-zinc-500">
-            {translate(fn.event_type)}
+            {banquetWord(fn.event_type)}
             {fn.event_name ? ` · ${fn.event_name}` : ""} · {fn.venue} ·{" "}
             {fn.event_date}
             {fn.end_date && fn.end_date !== fn.event_date
-              ? ` → ${fn.end_date}`
+              ? ` ${translate("→")} ${fn.end_date}`
               : ""}
             {fn.start_time
               ? ` · ${fn.start_time.slice(0, 5)}-${(fn.end_time ?? "").slice(0, 5)}`
@@ -537,7 +542,7 @@ function GroupLinkField({
       label={translate("Group booking")}
       hint={
         (fn.group_detail
-          ? `${fn.group_detail.check_in_date} → ${fn.group_detail.check_out_date} · ${fn.group_detail.status}`
+          ? `${translate("{from} → {to}", { from: fn.group_detail.check_in_date ?? "", to: fn.group_detail.check_out_date ?? "" })} · ${translate(fn.group_detail.status)}`
           : translate("Tie it to the group staying for the event to bill both on one master folio"))
       }
     >
@@ -558,7 +563,7 @@ function GroupLinkField({
           </option>
           {(groups ?? []).map((g) => (
             <option key={g.name} value={g.name} disabled={g.taken}>
-              {g.group_name} · {g.check_in_date} → {g.check_out_date}
+              {g.group_name} · {translate("{from} → {to}", { from: g.check_in_date, to: g.check_out_date })}
               {g.taken ? translate(" (tied to another function)") : ""}
             </option>
           ))}
@@ -840,25 +845,32 @@ function DetailTab({
                 onChange={(e) => set("billing_name", e.target.value)}
               />
             </Field>
-            <Field label={translate("{v0} number", { v0: String(taxLabel()) })}>
+            <Field label={translate(locale().tax_id_label || "Tax ID")}>
               <input
                 className={inputCls}
-                placeholder="29AABCU9603R1ZM"
+                dir="ltr"
+                placeholder={splitsTaxByState() ? "29AABCU9603R1ZM" : undefined}
                 value={get("gstin", "")}
                 onChange={(e) => set("gstin", e.target.value.toUpperCase())}
               />
             </Field>
+            {/* Place of supply only decides anything where tax is split by
+                state (India's CGST+SGST vs IGST); elsewhere it is an empty
+                field nobody can fill meaningfully. A value already saved
+                still shows. */}
+            {(splitsTaxByState() || !!get("place_of_supply", "")) && (
             <Field
               label={translate("Place of supply")}
               hint={translate("Decides CGST+SGST vs IGST")}
             >
               <input
                 className={inputCls}
-                placeholder="Karnataka"
+                placeholder={splitsTaxByState() ? "Karnataka" : undefined}
                 value={get("place_of_supply", "")}
                 onChange={(e) => set("place_of_supply", e.target.value)}
               />
             </Field>
+            )}
             <Field label={translate("Contract signed on")}>
               <input
                 type="date"
@@ -2388,7 +2400,7 @@ function PaperTab({
           </Button>
           <div className="basis-full text-xs text-zinc-400">
             {fn.quote_sent_on
-              ? translate("Quote v{v0} issued {v1}{v2}.", { v0: String(fn.quote_version), v1: String(fn.quote_sent_on), v2: String(fn.quote_valid_till ? `, valid till ${fn.quote_valid_till}` : "") })
+              ? translate("Quote v{v0} issued {v1}{v2}.", { v0: String(fn.quote_version), v1: String(fn.quote_sent_on), v2: fn.quote_valid_till ? translate(", valid till {date}", { date: String(fn.quote_valid_till) }) : "" })
               : translate("No quote issued yet.")}
             {fn.quote_emailed_on
               ? translate(" Sent to guest {v0}.", { v0: String(String(fn.quote_emailed_on).slice(0, 16)) })
@@ -2600,7 +2612,7 @@ function ReceiptPrint({
                 ["Date", doc.header.date],
                 ["Function", String(doc.event.function ?? "")],
                 ["Customer", String(doc.customer.name ?? "")],
-                ["Event", String(doc.event.event_name || doc.event.event_type || "")],
+                ["Event", String(doc.event.event_name || banquetWord(String(doc.event.event_type ?? "")))],
                 [
                   "Hall / session",
                   `${doc.event.venue ?? ""} · ${doc.event.session ?? ""}`,

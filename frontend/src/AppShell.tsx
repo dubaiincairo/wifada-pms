@@ -785,7 +785,7 @@ export default function AppShell() {
             <LanguageToggle />
             {user ? <AccountMenu user={user} onSignOut={signOut} /> : null}
             {canBook && (
-              <Button onClick={() => setBooking({})} aria-label={t("New booking")} className="px-2.5 sm:px-3">
+              <Button onClick={() => setBooking({})} aria-label={t("New booking")}>
                 <Plus className="size-4" aria-hidden />
                 <span className="hidden sm:inline">{t("New booking")}</span>
               </Button>

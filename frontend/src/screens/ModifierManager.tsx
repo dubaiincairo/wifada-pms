@@ -212,7 +212,7 @@ export default function ModifierManager({ onClose, onChanged }: { onClose: () =>
                             {!!g.required && <span className="rounded bg-amber-100 px-1.5 py-0.5 text-amber-800">{translate("Required")}</span>}
                             <span className="rounded bg-zinc-100 px-1.5 py-0.5 text-zinc-500">{translate("{n} dishes", { n: g.items.length })}</span>
                           </div>
-                          <ChevronRight className="size-4 shrink-0 text-zinc-300" aria-hidden />
+                          <ChevronRight className="size-4 shrink-0 text-zinc-300 rtl:rotate-180" aria-hidden />
                         </button>
                       </li>
                     ))}

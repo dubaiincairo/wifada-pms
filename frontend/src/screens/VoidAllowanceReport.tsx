@@ -10,7 +10,7 @@ import { call, getCurrentProperty } from "../lib/api"
 import { serverError } from "../lib/resource"
 import { Button } from "../components/ui/button"
 import { useT, t as translate } from "../lib/i18n"
-
+import { fmtStamp } from "../components/financeDates"
 
 interface Row {
   when: string
@@ -26,9 +26,11 @@ interface Row {
   detail: string | null
 }
 
-const ACTIONS = ["Void", "Allowance", "Allowance rejected", "Invoice cancelled", "POS void", "POS bill cancelled"] as const
+const ACTIONS = ["Void", "Allowance", "Allowance rejected", "Invoice cancelled", "POS void", "POS bill cancelled", "POS refund"] as const
 
-const iso = (d: Date) => d.toISOString().slice(0, 10)
+// the hotel's calendar day, not UTC's
+const iso = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
 
 export default function VoidAllowanceReport() {
   const { t } = useT()
@@ -36,7 +38,7 @@ export default function VoidAllowanceReport() {
   const actionLabel: Record<string, string> = {
     "Void": t("Void"), "Allowance": t("Allowance"), "Allowance rejected": t("Allowance rejected"),
     "Invoice cancelled": t("Invoice cancelled"),
-    "POS void": t("POS void"), "POS bill cancelled": t("POS bill cancelled"),
+    "POS void": t("POS void"), "POS bill cancelled": t("POS bill cancelled"), "POS refund": t("POS refund"),
   }
   const [from, setFrom] = useState(iso(new Date(Date.now() - 30 * 864e5)))
   const [to, setTo] = useState(iso(new Date()))
@@ -97,14 +99,16 @@ export default function VoidAllowanceReport() {
             aria-label={t("From")}
             className="rounded-lg border border-zinc-300 px-2 py-1.5 text-sm"
             value={from}
+            max={to || undefined}
             onChange={(e) => setFrom(e.target.value)}
           />
-          <span className="text-xs text-zinc-400">{t("to")}</span>
+          <span className="text-xs text-zinc-400" aria-hidden>{t("to")}</span>
           <input
             type="date"
             aria-label={t("To")}
             className="rounded-lg border border-zinc-300 px-2 py-1.5 text-sm"
             value={to}
+            min={from || undefined}
             onChange={(e) => setTo(e.target.value)}
           />
           <Button variant="outline" onClick={() => window.print()}>
@@ -117,6 +121,7 @@ export default function VoidAllowanceReport() {
       <div className="flex flex-wrap items-center gap-2 print:hidden">
         <button
           type="button"
+          aria-pressed={only === null}
           onClick={() => setOnly(null)}
           className={`rounded-full border px-3 py-1 text-xs ${
             only === null ? "border-brand-600 bg-brand-50 text-brand-800" : "border-zinc-200 text-zinc-600 hover:bg-zinc-50"
@@ -128,34 +133,37 @@ export default function VoidAllowanceReport() {
           <button
             key={a}
             type="button"
+            aria-pressed={only === a}
             onClick={() => setOnly(only === a ? null : a)}
             className={`rounded-full border px-3 py-1 text-xs ${
               only === a ? "border-brand-600 bg-brand-50 text-brand-800" : "border-zinc-200 text-zinc-600 hover:bg-zinc-50"
             }`}
           >
-            {translate(actionLabel[a])} · {counts[a] ?? 0}
+            {actionLabel[a]} · {counts[a] ?? 0}
           </button>
         ))}
-        <label className="relative ms-auto">
+        <label className="relative w-full sm:ms-auto sm:w-auto">
           <Search className="pointer-events-none absolute start-2 top-2 size-4 text-zinc-400" aria-hidden />
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder={t("Search folio, staff or reason")}
-            className="w-64 rounded-lg border border-zinc-300 bg-white py-1.5 ps-8 pe-2 text-sm"
+            aria-label={t("Search folio, staff or reason")}
+            type="search"
+            className="w-full sm:w-64 rounded-lg border border-zinc-300 bg-white py-1.5 ps-8 pe-2 text-sm"
           />
         </label>
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-zinc-200 bg-white">
-        <table className="w-full text-start text-sm">
+      <div className="overflow-x-auto rounded-xl border border-zinc-200 bg-white" tabIndex={0} role="region" aria-label={t("Voids & Allowances")}>
+        <table className="w-full min-w-[44rem] text-start text-sm print:min-w-0">
           <thead className="border-b text-xs uppercase text-zinc-400">
             <tr>
-              <th className="px-3 py-2">{t("When")}</th>
-              <th className="px-3 py-2">{t("Action")}</th>
-              <th className="px-3 py-2">{t("Folio")}</th>
-              <th className="px-3 py-2">{t("By")}</th>
-              <th className="px-3 py-2">{t("Detail")}</th>
+              <th className="px-3 py-2 text-start">{t("When")}</th>
+              <th className="px-3 py-2 text-start">{t("Action")}</th>
+              <th className="px-3 py-2 text-start">{t("Folio")}</th>
+              <th className="px-3 py-2 text-start">{t("By")}</th>
+              <th className="px-3 py-2 text-start">{t("Detail")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-zinc-100">
@@ -172,7 +180,7 @@ export default function VoidAllowanceReport() {
             ) : (
               shown.map((r, i) => (
                 <tr key={`${r.when}-${i}`} className="align-top">
-                  <td className="whitespace-nowrap px-3 py-2 tabular-nums text-zinc-500">{r.when.slice(0, 16)}</td>
+                  <td className="whitespace-nowrap px-3 py-2 tabular-nums text-zinc-500">{fmtStamp(r.when)}</td>
                   <td className="whitespace-nowrap px-3 py-2">
                     <span
                       className={`rounded-full px-2 py-0.5 text-xs ${
@@ -183,7 +191,7 @@ export default function VoidAllowanceReport() {
                             : "bg-zinc-100 text-zinc-700"
                       }`}
                     >
-                      {translate(actionLabel[r.action]) ?? t(r.action)}
+                      {actionLabel[r.action] ?? t(r.action)}
                     </span>
                     {r.serial && (
                       <Link className="mt-1 block font-mono text-xs text-brand-700 hover:underline"
@@ -204,12 +212,12 @@ export default function VoidAllowanceReport() {
                     )}
                   </td>
                   <td className="whitespace-nowrap px-3 py-2 text-zinc-600">
-                    {r.actor}
+                    <bdi>{r.actor}</bdi>
                     {r.approver && r.approver !== r.actor ? (
                       <span className="block text-xs text-zinc-400">{t("approved by {name}", { name: r.approver })}</span>
                     ) : null}
                   </td>
-                  <td className="px-3 py-2 text-zinc-700">{r.detail ?? "-"}</td>
+                  <td className="px-3 py-2 text-zinc-700"><bdi>{r.detail ?? "-"}</bdi></td>
                 </tr>
               ))
             )}

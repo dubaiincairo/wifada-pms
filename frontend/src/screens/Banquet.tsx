@@ -45,6 +45,7 @@ import {
   StatusPill,
   STATUSES,
   today,
+  banquetWord,
 } from "./banquet/shared"
 import { useT, t as translate } from "../lib/i18n"
 
@@ -260,7 +261,7 @@ export default function Banquet() {
               value={fromDate}
               onChange={(e) => setFromDate(e.target.value)}
             />
-            <span className="text-sm text-zinc-400">→</span>
+            <span className="inline-block text-sm text-zinc-400 rtl:rotate-180" aria-hidden>→</span>
             <input
               type="date"
               aria-label={t("To")}
@@ -336,7 +337,7 @@ export default function Banquet() {
                         <td className="py-2 pe-3 whitespace-nowrap tabular-nums">
                           {r.event_date}
                           {r.end_date && r.end_date !== r.event_date && (
-                            <span className="text-zinc-400"> → {r.end_date}</span>
+                            <span className="text-zinc-400"> <span className="inline-block rtl:rotate-180" aria-hidden>→</span> {r.end_date}</span>
                           )}
                         </td>
                         <td className="py-2 pe-3">
@@ -349,7 +350,7 @@ export default function Banquet() {
                         </td>
                         <td className="py-2 pe-3 text-zinc-600">{r.venue}</td>
                         <td className="py-2 pe-3 text-zinc-600">
-                          {translate(r.event_type)}
+                          {banquetWord(r.event_type)}
                         </td>
                         <td className="py-2 pe-3 text-end tabular-nums">
                           {r.pax_guaranteed || r.attendees || "-"}
@@ -502,7 +503,7 @@ function PipelineBoard({ data }: { data: BanquetPipeline | null }) {
             </span>
           </CardTitle>
           <span className="text-xs text-zinc-400">
-            {data.from} → {data.to}, {t("by event date")}
+            {t("{from} → {to}", { from: data.from, to: data.to })}, {t("by event date")}
           </span>
         </CardHeader>
         <CardContent>
@@ -601,7 +602,7 @@ function BreakdownCard({
             {rows.map((r) => (
               <li key={r.key}>
                 <div className="flex justify-between text-sm">
-                  <span className="truncate text-zinc-600">{r.key}</span>
+                  <span className="truncate text-zinc-600">{banquetWord(r.key)}</span>
                   <span className="shrink-0 tabular-nums">
                     {inr(r.value)}{" "}
                     <span className="text-zinc-400">({r.count})</span>

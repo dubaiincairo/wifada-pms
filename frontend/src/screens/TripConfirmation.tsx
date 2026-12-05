@@ -34,7 +34,7 @@ export default function TripConfirmation() {
     <div className="mx-auto max-w-2xl">
       <div className="mb-4 flex items-center justify-between print:hidden">
         <Link to="/crs" className="inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-800">
-          <ArrowLeft className="size-4" aria-hidden />{t("Central reservations")}
+          <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden />{t("Central reservations")}
         </Link>
         <Button onClick={() => window.print()}>
           <Printer className="size-4" aria-hidden />{t("Print")}

@@ -465,7 +465,7 @@ valid = constant_time_equal(expected, X-Kamra-Signature)
               rel="noreferrer"
               className="font-medium text-brand-700 hover:underline"
             >
-              {t("Integrations guide")} →
+              {t("Integrations guide")} <span className="inline-block rtl:rotate-180" aria-hidden>→</span>
             </a>
           </p>
         </CardContent>

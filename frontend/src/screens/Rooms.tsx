@@ -356,7 +356,7 @@ function RoomTile({ r, onOpen }: { r: BoardRoom; onOpen: () => void }) {
       </div>
       <div className="mt-1 w-full truncate text-xs opacity-80">{localName(r.room_type_name)}</div>
       <div className="mt-auto w-full pt-1">
-        {who && <div className="truncate text-sm font-semibold">{who}</div>}
+        {who && <div className="truncate text-sm font-semibold rtl:text-right" dir="auto">{who}</div>}
         <div className="flex flex-wrap items-center gap-1">
           <span className="truncate text-[11px] font-medium uppercase tracking-wide opacity-90">
             {r.block ? t("Out of service") : t(r.housekeeping_status)}

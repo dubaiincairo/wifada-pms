@@ -6,6 +6,7 @@ import { serverError } from "../lib/resource"
 import { Button } from "../components/ui/button"
 import { cur, fmtAmount } from "../lib/money"
 import { useT, t as translate, localName } from "../lib/i18n"
+import { fmtStamp } from "../components/financeDates"
 
 /** The printable allowance voucher: the digital form of the paper slip,
  * numbered, with the manager who signed it off with their PIN. Data from
@@ -64,14 +65,22 @@ export default function AllowanceVoucher() {
         .catch((e) => setError(serverError(e)))
   }, [name])
 
-  if (error) return <p className="py-10 text-center text-sm text-rose-600">{error}</p>
+  if (error)
+    return (
+      <div className="space-y-3 py-10 text-center text-sm">
+        <p className="text-rose-600">{translate(error)}</p>
+        <Link to="/allowances" className="inline-flex items-center gap-1 text-zinc-500 hover:text-zinc-800">
+          <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden />{t("Allowances")}
+        </Link>
+      </div>
+    )
   if (!v) return <p className="py-10 text-center text-zinc-400">{t("Loading…")}</p>
 
   return (
     <div className="mx-auto max-w-2xl">
       <div className="mb-4 flex items-center justify-between print:hidden">
         <Link to="/allowances" className="inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-800">
-          <ArrowLeft className="size-4" aria-hidden />{t("Allowances")}
+          <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden />{t("Allowances")}
         </Link>
         <Button onClick={() => window.print()}>
           <Printer className="size-4" aria-hidden />{t("Print voucher")}
@@ -83,16 +92,16 @@ export default function AllowanceVoucher() {
           <div>
             <h1 className="text-lg font-bold">{localName(v.property.property_name)}</h1>
             <p className="text-xs text-zinc-500">{v.property.address}</p>
-            {v.property.phone && <p className="text-xs text-zinc-500">{v.property.phone}</p>}
+            {v.property.phone && <p className="text-xs text-zinc-500"><bdi dir="ltr">{v.property.phone}</bdi></p>}
           </div>
           <div className="text-end">
             <p className="text-sm font-semibold">{t("ALLOWANCE VOUCHER")}</p>
             <p className="font-mono text-lg font-bold text-brand-700">{v.serial}</p>
-            <p className="text-xs text-zinc-500">{v.posted_on.slice(0, 16)}</p>
+            <p className="text-xs text-zinc-500">{fmtStamp(v.posted_on)}</p>
           </div>
         </div>
 
-        <Row label={t("Guest")}>{v.bill_to_name || v.guest_name || "-"}</Row>
+        <Row label={t("Guest")}><bdi>{v.bill_to_name || v.guest_name || "-"}</bdi></Row>
         <Row label={t("Room")}>{v.room || "-"}</Row>
         <Row label={t("Folio")}>{v.folio}</Row>
         {v.reservation && <Row label={t("Reservation")}>{v.reservation}</Row>}
@@ -109,7 +118,7 @@ export default function AllowanceVoucher() {
         <Row label={t("Reason")}>{v.reason}</Row>
         <Row label={t("Requested by")}>
           {v.requested_by_name}{" "}
-          <span className="text-zinc-500">({v.requested_on.slice(0, 16)}{v.channel && v.channel !== "Desk" ? `, ${v.channel}` : ""})</span>
+          <span className="text-zinc-500">({fmtStamp(v.requested_on)}{v.channel && v.channel !== "Desk" ? ` · ${translate(v.channel)}` : ""})</span>
         </Row>
         <Row label={t("Approved by")}>
           {v.approved_by ? (
@@ -117,7 +126,7 @@ export default function AllowanceVoucher() {
               {v.approved_by_name}
               {v.approved_by_title && <span className="text-zinc-500">, {translate(v.approved_by_title)}</span>}
               <span className="block text-xs text-zinc-500">
-                {v.approved_with_pin ? t("Approved with PIN") : t("Approved")}, {v.approved_on.slice(0, 16)}
+                {v.approved_with_pin ? t("Approved with PIN") : t("Approved")} · {fmtStamp(v.approved_on)}
               </span>
             </>
           ) : (

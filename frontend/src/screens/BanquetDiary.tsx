@@ -7,7 +7,7 @@
     they run, numbered, so a three-day wedding reads as one thing. */
 
 import { useCallback, useEffect, useState } from "react"
-import { useNavigate } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import { CalendarSearch, ChevronLeft, ChevronRight, Search } from "lucide-react"
 
 import {
@@ -32,6 +32,7 @@ import {
   STATUS_TONE,
   STATUSES,
   today,
+  banquetWord,
 } from "./banquet/shared"
 import { t as translate, useUILanguage } from "../lib/i18n"
 
@@ -96,7 +97,7 @@ export default function BanquetDiary() {
             onClick={() => setStart(shiftDate(start, -SPAN))}
             aria-label={translate("Earlier")}
           >
-            <ChevronLeft className="size-4" />
+            <ChevronLeft className="size-4 rtl:rotate-180" aria-hidden />
           </Button>
           <Button variant="outline" onClick={() => setStart(today())}>{translate("Today")}</Button>
           <Button
@@ -104,14 +105,14 @@ export default function BanquetDiary() {
             onClick={() => setStart(shiftDate(start, SPAN))}
             aria-label={translate("Later")}
           >
-            <ChevronRight className="size-4" />
+            <ChevronRight className="size-4 rtl:rotate-180" aria-hidden />
           </Button>
         </div>
       </CardHeader>
       <CardContent>
         <ErrorNote error={error} />
         {data && data.venues.length === 0 && (
-          <Empty>{translate("No halls yet - add them under Venues.")}</Empty>
+          <Empty>{translate("No halls yet - add them under Halls & Venues.")}<br /><Link to="/venues" className="mt-2 inline-block font-medium text-brand-700 hover:underline">{translate("Open Halls & Venues")}</Link></Empty>
         )}
         {data && data.venues.length > 0 && (
           <div className="overflow-x-auto">
@@ -220,12 +221,12 @@ function FunctionChip({ b }: { b: BanquetCalendarCell }) {
         (STATUS_TONE[b.status] ?? "bg-zinc-100 text-zinc-600 ring-zinc-500/20") +
         (b.status === "Tentative" ? " border-dashed" : "")
       }
-      title={translate("{v0} · {v1} · {v2} pax · {v3}{v4}", { v0: String(b.event_type), v1: String(b.customer_name), v2: String(b.pax), v3: String(inr(
+      title={translate("{v0} · {v1} · {v2} pax · {v3}{v4}", { v0: banquetWord(b.event_type), v1: String(b.customer_name), v2: String(b.pax), v3: String(inr(
         b.grand_total,
-      )), v4: String(b.balance_due > 0 ? ` (${inr(b.balance_due)} due)` : "") })}
+      )), v4: b.balance_due > 0 ? translate(" ({amount} due)", { amount: inr(b.balance_due) }) : "" })}
     >
       <div className="truncate font-semibold">
-        {b.event_name || translate(b.event_type)}
+        {b.event_name || banquetWord(b.event_type)}
         {b.day_span > 1 && (
           <span className="font-normal opacity-70">
             {" "}

@@ -60,7 +60,7 @@ export default function CancellationLetter() {
           to="/reservations"
           className="inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-800"
         >
-          <ArrowLeft className="size-4" aria-hidden />{translate(" Reservations")}</Link>
+          <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden />{translate(" Reservations")}</Link>
         <Button onClick={() => window.print()}>
           <Printer className="size-4" aria-hidden />{translate(" Print letter")}</Button>
       </div>

@@ -8,12 +8,11 @@ import { ChevronRight, FileText } from "lucide-react"
 import { call, getCurrentProperty, myProperties, setCurrentProperty, type PropertyRow } from "../lib/api"
 import { serverError } from "../lib/resource"
 import { cur, moneyLocale, useLocale } from "../lib/money"
-import { getLang } from "../lib/dir"
 import { useRealtime } from "../lib/realtime"
 import { useAuth } from "../lib/auth"
 import { visibleApps } from "../lib/apps"
 import type { ShellContext } from "../AppShell"
-import { useT, localName } from "../lib/i18n"
+import { useT, localName, uiDateLocale, t as translate } from "../lib/i18n"
 import { cn } from "../lib/utils"
 
 interface Day {
@@ -57,8 +56,17 @@ type Period = "today" | "yesterday" | "month"
 const money = (n: unknown) =>
   cur() + Number(n ?? 0).toLocaleString(moneyLocale(), { maximumFractionDigits: 0 })
 
+/** A net balance: below zero the hotel holds the guests' money (advances
+ *  paid ahead), which an accountant reads as a credit, not "-5,710". */
+const balance = (n: unknown) => {
+  const v = Number(n ?? 0)
+  return v < -0.005
+    ? <span className="text-emerald-700" title={translate("Guests have paid more than they have been charged so far.")}>{translate("{v} credit", { v: money(-v) })}</span>
+    : money(v)
+}
+
 const day = (d: string, opts: Intl.DateTimeFormatOptions) =>
-  new Date(d + "T00:00:00").toLocaleDateString(getLang(), opts)
+  new Date(d + "T00:00:00").toLocaleDateString(uiDateLocale(moneyLocale()), opts)
 
 function Section({ title, children, className }: { title: string; children: ReactNode; className?: string }) {
   return (
@@ -177,7 +185,7 @@ export default function Owner() {
       </div>
 
       {scope === "property" && (
-        <div role="tablist" className="grid grid-cols-3 rounded-xl border border-zinc-200 bg-white p-1 text-sm">
+        <div role="tablist" aria-label={t("Period")} className="grid grid-cols-3 rounded-xl border border-zinc-200 bg-white p-1 text-sm">
           {periods.map(([p, label]) => (
             <button
               key={p}
@@ -197,7 +205,7 @@ export default function Owner() {
       )}
 
       {error && (
-        <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">{error}</p>
+        <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">{t(error)}</p>
       )}
 
       {scope === "all" && port && (
@@ -208,12 +216,14 @@ export default function Owner() {
                 <Figure label={t("Occupancy")} value={`${p.occupancy_pct}%`} />
                 <Figure label={t("Revenue")} value={money(p.revenue_today)} />
                 <Figure label={t("Collected")} value={money(p.collections_today)} />
-                <Figure label={t("Outstanding")} value={money(p.outstanding)} />
+                <Figure label={t("Outstanding")} value={balance(p.outstanding)} />
               </div>
             </Section>
           ))}
         </div>
       )}
+
+      {scope === "all" && !port && !error && <p className="py-10 text-center text-sm text-zinc-400">{t("Loading…")}</p>}
 
       {scope === "property" && !snap && !error && <p className="py-10 text-center text-sm text-zinc-400">{t("Loading…")}</p>}
 
@@ -274,8 +284,8 @@ export default function Owner() {
             <div className="my-2 border-t border-zinc-100" />
             <div className="text-xs text-zinc-400">{t("Balances as of now")}</div>
             <Line
-              label={t("Guest balances ({n} open bills)", { n: snap.open_folios })}
-              value={money(snap.guest_balances)}
+              label={t("Guest balances (open bills: {n})", { n: snap.open_folios })}
+              value={balance(snap.guest_balances)}
               to={apps.has("finance") ? "/billing" : undefined}
             />
             <Line

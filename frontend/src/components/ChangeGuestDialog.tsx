@@ -194,7 +194,7 @@ export default function ChangeGuestDialog(props: {
                     <div className="flex items-center justify-between gap-2 rounded-lg border border-zinc-200 px-3 py-2">
                       <span>
                         <span className="font-medium">{picked.full_name}</span>
-                        {picked.phone && <span className="ms-2 text-zinc-500">{picked.phone}</span>}
+                        {picked.phone && <span className="ms-2 text-zinc-500"><bdi dir="ltr">{picked.phone}</bdi></span>}
                       </span>
                       <button type="button" className="text-xs text-brand-700 underline" onClick={() => { setPicked(null); edit() }}>
                         {t("Change")}
@@ -222,7 +222,7 @@ export default function ChangeGuestDialog(props: {
                             >
                               <span>
                                 <span className="font-medium">{h.full_name}</span>
-                                {h.phone && <span className="ms-2 text-zinc-500">{h.phone}</span>}
+                                {h.phone && <span className="ms-2 text-zinc-500"><bdi dir="ltr">{h.phone}</bdi></span>}
                               </span>
                               <span className="text-xs text-zinc-400">
                                 {h.blacklisted ? t("Blacklisted") : t("{n} stays", { n: h.stays })}

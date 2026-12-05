@@ -11,7 +11,7 @@ import { fmtMoney, loadLocale, taxLabel, useLocale } from "../lib/money"
 import { useAuth } from "../lib/auth"
 import { downloadCsv } from "../lib/csv"
 import CityLedgerPayment from "./CityLedgerPayment"
-import { fmtDay } from "./AuditPack"
+import { fmtDay } from "../components/financeDates"
 import AllowanceRequests from "../components/AllowanceRequests"
 import { serverLang, t as translate, useUILanguage } from "../lib/i18n"
 
@@ -1230,7 +1230,7 @@ function NewInvoice(props: { acc: Account; onClose: () => void; onCreated: (invo
                 <th className="py-2 pe-2">{translate("Description")}</th>
                 <th className="w-28 py-2 pe-2 text-end">{translate("Price")}</th>
                 <th className="w-16 py-2 pe-2 text-end">{translate("Qty")}</th>
-                <th className="w-24 py-2 pe-2">{translate(taxLabel())}</th>
+                <th className="w-24 py-2 pe-2">{taxLabel()}</th>
                 <th className="w-28 py-2 pe-2 text-end">{translate("Total")}</th>
                 <th className="w-8 py-2" />
               </tr>
@@ -1285,7 +1285,7 @@ function NewInvoice(props: { acc: Account; onClose: () => void; onCreated: (invo
 
         <dl className="ms-auto max-w-xs space-y-1">
           <div className="flex justify-between"><dt className="text-zinc-500">{translate("Subtotal")}</dt><dd className="tabular-nums">{fmtMoney(subtotal)}</dd></div>
-          <div className="flex justify-between"><dt className="text-zinc-500">{translate(taxLabel())}</dt><dd className="tabular-nums">{fmtMoney(tax)}</dd></div>
+          <div className="flex justify-between"><dt className="text-zinc-500">{taxLabel()}</dt><dd className="tabular-nums">{fmtMoney(tax)}</dd></div>
           <div className="flex justify-between border-t border-zinc-200 pt-1 font-semibold"><dt>{translate("Invoice total")}</dt><dd className="tabular-nums">{fmtMoney(subtotal + tax)}</dd></div>
         </dl>
       </div>
@@ -1355,7 +1355,7 @@ function InvoiceView(props: { folio: string; company: string; onClose: () => voi
                 <th className="py-2 pe-3">{translate("Description")}</th>
                 <th className="py-2 pe-3 text-end">{translate("Qty")}</th>
                 <th className="py-2 pe-3 text-end">{translate("Amount")}</th>
-                <th className="py-2 pe-3 text-end">{translate(taxLabel())}</th>
+                <th className="py-2 pe-3 text-end">{taxLabel()}</th>
                 <th className="py-2 text-end">{translate("Total")}</th>
               </tr>
             </thead>
@@ -1377,7 +1377,7 @@ function InvoiceView(props: { folio: string; company: string; onClose: () => voi
           </table>
           <dl className="ms-auto max-w-xs space-y-1">
             <div className="flex justify-between"><dt className="text-zinc-500">{translate("Subtotal")}</dt><dd className="tabular-nums">{fmtMoney(inv.charges_total)}</dd></div>
-            <div className="flex justify-between"><dt className="text-zinc-500">{translate(taxLabel())}</dt><dd className="tabular-nums">{fmtMoney(inv.tax_total)}</dd></div>
+            <div className="flex justify-between"><dt className="text-zinc-500">{taxLabel()}</dt><dd className="tabular-nums">{fmtMoney(inv.tax_total)}</dd></div>
             <div className="flex justify-between border-t border-zinc-200 pt-1 font-semibold"><dt>{translate("Total")}</dt><dd className="tabular-nums">{fmtMoney(inv.grand_total)}</dd></div>
           </dl>
         </div>

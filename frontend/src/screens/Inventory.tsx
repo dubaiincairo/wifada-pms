@@ -330,7 +330,7 @@ export default function Inventory() {
                 <span className="tabular-nums text-zinc-500">{fmt(l.qty_on_hand)} {l.uom}</span>
                 {l.dishes.length > 0 && (
                   <span className="text-zinc-500">
-                    → {l.dishes.filter((d) => d.available).map((d) => d.item_name).join(", ") || translate("no live dishes")}
+                    <span className="inline-block rtl:rotate-180" aria-hidden>→</span> {l.dishes.filter((d) => d.available).map((d) => d.item_name).join(", ") || translate("no live dishes")}
                   </span>
                 )}
                 {l.makes.length > 0 && (

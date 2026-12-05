@@ -6,6 +6,7 @@ import { Button } from "../components/ui/button"
 import { Card, CardContent, CardHeader } from "../components/ui/card"
 import { Sheet } from "../components/ui/sheet"
 import { fmtMoney, taxLabel, taxRates, useLocale } from "../lib/money"
+import { fmtDay } from "../components/financeDates"
 import { useAuth } from "../lib/auth"
 import { t as translate, useUILanguage } from "../lib/i18n"
 
@@ -54,7 +55,11 @@ type Vendor = {
 type Aging = Record<"not_due" | "d1_30" | "d31_60" | "d61_90" | "d90p" | "overdue" | "balance", number>
 
 const field = "w-full rounded-lg border border-zinc-300 px-2 py-1.5 text-sm"
-const today = () => new Date().toISOString().slice(0, 10)
+// the hotel's calendar day, not UTC's: toISOString() is still yesterday until 03:00 in Riyadh
+const today = () => {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
+}
 
 export default function Payables() {
   useUILanguage()
@@ -166,6 +171,8 @@ export default function Payables() {
             {(["bills", "vendors"] as const).map((k) => (
               <button
                 key={k}
+                type="button"
+                aria-pressed={tab === k}
                 className={`rounded-md px-3 py-1 ${tab === k ? "bg-zinc-900 text-white" : "text-zinc-600"}`}
                 onClick={() => setTab(k)}
               >
@@ -174,7 +181,7 @@ export default function Payables() {
             ))}
           </div>
           {tab === "bills" ? (
-            <select className="rounded-lg border border-zinc-300 px-2 py-1.5 text-sm" value={status} onChange={(e) => setStatus(e.target.value)}>
+            <select className="rounded-lg border border-zinc-300 px-2 py-1.5 text-sm" aria-label={translate("Bill status")} value={status} onChange={(e) => setStatus(e.target.value)}>
               <option value="open">{translate("Still to pay")}</option>
               <option value="Awaiting Approval">{translate("Awaiting approval")}</option>
               <option value="Paid">{translate("Paid")}</option>
@@ -185,7 +192,7 @@ export default function Payables() {
         </CardHeader>
         <CardContent className="overflow-x-auto">
           {tab === "bills" ? (
-            <table className="w-full text-start text-sm">
+            <table className="w-full min-w-[48rem] text-start text-sm">
               <thead className="text-xs uppercase text-zinc-400">
                 <tr>
                   <th className="py-2 pe-3">{translate("Vendor")}</th>
@@ -201,14 +208,14 @@ export default function Payables() {
               <tbody>
                 {(bills ?? []).map((b) => (
                   <tr key={b.name} className="border-t border-zinc-100">
-                    <td className="py-2 pe-3 font-medium">{b.vendor_name}</td>
+                    <td className="py-2 pe-3 font-medium"><bdi>{b.vendor_name}</bdi></td>
                     <td className="py-2 pe-3">
                       <span className="font-mono text-xs">{b.bill_number || b.name}</span>
-                      <span className="block text-xs text-zinc-400">{b.bill_date}</span>
+                      <span className="block whitespace-nowrap text-xs text-zinc-400">{fmtDay(b.bill_date)}</span>
                     </td>
                     <td className="py-2 pe-3 text-zinc-600">{translate(b.expense_category)}</td>
                     <td className={`py-2 pe-3 ${b.days_overdue ? "text-rose-700" : ""}`}>
-                      {b.due_date}
+                      <span className="whitespace-nowrap">{b.due_date ? fmtDay(b.due_date) : "-"}</span>
                       {b.days_overdue ? <span className="ms-1 text-xs">({translate("{n}d late", { n: b.days_overdue })})</span> : null}
                     </td>
                     <td className="py-2 pe-3 text-end tabular-nums">
@@ -241,7 +248,7 @@ export default function Payables() {
               </tbody>
             </table>
           ) : (
-            <table className="w-full text-start text-sm">
+            <table className="w-full min-w-[36rem] text-start text-sm">
               <thead className="text-xs uppercase text-zinc-400">
                 <tr>
                   <th className="py-2 pe-3">{translate("Vendor")}</th>
@@ -260,13 +267,17 @@ export default function Payables() {
                     onClick={() => canEnter && setSheet({ vendor: v })}
                   >
                     <td className="py-2 pe-3 font-medium">
-                      {v.vendor_name}
+                      {canEnter ? (
+                        <button type="button" className="text-start hover:underline" onClick={(e) => { e.stopPropagation(); setSheet({ vendor: v }) }}>
+                          <bdi>{v.vendor_name}</bdi>
+                        </button>
+                      ) : <bdi>{v.vendor_name}</bdi>}
                       {v.disabled ? <span className="ms-2 rounded bg-zinc-100 px-1.5 py-0.5 text-[10px]">{translate("Disabled")}</span> : null}
                     </td>
                     <td className="py-2 pe-3">{translate(v.expense_category)}</td>
                     <td className="py-2 pe-3 text-zinc-600">
                       {v.contact_name || "-"}
-                      {v.phone ? <span className="block text-xs text-zinc-400">{v.phone}</span> : null}
+                      {v.phone ? <bdi dir="ltr" className="block text-xs text-zinc-400">{v.phone}</bdi> : null}
                     </td>
                     <td className="py-2 pe-3 text-xs text-zinc-500">{translate("{n} days", { n: v.payment_terms_days ?? 0 })}</td>
                     <td className={`py-2 pe-3 text-end tabular-nums ${v.overdue ? "font-medium text-rose-700" : ""}`}>{v.overdue ? fmtMoney(v.overdue) : "-"}</td>

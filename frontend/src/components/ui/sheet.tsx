@@ -55,7 +55,7 @@ export function Sheet(props: {
               </p>
             )}
           </div>
-          <Button variant="ghost" className="-me-2 shrink-0 p-2" onClick={props.onClose} aria-label={translate("Close")}>
+          <Button variant="ghost" className="-me-2 shrink-0" onClick={props.onClose} aria-label={translate("Close")}>
             <X className="size-5" aria-hidden />
           </Button>
         </div>

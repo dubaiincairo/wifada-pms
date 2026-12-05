@@ -8,7 +8,7 @@ import { DataTable } from "../components/ui/data-table"
 import { fmtMoney } from "../lib/money"
 import { t as translate, useUILanguage } from "../lib/i18n"
 import { CheckCircle2, Info, TriangleAlert } from "lucide-react"
-import { fmtDay } from "./AuditPack"
+import { fmtDay } from "../components/financeDates"
 
 const inr = fmtMoney
 /** "Guest ledger", "AR ledger"…: one whole key each, so Arabic gets the right word order. */

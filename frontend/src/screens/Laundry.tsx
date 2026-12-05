@@ -299,7 +299,7 @@ export default function Laundry() {
               variant="ghost"
               onClick={() =>
                 printThermal(
-                  `Laundry ${o.name}`,
+                  t("Laundry {ref}", { ref: o.name }),
                   laundryDocketHtml({
                     order: o.name,
                     room_no: o.room_no,

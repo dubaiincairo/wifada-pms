@@ -452,7 +452,7 @@ function PreviewPanel({ kind, preview }: { kind: FileKind; preview: Preview }) {
       <div className="flex flex-wrap gap-1">
         {Object.entries(preview.mapping).map(([k, v]) => (
           <Badge key={k} tone="zinc">
-            {v} → {k.replace(/_/g, " ")}
+            {v} <span className="inline-block rtl:rotate-180" aria-hidden>→</span> {t(k.replace(/_/g, " "))}
           </Badge>
         ))}
         {preview.unmapped.map((h) => (

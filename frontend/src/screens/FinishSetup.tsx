@@ -81,7 +81,7 @@ export default function FinishSetup() {
                   </div>
                   {!i.done && (
                     <Link to={i.to} className="shrink-0 text-sm font-medium text-brand-700 hover:underline">
-                      {t("Do it")} →
+                      {t("Do it")} <span className="inline-block rtl:rotate-180" aria-hidden>→</span>
                     </Link>
                   )}
                 </li>

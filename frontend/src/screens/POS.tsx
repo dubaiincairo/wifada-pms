@@ -1346,7 +1346,7 @@ export default function POS() {
                   </button>
                   <button type="button" onClick={() => { setMoreOpen(false); exitFloor(); navigate("/") }}
                     className="flex w-full items-center gap-2.5 px-3 py-2.5 text-start text-sm text-zinc-700 hover:bg-zinc-50">
-                    <LogOut className="size-4 text-zinc-500" />
+                    <LogOut className="size-4 text-zinc-500 rtl:rotate-180" aria-hidden />
                     {t("Leave POS")}
                   </button>
                   <p className="border-t border-zinc-100 px-3 py-2 text-[10px] leading-snug text-zinc-400">

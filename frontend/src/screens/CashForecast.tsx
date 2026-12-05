@@ -61,7 +61,7 @@ export default function CashForecast() {
       days,
       opening: start === "" ? undefined : Number(start),
     })
-      .then(setData)
+      .then((r) => { setData(r); setErr(null) })
       .catch((e) => setErr(serverError(e)))
   }, [])
   // ponytail: the opening amount applies on Update or when the span changes
@@ -161,10 +161,12 @@ export default function CashForecast() {
                     onClick={() => setOpen(open === d.date ? null : d.date)}
                   >
                     <td className="py-2 pe-3 font-medium">
-                      <span className="inline-flex items-center gap-1">
-                        {open === d.date ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}
+                      {/* the row clicks for the mouse; the button is the keyboard's way in */}
+                      <button type="button" aria-expanded={open === d.date} className="inline-flex items-center gap-1 whitespace-nowrap text-start"
+                        onClick={(e) => { e.stopPropagation(); setOpen(open === d.date ? null : d.date) }}>
+                        {open === d.date ? <ChevronDown className="size-3.5" aria-hidden /> : <ChevronRight className="size-3.5 rtl:rotate-180" aria-hidden />}
                         {day(d.date, i)}
-                      </span>
+                      </button>
                     </td>
                     <Money v={d.company_bills} wide />
                     <Money v={d.departures} wide />
@@ -182,7 +184,7 @@ export default function CashForecast() {
                               <li key={`${it.kind}-${it.label}`} className="flex justify-between gap-3 py-1.5">
                                 <span>
                                   <span className="text-zinc-400">{translate(KIND[it.kind] ?? it.kind)}</span>{" "}
-                                  {it.label}
+                                  <bdi>{it.label}</bdi>
                                   {it.overdue ? <span className="ms-1 text-rose-700">({translate("overdue")})</span> : null}
                                   {it.draft ? <span className="ms-1 text-amber-700">({translate("draft, awaiting approval")})</span> : null}
                                 </span>
@@ -203,7 +205,7 @@ export default function CashForecast() {
                   ) : null}
                 </Fragment>
               ))}
-              {!data ? (
+              {!data && !err ? (
                 <tr><td colSpan={7} className="py-8 text-center text-zinc-400">{translate("Loading…")}</td></tr>
               ) : null}
             </tbody>

@@ -11,32 +11,19 @@ import { serverError } from "../lib/resource"
 import { Button } from "../components/ui/button"
 import { Card } from "../components/ui/card"
 import { Badge } from "../components/ui/badge"
-import { cur, fmtAmount, instantLabel, moneyLocale } from "../lib/money"
-import { useT, t as translate, useUILanguage, uiDateLocale, localName } from "../lib/i18n"
+import { cur, fmtAmount, instantLabel } from "../lib/money"
+import { useT, t as translate, useUILanguage, localName } from "../lib/i18n"
 import { cn } from "../lib/utils"
 import { downloadCsv } from "../lib/csv"
+import { fmtDay, fmtStamp } from "../components/financeDates"
 
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 const money = (n: unknown) => fmtAmount(n)
 
-export const fmtDay = (d: unknown) =>
-  d
-    ? new Date(String(d).slice(0, 10) + "T00:00:00").toLocaleDateString(uiDateLocale(moneyLocale()), {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-      })
-    : "-"
-
-/** "2026-12-04 21:09:33" as "04 Dec 2026, 21:09" in the screen's language. */
-const fmtStamp = (d: unknown) =>
-  d
-    ? new Date(String(d).replace(" ", "T").slice(0, 19)).toLocaleString(uiDateLocale(moneyLocale()), {
-        day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false,
-      })
-    : "-"
+// re-exported: the End of Day screens import them from here
+export { fmtDay, fmtStamp }
 
 /** Inside an audit pack report every table offers CSV, named after the
  *  report and its business date. */
@@ -229,7 +216,7 @@ function ManagerFlash({ p }: { p: Pack }) {
       <Sub>{t("Collections by mode")}</Sub>
       <DataTable
         cols={[
-          { key: "mode", label: "Mode" },
+          { key: "mode", label: "Payment mode" },
           { key: "txns", label: "Transactions", kind: "num" },
           { key: "total", label: "Amount", kind: "money" },
         ]}

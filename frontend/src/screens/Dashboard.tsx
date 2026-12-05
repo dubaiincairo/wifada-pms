@@ -3,7 +3,7 @@ import { Link } from "react-router-dom"
 import { useRealtime } from "../lib/realtime"
 import {
   BedDouble, LogIn, Users, Banknote, Wallet, Building2, Brush, Receipt,
-  PieChart, TrendingUp, BarChart3,
+  PieChart, TrendingUp, BarChart3, Smartphone,
 } from "lucide-react"
 import { call, getCurrentProperty } from "../lib/api"
 import { serverError } from "../lib/resource"
@@ -50,6 +50,9 @@ interface PropDash {
   finance: {
     collections_today: number
     outstanding: number
+    /** both sides of the open folios (newer servers) */
+    owed?: number
+    prepaid?: number
     open_folios: number
   }
   comparison?: {
@@ -151,7 +154,7 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <div>
           <h1 className="text-xl font-semibold text-zinc-900">{t("Revenue Dashboard")}</h1>
           <p className="text-xs text-zinc-500">
@@ -160,7 +163,8 @@ export default function Dashboard() {
               : t("The whole portfolio at a glance.")}
           </p>
         </div>
-        <Link to="/owner" className="text-sm font-medium text-brand-700 sm:hidden">
+        <Link to="/owner" className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm font-medium text-zinc-700 hover:bg-zinc-50 sm:hidden">
+          <Smartphone className="size-4 text-brand-700" aria-hidden />
           {t("Owner view")}
         </Link>
         {multi && (
@@ -212,8 +216,19 @@ export default function Dashboard() {
               sub={t("posted today")} />
             <Tile icon={Wallet} label={t("Collections")} value={`${cur()}${inr(prop.collections_today)}`}
               sub={t("today")} />
-            <Tile icon={Receipt} label={owed < 0 ? t("Paid in advance") : t("Outstanding")}
-              value={`${cur()}${inr(Math.abs(owed))}`} sub={folios} to="/billing" />
+            {prop.finance.owed != null ? (
+              // what guests owe, with what others paid ahead shown under it,
+              // so a deposit never hides a debt
+              <Tile icon={Receipt} label={t("Outstanding")}
+                value={`${cur()}${inr(prop.finance.owed)}`}
+                sub={prop.finance.prepaid
+                  ? t("{amount} paid in advance", { amount: `${cur()}${inr(prop.finance.prepaid)}` })
+                  : folios}
+                to="/billing" />
+            ) : (
+              <Tile icon={Receipt} label={owed < 0 ? t("Paid in advance") : t("Outstanding")}
+                value={`${cur()}${inr(Math.abs(owed))}`} sub={folios} to="/billing" />
+            )}
           </div>
 
           {unposted && (

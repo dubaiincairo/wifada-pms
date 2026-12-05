@@ -15,6 +15,9 @@ const HkTaskMediaPanel = lazy(() =>
 const ReservationDetail = lazy(() => import("./ReservationDetail"))
 import { locale, sellsAlcohol } from "../lib/money"
 
+/** Day codes the server reads ("fri, sat"); staff pick them, shown in their language. */
+const WEEK_DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"]
+
 export const floorsConfig: ScreenConfig = {
   doctype: "Floor",
   title: "Floors",
@@ -101,7 +104,7 @@ export const roomTypesConfig: ScreenConfig = {
     { field: "max_extra_beds", label: "Guests allowed above capacity", type: "int", hint: "Only for a single unit with no second room to split into. 0 = never over capacity; the price is agreed on each booking" },
     { field: "small_group_max_adults", label: "Small-group threshold (adults)", type: "int", hint: "Below this many adults, price per person instead of the house rate. Blank or 0 = off" },
     { field: "small_group_price_per_adult", label: "Small-group price / adult", type: "currency", dependsOn: (d) => Number(d.small_group_max_adults) > 0 },
-    { field: "small_group_days", label: "Small-group days (e.g. sun, mon, tue, wed, thu)", type: "data", hint: "Blank = every day", dependsOn: (d) => Number(d.small_group_max_adults) > 0 },
+    { field: "small_group_days", label: "Small-group days", type: "tags", options: WEEK_DAYS, hint: "Blank = every day", dependsOn: (d) => Number(d.small_group_max_adults) > 0 },
     { field: "small_group_whole_stay", label: "Small-group rate needs the whole stay", type: "check", hint: "A stay touching a non-small-group day is charged at the house rate throughout", dependsOn: (d) => Number(d.small_group_max_adults) > 0 },
     { field: "bed_type", label: "Bed type", type: "select", options: ["King", "Queen", "Twin", "Double", "Single"], dependsOn: (d) => d.room_category !== "Villa" },
     { field: "air_conditioning", label: "Air Conditioning", type: "select", options: ["AC", "Non AC"], dependsOn: (d) => d.room_category !== "Villa" },
@@ -130,7 +133,7 @@ export const ratePlansConfig: ScreenConfig = {
     { field: "rate_plan_name", label: "Name" },
     { field: "rate_plan_name_ar", label: "Arabic name" },
     { field: "code", label: "Code", badge: true },
-    { field: "billing_basis", label: "Day-use billing" },
+    { field: "billing_basis", label: "Day-use billing", optionLabels: { Block: "billing|Block" } },
     { field: "modifier_type", label: "Modifier" },
     { field: "modifier_value", label: "Value" },
     { field: "is_default", label: "Default", check: true },
@@ -142,7 +145,7 @@ export const ratePlansConfig: ScreenConfig = {
     { field: "code", label: "Code", type: "data", required: true },
     { field: "modifier_type", label: "Modifier type", type: "select", options: ["Percent", "Amount", "Absolute"] },
     { field: "modifier_value", label: "Modifier value (-10 = 10% off)", type: "float" },
-    { field: "billing_basis", label: "Day-use billing", type: "select", options: ["Nightly", "Hourly", "Block"], hint: "Hourly and Block price same-day stays from the planned times; Nightly keeps one full room night." },
+    { field: "billing_basis", label: "Day-use billing", type: "select", options: ["Nightly", "Hourly", "Block"], optionLabels: { Block: "billing|Block" }, hint: "Hourly and Block price same-day stays from the planned times; Nightly keeps one full room night." },
     { field: "hourly_rate", label: "Hourly rate", type: "currency" },
     { field: "min_hours", label: "Minimum hours", type: "float" },
     { field: "block_hours", label: "Block hours", type: "float" },
@@ -166,7 +169,7 @@ export const seasonsConfig: ScreenConfig = {
     { field: "end_date", label: "To" },
     { field: "adjustment_type", label: "Type" },
     { field: "adjustment_value", label: "Value" },
-    { field: "days_of_week", label: "Days" },
+    { field: "days_of_week", label: "Days", list: true },
     { field: "priority", label: "Priority" },
     { field: "disabled", label: "Status", statusCheck: true },
   ],
@@ -177,7 +180,7 @@ export const seasonsConfig: ScreenConfig = {
     { field: "end_date", label: "End date (inclusive)", type: "date", required: true },
     { field: "adjustment_type", label: "Adjustment", type: "select", options: ["Percent", "Amount", "Absolute"] },
     { field: "adjustment_value", label: "Value (20 = +20%)", type: "float" },
-    { field: "days_of_week", label: "Days of week (e.g. fri, sat)", type: "data" },
+    { field: "days_of_week", label: "Days of week", type: "tags", options: WEEK_DAYS, hint: "Blank = every day" },
     { field: "priority", label: "Priority", type: "int" },
     { field: "minimum_nights", label: "Minimum nights", type: "int", hint: "Shortest stay allowed on these dates. 0 = no minimum" },
     { field: "non_refundable", label: "Non-refundable", type: "check", hint: "A stay touching these dates cannot be cancelled free of charge" },
@@ -202,7 +205,7 @@ export const rateRestrictionsConfig: ScreenConfig = {
     { field: "room_type", label: "Room type" },
     { field: "start_date", label: "From" },
     { field: "end_date", label: "To" },
-    { field: "days_of_week", label: "Days" },
+    { field: "days_of_week", label: "Days", list: true },
     { field: "min_nights", label: "Min nights" },
     { field: "max_nights", label: "Max nights" },
     { field: "disabled", label: "Status", statusCheck: true },
@@ -213,7 +216,7 @@ export const rateRestrictionsConfig: ScreenConfig = {
     { field: "room_type", label: "Room type (blank = all)", type: "link", linkDoctype: "Room Type" },
     { field: "start_date", label: "Start date", type: "date", required: true },
     { field: "end_date", label: "End date (inclusive)", type: "date", required: true },
-    { field: "days_of_week", label: "Days of week (e.g. fri, sat)", type: "data", hint: "Blank = every day. Add another restriction for other days" },
+    { field: "days_of_week", label: "Days of week", type: "tags", options: WEEK_DAYS, hint: "Blank = every day. Add another restriction for other days" },
     { field: "min_nights", label: "Minimum nights", type: "int", hint: "Shortest stay arriving on these dates. 0 = no minimum" },
     { field: "max_nights", label: "Maximum nights", type: "int", hint: "Longest stay arriving on these dates. 0 = no maximum" },
     { field: "closed_to_arrival", label: "Closed to arrival", type: "check", hint: "No stay may start on these dates" },
@@ -227,7 +230,7 @@ export const holidayPackagesConfig: ScreenConfig = {
   doctype: "Holiday Package",
   title: "Packages",
   description:
-    "Fixed holiday packages with tiered occupancy pricing (Carnaval, Réveillon, long weekends) and OTA markup strategies.",
+    "Fixed holiday packages with tiered occupancy pricing (Eid, National Day, long weekends) and channel markup strategies.",
   propertyScoped: true,
   orderBy: "start_date asc",
   columns: [
@@ -633,14 +636,14 @@ export const guardrailsConfig: ScreenConfig = {
     { field: "room_type", label: "Room type", emptyLabel: "All room types" },
     { field: "floor_price", label: "Floor {cur}" },
     { field: "ceiling_price", label: "Ceiling {cur}" },
-    { field: "days_of_week", label: "Days" },
+    { field: "days_of_week", label: "Days", list: true },
     { field: "disabled", label: "Status", statusCheck: true },
   ],
   form: [
     { field: "room_type", label: "Room type (blank = all)", type: "link", linkDoctype: "Room Type" },
     { field: "floor_price", label: "Floor price / night", type: "currency", required: true },
     { field: "ceiling_price", label: "Ceiling price / night", type: "currency", required: true },
-    { field: "days_of_week", label: "Days of week (e.g. fri, sat)", type: "data", hint: "Blank = every day. Lets a weekend floor sit above the midweek one" },
+    { field: "days_of_week", label: "Days of week", type: "tags", options: WEEK_DAYS, hint: "Blank = every day. Lets a weekend floor sit above the midweek one" },
     { field: "disabled", label: "Disabled", type: "check", hint: "Tick to deactivate; clear to activate" },
   ],
 }

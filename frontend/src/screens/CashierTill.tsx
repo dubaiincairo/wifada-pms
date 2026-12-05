@@ -21,7 +21,7 @@ import {
 } from "../components/ui/card"
 import { useLocale, fmtAmount } from "../lib/money"
 import { useT, t as translate } from "../lib/i18n"
-import { fmtDay } from "./AuditPack"
+import { fmtDay } from "../components/financeDates"
 
 
 const inr = (n: unknown) =>

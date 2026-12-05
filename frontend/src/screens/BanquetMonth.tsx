@@ -13,7 +13,7 @@
     the hall, the date and the session. */
 
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { useNavigate } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import { isWeekend } from "../lib/money"
 import { CalendarRange, ChevronLeft, ChevronRight, Sparkles } from "lucide-react"
 
@@ -26,7 +26,9 @@ import {
 import { serverError } from "../lib/resource"
 import { Button } from "../components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card"
-import { Empty, ErrorNote, inr, StatusPill, today } from "./banquet/shared"
+import { Empty, ErrorNote, inr, StatusPill, today,
+  banquetWord,
+} from "./banquet/shared"
 import { t as translate, useUILanguage, uiDateLocale } from "../lib/i18n"
 
 const SESSIONS = ["Morning", "Afternoon", "Evening"] as const
@@ -102,7 +104,7 @@ export default function BanquetMonth() {
               onClick={() => setMonth(monthShift(month, -1))}
               aria-label={translate("Previous month")}
             >
-              <ChevronLeft className="size-4" />
+              <ChevronLeft className="size-4 rtl:rotate-180" aria-hidden />
             </Button>
             <Button variant="outline" onClick={() => setMonth(today().slice(0, 7))}>{translate("This month")}</Button>
             <Button
@@ -110,7 +112,7 @@ export default function BanquetMonth() {
               onClick={() => setMonth(monthShift(month, 1))}
               aria-label={translate("Next month")}
             >
-              <ChevronRight className="size-4" />
+              <ChevronRight className="size-4 rtl:rotate-180" aria-hidden />
             </Button>
           </div>
         </CardHeader>
@@ -119,7 +121,7 @@ export default function BanquetMonth() {
           {!data ? (
             <Empty>{translate("Loading the month…")}</Empty>
           ) : data.rows.length === 0 ? (
-            <Empty>{translate("No halls yet - add them under Halls & Venues.")}</Empty>
+            <Empty>{translate("No halls yet - add them under Halls & Venues.")}<br /><Link to="/venues" className="mt-2 inline-block font-medium text-brand-700 hover:underline">{translate("Open Halls & Venues")}</Link></Empty>
           ) : (
             <>
               <div className="mb-4 flex flex-wrap items-center gap-4">
@@ -279,7 +281,7 @@ function Slot({
         onClick={onOpen}
         aria-label={
           (cell
-            ? `${cell.customer_name}, ${cell.event_type}`
+            ? `${cell.customer_name}, ${banquetWord(cell.event_type)}`
             : translate("Open - start an enquiry"))
         }
         className={
@@ -303,7 +305,7 @@ function Slot({
             <StatusPill status={cell.status} className="!bg-white/15 !text-white !ring-0" />
           </div>
           <div className="mt-0.5 text-white/70">
-            {cell.event_name || translate(cell.event_type)}
+            {cell.event_name || banquetWord(cell.event_type)}
             {cell.pax ? translate(" · {v0} pax", { v0: String(cell.pax) }) : ""}
           </div>
           <div className="mt-1 text-white/90">

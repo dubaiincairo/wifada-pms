@@ -16,6 +16,7 @@ import { useAuth } from "../lib/auth"
 import { Badge } from "../components/ui/badge"
 import { Button } from "../components/ui/button"
 import { cur, locale, taxLabel, useLocale } from "../lib/money"
+import { fmtDay, fmtStamp } from "../components/financeDates"
 import { useT, t as translate, useUILanguage, localName } from "../lib/i18n"
 import {
   Card,
@@ -29,9 +30,6 @@ import { cardArgs, cardProblem, isCard } from "../lib/cardNetwork"
 
 const inr = (n: unknown) =>
   fmtAmount(n ?? 0)
-
-/** The country pack's tax name ("VAT", "GST") in the screen's language. */
-const taxName = () => translate(taxLabel())
 
 interface InvoiceData {
   folio: {
@@ -945,9 +943,9 @@ export default function FolioView() {
             </Fact>
             {(stay.arrival || stay.departure) && (
               <Fact label={t("In / out")}>
-                <bdi>{(stay.arrival ?? "").slice(0, 16).replace("T", " ") || "-"}</bdi>
+                <bdi>{stay.arrival ? fmtStamp(stay.arrival) : "-"}</bdi>
                 {" "}<span aria-hidden className="inline-block rtl:-scale-x-100">→</span>{" "}
-                <bdi>{(stay.departure ?? "").slice(0, 16).replace("T", " ") || "-"}</bdi>
+                <bdi>{stay.departure ? fmtStamp(stay.departure) : "-"}</bdi>
               </Fact>
             )}
             </>)}
@@ -1057,13 +1055,13 @@ export default function FolioView() {
                             <span>· {t("move only")}</span>
                             <input
                               className="w-24 rounded-md border border-zinc-300 bg-white px-2 py-1 text-xs"
-                              aria-label={t("Part to move (percent, or {cur} before {tax})", { cur: cur(), tax: taxName() })}
+                              aria-label={t("Part to move (percent, or {cur} before {tax})", { cur: cur(), tax: taxLabel() })}
                               placeholder={t("30% or 1500")}
                               value={partVal}
                               onChange={(e) => setPartVal(e.target.value)}
                             />
                             <span className="text-zinc-400">
-                              ({cur()} = {t("before {tax}", { tax: taxName() })})
+                              ({cur()} = {t("before {tax}", { tax: taxLabel() })})
                             </span>
                           </span>
                         )}
@@ -1082,7 +1080,7 @@ export default function FolioView() {
                           {t("Enter 1-99%, or a {cur} amount under the line's {cur}{amount} (before {tax}).", {
                             cur: cur(),
                             amount: inr(one!.amount),
-                            tax: taxName(),
+                            tax: taxLabel(),
                           })}
                         </p>
                       )}
@@ -1142,8 +1140,8 @@ export default function FolioView() {
                         {doc?.service_code_label ? translate(doc.service_code_label) : t("SAC")}
                       </th>
                       <th className="py-2 pe-3 text-end">{t("Amount {cur}", { cur: cur() })}</th>
-                      {taxed && <th className="py-2 pe-3 text-end">{taxName()} %</th>}
-                      {taxed && <th className="py-2 pe-3 text-end">{taxName()} {cur()}</th>}
+                      {taxed && <th className="py-2 pe-3 text-end">{taxLabel()} %</th>}
+                      {taxed && <th className="py-2 pe-3 text-end">{taxLabel()} {cur()}</th>}
                       <th className="py-2 text-end">{t("Total {cur}", { cur: cur() })}</th>
                       {editable && (
                         <th className="py-2 ps-3 print:hidden" aria-label={t("Actions")} />
@@ -1175,7 +1173,7 @@ export default function FolioView() {
                               />}
                             </td>
                           )}
-                          <td className="whitespace-nowrap py-2 pe-3 text-zinc-500">{c.posting_date}</td>
+                          <td className="whitespace-nowrap py-2 pe-3 text-zinc-500">{fmtDay(c.posting_date)}</td>
                           <td className="py-2 pe-3">
                             {/* on the guest's bill an allowance reads as a discount */}
                             <span className="font-medium">{translate(c.charge_type === "Allowance" ? "Discount" : c.charge_type)}</span>
@@ -1299,7 +1297,7 @@ export default function FolioView() {
                       </td>
                       {taxed && (
                         <td className="py-1 text-end text-zinc-400">
-                          + {cur()}{inr(h.tax)} {taxName()}
+                          + {cur()}{inr(h.tax)} {taxLabel()}
                         </td>
                       )}
                       <td className="py-1 text-end font-medium">
@@ -1315,7 +1313,7 @@ export default function FolioView() {
           <div className="mb-6 grid gap-6 sm:grid-cols-2">
             {taxed ? <div>
               <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-zinc-500">
-                {t("{tax} summary", { tax: taxName() })}
+                {t("{tax} summary", { tax: taxLabel() })}
               </h3>
               <table className="w-full text-sm">
                 <tbody className="divide-y divide-zinc-100">
@@ -1347,7 +1345,7 @@ export default function FolioView() {
               </p>
               {taxed && (
                 <p className="text-zinc-500">
-                  {taxName()}: <span className="text-zinc-900">{cur()}{inr(folio.tax_total)}</span>
+                  {taxLabel()}: <span className="text-zinc-900">{cur()}{inr(folio.tax_total)}</span>
                 </p>
               )}
               <p className="text-lg font-semibold">
@@ -1415,7 +1413,7 @@ export default function FolioView() {
                 {folio.payments.map((p, i) => (
                   <li key={i} className="flex justify-between py-1.5">
                     <span>
-                      {p.posting_date} · {translate(p.mode)}
+                      {fmtDay(p.posting_date)} · {translate(p.mode)}
                       {p.payment_kind && p.payment_kind !== "Payment" && (
                         <span className={"ms-1.5 rounded px-1.5 py-0.5 text-[10px] font-semibold " +
                           (p.payment_kind === "Refund" ? "bg-rose-50 text-rose-600"
@@ -1543,24 +1541,24 @@ export default function FolioView() {
                   className="rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-sm text-zinc-600"
                   title={t("Food & beverage is taxed at the property's F&B rate.")}
                 >
-                  {t("{tax} {rate}%", { tax: taxName(), rate: fixedRate })}
+                  {t("{tax} {rate}%", { tax: taxLabel(), rate: fixedRate })}
                   <span className="ms-1 text-xs text-zinc-400">{t("(F&B rate)")}</span>
                 </span>
               ) : (
                 <select
                   className={inputCls}
-                  aria-label={t("{tax} rate", { tax: taxName() })}
+                  aria-label={t("{tax} rate", { tax: taxLabel() })}
                   value={shownRate}
                   onChange={(e) =>
                     setCharge({ ...charge, gst_rate: e.target.value })
                   }
                 >
                   {shownRate === "" && (
-                    <option value="" disabled>{t("Pick {tax} rate", { tax: taxName() })}</option>
+                    <option value="" disabled>{t("Pick {tax} rate", { tax: taxLabel() })}</option>
                   )}
                   {rates.map((n) => String(n)).map((r) => (
                     <option key={r} value={r}>
-                      {t("{tax} {rate}%", { tax: taxName(), rate: r })}
+                      {t("{tax} {rate}%", { tax: taxLabel(), rate: r })}
                     </option>
                   ))}
                 </select>
@@ -1624,7 +1622,7 @@ export default function FolioView() {
                   {!noTax && (
                   <select
                     className={inputCls}
-                    aria-label={t("{tax} rate", { tax: taxName() })}
+                    aria-label={t("{tax} rate", { tax: taxLabel() })}
                     value={allowance.gst_rate}
                     onChange={(e) =>
                       setAllowance({ ...allowance, gst_rate: e.target.value })
@@ -1632,7 +1630,7 @@ export default function FolioView() {
                   >
                     {rates.map((n) => String(n)).map((r) => (
                       <option key={r} value={r}>
-                        {t("{tax} {rate}%", { tax: taxName(), rate: r })}
+                        {t("{tax} {rate}%", { tax: taxLabel(), rate: r })}
                       </option>
                     ))}
                   </select>

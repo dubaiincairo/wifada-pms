@@ -5,6 +5,7 @@ import { Button } from "../components/ui/button"
 import { Sheet } from "../components/ui/sheet"
 import { fmtMoney, locale } from "../lib/money"
 import { t as translate, useUILanguage } from "../lib/i18n"
+import { fmtDay } from "../components/financeDates"
 
 // Record a company's payment against its city ledger (AR) balance. The
 // server (kamra.ledger.city_ledger_settle) decides what it clears; this
@@ -132,19 +133,19 @@ export default function CityLedgerPayment(props: {
   const unapplied = r2(amt - applied)
 
   const problem = (() => {
-    if (amt <= 0) return "Enter the amount received."
+    if (amt <= 0) return translate("Enter the amount received.")
     for (const w of withheld) {
       const it = items.find((i) => i.folio === w.folio)
-      if (it && it.outstanding < -0.005) return `Tax withheld on ${it.invoice_number || it.folio} is more than it owes.`
+      if (it && it.outstanding < -0.005) return translate("Tax withheld on {v0} is more than it owes.", { v0: it.invoice_number || it.folio })
     }
     if (manual) {
       for (const p of plan) {
         const it = items.find((i) => i.folio === p.folio)
         if (it && p.amount > it.outstanding + 0.005)
-          return `${it.invoice_number || it.folio} owes ${fmtMoney(it.outstanding)}.`
+          return translate("{v0} owes {v1}.", { v0: it.invoice_number || it.folio, v1: fmtMoney(it.outstanding) })
       }
       if (applied > amt + 0.005)
-        return "The folios add up to more than the payment."
+        return translate("The folios add up to more than the payment.")
     }
     return null
   })()
@@ -225,13 +226,13 @@ export default function CityLedgerPayment(props: {
     >
       {err ? <p className="mb-3 text-sm text-rose-600">{translate(err)}</p> : null}
       {!acc ? (
-        <p className="text-sm text-zinc-400">{translate("Loading account…")}</p>
+        err ? null : <p className="text-sm text-zinc-400">{translate("Loading account…")}</p>
       ) : step === "done" && result ? (
         <div className="space-y-3 text-sm">
           {result.pending ? (
             <p className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-amber-900">{translate("Recorded for Finance to confirm. It does not change the account until a Finance user confirms it with their PIN.")}</p>
           ) : (
-            <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-emerald-800">{translate("Payment recorded. Account balance is now ")}{fmtMoney(result.balance ?? 0)}.
+            <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-emerald-800">{translate("Payment recorded. Account balance is now {v0}.", { v0: fmtMoney(result.balance ?? 0) })}
             </p>
           )}
           <ul className="space-y-1">
@@ -246,7 +247,7 @@ export default function CityLedgerPayment(props: {
             <ul className="space-y-1 text-zinc-600">
               {result.withheld.map((w) => (
                 <li key={w.folio} className="flex justify-between">
-                  <span>{label(w.folio)} · {translate("{v0} withheld", { v0: w.tax_label })}</span>
+                  <span>{label(w.folio)} · {translate("{v0} withheld", { v0: translate(w.tax_label) })}</span>
                   <span className="tabular-nums">{fmtMoney(w.amount)}</span>
                 </li>
               ))}
@@ -254,7 +255,7 @@ export default function CityLedgerPayment(props: {
           ) : null}
           {result.unapplied > 0 ? (
             <p className="text-zinc-500">
-              {fmtMoney(result.unapplied)}{translate(" kept as unapplied credit. It settles the company's next city-ledger bill.")}</p>
+              {translate("{v0} kept as unapplied credit. It settles the company's next city-ledger bill.", { v0: fmtMoney(result.unapplied) })}</p>
           ) : null}
         </div>
       ) : step === "confirm" ? (
@@ -343,7 +344,7 @@ export default function CityLedgerPayment(props: {
               />
             </label>
             <label className="text-sm">
-              <span className="mb-1 block text-zinc-500">{translate("Mode")}</span>
+              <span className="mb-1 block text-zinc-500">{translate("Payment mode")}</span>
               <select
                 className="w-full rounded-lg border border-zinc-300 px-2 py-1.5"
                 value={translate(mode)}
@@ -419,10 +420,10 @@ export default function CityLedgerPayment(props: {
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-start text-sm">
+            <table className="w-full min-w-[36rem] text-start text-sm">
               <thead className="text-xs uppercase text-zinc-400">
                 <tr>
-                  {manual ? <th className="py-2 pe-2" /> : null}
+                  {manual ? <th className="py-2 pe-2"><span className="sr-only">{translate("Select")}</span></th> : null}
                   <th className="py-2 pe-3">{translate("Bill")}</th>
                   <th className="py-2 pe-3">{translate("Guest")}</th>
                   <th className="py-2 pe-3">{translate("Billed on")}</th>
@@ -445,12 +446,12 @@ export default function CityLedgerPayment(props: {
                         </td>
                       ) : null}
                       <td className="py-2 pe-3 font-mono text-xs">{it.invoice_number || it.folio}</td>
-                      <td className="py-2 pe-3">{it.guest_name || "-"}</td>
-                      <td className="py-2 pe-3">{it.invoice_date}</td>
+                      <td className="py-2 pe-3">{it.guest_name ? <bdi>{it.guest_name}</bdi> : "-"}</td>
+                      <td className="whitespace-nowrap py-2 pe-3">{fmtDay(it.invoice_date)}</td>
                       <td className={`py-2 pe-3 ${it.days_overdue ? "text-rose-700" : ""}`}>
-                        {it.due_date || "-"}
+                        <span className="whitespace-nowrap">{it.due_date ? fmtDay(it.due_date) : "-"}</span>
                         {it.days_overdue ? (
-                          <span className="ms-1 text-xs">({it.days_overdue}{translate("d late)")}</span>
+                          <span className="ms-1 text-xs">({translate("{n}d late", { n: it.days_overdue })})</span>
                         ) : null}
                       </td>
                       <td className="py-2 pe-3 text-end tabular-nums">{fmtMoney(it.owed)}</td>
@@ -468,6 +469,8 @@ export default function CityLedgerPayment(props: {
                             type="number"
                             min="0"
                             step="0.01"
+                            inputMode="decimal"
+                            aria-label={translate("This payment")}
                             className="w-28 rounded border border-zinc-300 px-1.5 py-1 text-end"
                             value={picks[it.folio]}
                             onChange={(e) =>
@@ -489,7 +492,7 @@ export default function CityLedgerPayment(props: {
 
           <p className={`text-sm ${problem ? "text-rose-600" : "text-zinc-500"}`}>
             {problem ??
-              `Applies ${fmtMoney(applied)}` +
+              translate("Applies {v0}", { v0: fmtMoney(applied) }) +
                 (unapplied > 0 ? translate(" · {v0} stays as unapplied credit", { v0: String(fmtMoney(unapplied)) }) : "")}
           </p>
 
@@ -499,7 +502,7 @@ export default function CityLedgerPayment(props: {
               <ul className="space-y-0.5 text-sm text-zinc-600">
                 {acc.payments.map((p) => (
                   <li key={p.name} className="flex justify-between">
-                    <span>{p.posting_date} · {p.reference || "-"}</span>
+                    <span>{fmtDay(p.posting_date)} · {p.reference ? <bdi>{p.reference}</bdi> : "-"}</span>
                     <span className={`tabular-nums ${p.reverses ? "text-rose-700" : ""}`}>{fmtMoney(p.reverses ? -(p.debit ?? 0) : p.credit)}</span>
                   </li>
                 ))}

@@ -33,7 +33,23 @@ import {
 } from "../components/ui/card"
 import { cn } from "../lib/utils"
 import { cur, fmtAmount } from "../lib/money"
-import { t as translate, useUILanguage } from "../lib/i18n"
+import { t as translate, tn, useUILanguage, uiDateLocale, localName } from "../lib/i18n"
+import { isoDate } from "../lib/stay"
+
+/** A server date or moment ("2026-12-05", "2026-12-05 14:30:00") in the
+ *  screen's language: "5 Dec 2026", with the time when there is one. */
+const fmtWhen = (s?: string | null, withTime = false) => {
+  if (!s) return ""
+  const d = new Date(s.slice(0, 16).replace(" ", "T") + (s.length > 10 ? "" : "T00:00:00"))
+  if (Number.isNaN(d.getTime())) return s
+  return withTime && s.length > 10
+    ? d.toLocaleString(uiDateLocale(undefined), {
+        day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit",
+      })
+    : d.toLocaleDateString(uiDateLocale(undefined), { day: "numeric", month: "short", year: "numeric" })
+}
+/** A stay's dates; a dash reads the same in either direction. */
+const stayDates = (a: string, b: string) => `${fmtWhen(a)} - ${fmtWhen(b)}`
 
 /** Guest profile hub - the person is the center, stays hang off them.
  * Everything the desk needs when a returning guest calls: history at a
@@ -136,7 +152,7 @@ function StayStrip({ rows }: { rows: ResRow[] }) {
         {ordered.map((r) => (
           <span
             key={r.name}
-            title={`${r.check_in_date} → ${r.check_out_date} · ${translate(r.status)} · ${cur()}${inr(r.amount_after_tax)}`}
+            title={`${stayDates(r.check_in_date, r.check_out_date)} · ${translate(r.status)} · ${cur()}${inr(r.amount_after_tax)}`}
             className={cn(
               "rounded-sm",
               stripTone[r.status] ?? "bg-zinc-300",
@@ -211,8 +227,8 @@ function MergePanel(props: {
                 >
                   <span className="font-medium">{h.full_name}</span>
                   <span className="ms-auto text-xs text-zinc-400">
-                    {h.phone ? `${h.phone} · ` : ""}
-                    {h.stays}{translate(" stay")}{h.stays === 1 ? "" : translate("s")}
+                    {h.phone ? <><bdi dir="ltr">{h.phone}</bdi>{" · "}</> : ""}
+                    {tn(h.stays, "{n} stay", "{n} stays")}
                   </span>
                 </button>
               </li>
@@ -382,14 +398,14 @@ export default function GuestJourney() {
   }
 
   const { guest, stats, timeline, reservations } = data
-  const today = new Date().toISOString().slice(0, 10)
+  const today = isoDate(new Date())
   const upcoming = reservations
     .filter((r) => r.status === "Confirmed" && r.check_in_date >= today)
     .sort((a, b) => a.check_in_date.localeCompare(b.check_in_date))
   const avgNight = stats.nights ? stats.lifetime_value / stats.nights : 0
   // when and how marketing consent last changed (source names are translated)
   const consentWhen = guest.marketing_consent_date
-    ? { v0: guest.marketing_consent_date.slice(0, 10), v1: translate(guest.marketing_consent_source ?? "Desk") }
+    ? { v0: fmtWhen(guest.marketing_consent_date), v1: translate(guest.marketing_consent_source ?? "Desk") }
     : null
 
   async function saveField(patch: Record<string, unknown>) {
@@ -408,7 +424,7 @@ export default function GuestJourney() {
         to="/guests"
         className="mb-4 inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-800"
       >
-        <ArrowLeft className="size-4" aria-hidden />{translate("All guests")}</Link>
+        <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden />{translate("All guests")}</Link>
 
       {/* identity card */}
       <Card className="mb-4">
@@ -432,13 +448,13 @@ export default function GuestJourney() {
                 {guest.phone && (
                   <span className="inline-flex items-center gap-1">
                     <Phone className="size-3.5" aria-hidden />
-                    {guest.phone}
+                    <bdi dir="ltr">{guest.phone}</bdi>
                   </span>
                 )}
                 {guest.email && (
                   <span className="inline-flex items-center gap-1">
                     <Mail className="size-3.5" aria-hidden />
-                    {guest.email}
+                    <bdi dir="ltr">{guest.email}</bdi>
                   </span>
                 )}
                 {guest.address && (
@@ -450,7 +466,7 @@ export default function GuestJourney() {
                 {guest.id_type && (
                   <span className="inline-flex items-center gap-1">
                     <Fingerprint className="size-3.5" aria-hidden />
-                    {guest.id_type} {guest.id_number ?? ""}
+                    {translate(guest.id_type)} <bdi>{guest.id_number ?? ""}</bdi>
                   </span>
                 )}
               </p>
@@ -504,12 +520,12 @@ export default function GuestJourney() {
                   className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2 text-sm"
                 >
                   <span className="font-medium">
-                    {r.check_in_date} → {r.check_out_date}
+                    {stayDates(r.check_in_date, r.check_out_date)}
                   </span>
                   <span className="text-zinc-500">
-                    {r.room_type?.split("-").pop()}
+                    {localName(r.room_type?.split("-").pop())}
                     {r.room ? translate(" · Room {v0}", { v0: String(r.room.split("-").pop()) }) : ""} ·{" "}
-                    {r.nights}{translate(" night")}{r.nights === 1 ? "" : translate("s")}
+                    {tn(r.nights, "{n} night", "{n} nights")}
                   </span>
                   {r.company && <Badge tone="zinc">{r.company}</Badge>}
                   <span className="ms-auto flex items-center gap-3">
@@ -531,7 +547,7 @@ export default function GuestJourney() {
           <CardHeader>
             <CardTitle>{translate("Journey")}</CardTitle>
             <span className="text-xs text-zinc-400">
-              {timeline.length}{translate(" events · newest first")}</span>
+              {tn(timeline.length, "{n} event · newest first", "{n} events · newest first")}</span>
           </CardHeader>
           <CardContent>
             {timeline.length === 0 ? (
@@ -553,7 +569,7 @@ export default function GuestJourney() {
                       <div className="flex flex-wrap items-baseline gap-x-3">
                         {e.reference && e.type !== "agent" ? (
                           <Link
-                            to={`/reservations?q=${encodeURIComponent(e.reference)}`}
+                            to={`/reservations?open=${encodeURIComponent(e.reference)}`}
                             className="text-sm font-medium text-brand-700 hover:underline"
                             title={translate("Open {v0}", { v0: String(e.reference) })}
                           >
@@ -567,9 +583,9 @@ export default function GuestJourney() {
                             {cur()}{inr(e.amount)}
                           </span>
                         ) : null}
-                        {e.channel && <Badge tone="indigo">{e.channel}</Badge>}
+                        {e.channel && <Badge tone="indigo">{translate(e.channel)}</Badge>}
                         <span className="ms-auto text-xs text-zinc-400">
-                          {e.ts.slice(0, 16)}
+                          {fmtWhen(e.ts, true)}
                         </span>
                       </div>
                       {e.detail && (

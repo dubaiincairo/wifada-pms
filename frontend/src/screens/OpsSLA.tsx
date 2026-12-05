@@ -242,7 +242,7 @@ export default function OpsSLA() {
                           <td className="py-2 pe-3">{o.subject ?? ""}</td>
                           <td className="py-2 pe-3">{o.assigned_to_user ?? <span className="text-amber-600">{translate("Unassigned")}</span>}</td>
                           <td className="py-2 pe-3">{translate(o.category)}</td>
-                          <td className="py-2 pe-3">{o.priority}</td>
+                          <td className="py-2 pe-3">{translate(o.priority)}</td>
                           <td className="py-2 text-end tabular-nums text-rose-600">
                             {o.overdue_hours}{translate(" h")}</td>
                         </tr>
@@ -333,7 +333,7 @@ export default function OpsSLA() {
                             <Link to={ticketLink(o.name)} className="text-brand-700 hover:underline">{o.name}</Link>
                           </td>
                           <td className="py-2 pe-3">{o.subject}</td>
-                          <td className="py-2 pe-3">{o.priority}</td>
+                          <td className="py-2 pe-3">{translate(o.priority)}</td>
                           <td className="py-2 pe-3">{o.assigned_to_name ?? o.assigned_to_user ?? <span className="text-amber-600">{translate("Unassigned")}</span>}</td>
                           <td className="py-2 text-end tabular-nums">{o.age_days}{translate(" d")}</td>
                         </tr>

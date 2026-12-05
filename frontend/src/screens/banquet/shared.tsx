@@ -96,6 +96,15 @@ export const CATALOGUE_UOMS = [
   "Per Pax",
   "Per Unit",
 ]
+/** Banquet words that mean something else at the front desk: "Reception" is
+ *  a wedding reception here, not the lobby desk; "Engagement" is a betrothal,
+ *  not marketing engagement. Everything else is looked up as it is. */
+const BANQUET_SENSE = new Set(["Reception", "Engagement"])
+export function banquetWord(v: string | null | undefined): string {
+  if (!v) return ""
+  return translate(BANQUET_SENSE.has(v) ? `banquet|${v}` : v)
+}
+
 export const EVENT_TYPES = [
   "Wedding",
   "Reception",
@@ -252,7 +261,7 @@ export function Select({
     >
       {options.map((o) => (
         <option key={o} value={o}>
-          {translate(o)}
+          {banquetWord(o)}
         </option>
       ))}
     </select>

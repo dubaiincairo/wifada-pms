@@ -22,7 +22,9 @@ import { serverError } from "../lib/resource"
 import { Button } from "../components/ui/button"
 import { taxLabel } from "../lib/money"
 import { useT, t as translate, useUILanguage, localName } from "../lib/i18n"
-import { Empty, ErrorNote, inrExact } from "./banquet/shared"
+import { Empty, ErrorNote, inrExact,
+  banquetWord,
+} from "./banquet/shared"
 
 
 const KINDS: DocumentKind[] = ["quote", "contract", "beo", "pack_list", "invoice"]
@@ -75,7 +77,7 @@ export default function BanquetDocument() {
           to={`/banquet/${encodeURIComponent(name)}`}
           className="inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-800"
         >
-          <ArrowLeft className="size-4" />{translate("Back to the function")}</Link>
+          <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden />{translate("Back to the function")}</Link>
         <div className="flex flex-wrap items-center gap-1.5">
           {KINDS.map((k) => (
             <Link
@@ -429,7 +431,7 @@ function Parties({ doc }: { doc: Doc }) {
       <div>
         <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">{translate("The function")}</h3>
         <p className="mt-1 font-medium">
-          {String(e.event_name || translate(e.event_type))}
+          {String(e.event_name || banquetWord(String(e.event_type ?? "")))}
         </p>
         <dl className="mt-1 space-y-0.5 text-xs text-zinc-600">
           <Line k="Venue" v={`${e.venue}${e.venue_type ? ` (${translate(e.venue_type)})` : ""}`} />
@@ -438,7 +440,7 @@ function Parties({ doc }: { doc: Doc }) {
             v={
               String(e.event_date) +
               (e.end_date && e.end_date !== e.event_date
-                ? ` → ${e.end_date}`
+                ? ` ${translate("→")} ${e.end_date}`
                 : "")
             }
           />
@@ -807,7 +809,7 @@ function MenuCardSheet({ name, card }: { name: string; card: MenuCard }) {
           to={`/banquet/${encodeURIComponent(name)}`}
           className="inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-800"
         >
-          <ArrowLeft className="size-4" />{translate("Back to the function")}</Link>
+          <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden />{translate("Back to the function")}</Link>
         <div className="flex items-center gap-1.5">
           {KINDS.map((k) => (
             <Link
@@ -843,12 +845,12 @@ function MenuCardSheet({ name, card }: { name: string; card: MenuCard }) {
         <dl className="mt-4 grid gap-x-8 gap-y-1 text-xs sm:grid-cols-2">
           {(
             [
-              ["Function", String(e.event_name || e.event_type || "")],
+              ["Function", String(e.event_name || banquetWord(String(e.event_type ?? "")))],
               ["Customer", String(e.customer ?? "")],
               ["Date", String(e.event_date ?? "")],
               ["Hall / session", `${e.venue ?? ""} · ${e.session ?? ""}`],
               ["Covers", String(e.pax ?? "")],
-              ["Setup", String(e.setup_style ?? "")],
+              ["Setup", banquetWord(String(e.setup_style ?? ""))],
             ] as [string, string][]
           )
             .filter(([, v]) => v.trim() && v.trim() !== "·")

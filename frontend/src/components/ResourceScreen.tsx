@@ -23,7 +23,7 @@ import {
 import { frappeFetch } from "../lib/api"
 import { Badge } from "./ui/badge"
 import { Button } from "./ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "./ui/card"
+import { Card, CardContent, CardHeader } from "./ui/card"
 import { Switch } from "./ui/switch"
 import ImageField from "./ImageField"
 import ChoiceGroupsField from "./ChoiceGroupsField"
@@ -131,6 +131,9 @@ export interface FieldSpec {
     | "choice_groups"
     | "recipe" // an ingredient made here: its batch recipe, a child table
   options?: string[] // for select / tags (static fallback)
+  /** select: the dictionary key to show for an option whose English word
+   *  means something else on its own ("Block" -> "billing|Block") */
+  optionLabels?: Record<string, string>
   /** Load options from Settings → F&B → Menu master lists */
   optionsFrom?: MenuMasterKey
   /** select options loaded from a doctype (e.g. the property's floors) */
@@ -173,6 +176,11 @@ export interface ScreenConfig {
     money?: boolean
     /** What an empty cell says, when empty means something ("All room types"). */
     emptyLabel?: string
+    /** The dictionary key to show for a value whose word means something
+     *  else on its own ("Block" -> "billing|Block"). */
+    optionLabels?: Record<string, string>
+    /** A comma list of words (day codes "fri, sat"): each shown translated. */
+    list?: boolean
   }[]
   form: FieldSpec[]
   propertyScoped?: boolean
@@ -344,7 +352,7 @@ function FieldInput(props: {
           <option value="">-</option>
           {masterOpts.map((o) => (
             <option key={o} value={o}>
-              {t(o)}
+              {t(spec.optionLabels?.[o] ?? o)}
             </option>
           ))}
         </select>
@@ -790,9 +798,11 @@ export function ResourceScreen({
         {/* the title and description take the room the buttons leave and wrap inside it, so a long description
             never squeezes the buttons (a button's label stays on one line); on a phone the buttons drop below */}
         <div className="min-w-0 flex-1 basis-56">
-          <CardTitle>{t(config.title)}</CardTitle>
+          {/* the page's own title: these screens have no other heading, so
+              it reads at the same size as the hand-built screens' h1 */}
+          <h1 className="text-lg font-semibold text-zinc-900">{t(config.title)}</h1>
           {config.description && (
-            <p className="mt-0.5 text-xs text-zinc-400">
+            <p className="mt-1 max-w-3xl text-xs leading-relaxed text-zinc-500">
               {t(config.description)}
             </p>
           )}
@@ -975,6 +985,14 @@ export function ResourceScreen({
                       fmtUnitCost(v)
                     ) : c.emptyLabel && (v == null || v === "") ? (
                       t(c.emptyLabel)
+                    ) : c.optionLabels?.[String(v)] ? (
+                      t(c.optionLabels[String(v)])
+                    ) : c.list && typeof v === "string" && v ? (
+                      v.split(",").map((x) => t(x.trim().toLowerCase())).join(lang === "ar" ? "، " : ", ")
+                    ) : filterOpts[c.field] && v != null && v !== "" &&
+                      filterOpts[c.field].some((o) => o.value === String(v)) ? (
+                      // a link shown by its name ("Deluxe King"), not its ID
+                      filterOpts[c.field].find((o) => o.value === String(v))!.label
                     ) : (
                       cellValue(v, t, c)
                     )

@@ -28,7 +28,7 @@ import { useAuth } from "../lib/auth"
 import { Button } from "../components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card"
 import { Sheet } from "../components/ui/sheet"
-import { sellsAlcohol, taxLabel } from "../lib/money"
+import { locale, sellsAlcohol, taxLabel, taxRates } from "../lib/money"
 import {
   CATALOGUE_UOMS,
   Empty,
@@ -137,7 +137,7 @@ export default function BanquetCatalogue() {
                     food_type: "Veg",
                     service_style: "Buffet",
                     rate_per_pax: 0,
-                    gst_rate: 5,
+                    gst_rate: menuTaxRate(),
                     courses: [],
                   })
                 else if (tab === "dishes")
@@ -155,7 +155,7 @@ export default function BanquetCatalogue() {
                     category: "Audio Visual",
                     uom: "Per Event",
                     rate: 0,
-                    gst_rate: 18,
+                    gst_rate: serviceTaxRate(),
                     chargeable: 1,
                     on_pack_list: 1,
                     is_alcohol: 0,
@@ -177,9 +177,9 @@ export default function BanquetCatalogue() {
         <div className="mb-4 flex gap-1 border-b border-zinc-200">
           {(
             [
-              ["menus", `Menus (${cat?.menus.length ?? 0})`, UtensilsCrossed],
-              ["services", `Services (${cat?.services.length ?? 0})`, Wrench],
-              ["dishes", `Dishes (${dishes?.length ?? 0})`, ChefHat],
+              ["menus", translate("Menus ({n})", { n: cat?.menus.length ?? 0 }), UtensilsCrossed],
+              ["services", translate("Services ({n})", { n: cat?.services.length ?? 0 }), Wrench],
+              ["dishes", translate("Dishes ({n})", { n: dishes?.length ?? 0 }), ChefHat],
             ] as [Tab, string, typeof Wrench][]
           ).map(([id, label, Icon]) => (
             <button
@@ -192,8 +192,8 @@ export default function BanquetCatalogue() {
                   : "border-transparent text-zinc-500 hover:text-zinc-800")
               }
             >
-              <Icon className="size-4" />
-              {translate(label)}
+              <Icon className="size-4" aria-hidden />
+              {label}
             </button>
           ))}
         </div>
@@ -531,7 +531,7 @@ function MenuSheet({
             <input
               type="number"
               className={inputCls}
-              value={m.gst_rate ?? 5}
+              value={m.gst_rate ?? menuTaxRate()}
               onChange={(e) => set("gst_rate", e.target.value)}
             />
           </Field>
@@ -717,7 +717,7 @@ function ServiceSheet({
             <input
               type="number"
               className={inputCls}
-              value={s.gst_rate ?? 18}
+              value={s.gst_rate ?? serviceTaxRate()}
               onChange={(e) => set("gst_rate", e.target.value)}
             />
           </Field>
@@ -1051,7 +1051,7 @@ function DishSheet({
           <Field label={translate("Dish name")} className="sm:col-span-2">
             <input
               className={inputCls}
-              placeholder="Paneer Tikka"
+              placeholder={translate("Paneer Tikka")}
               value={d.dish_name ?? ""}
               onChange={(e) => set("dish_name", e.target.value)}
             />
@@ -1221,6 +1221,17 @@ const DISH_COURSES = [
   "Beverage",
   "Other",
 ]
+/** New menus and services start at this property's own tax rate (the country
+ *  pack), not a fixed one: food and services share one VAT rate in some
+ *  countries and differ in others. The old 5 / 18 stay as the last resort. */
+function serviceTaxRate(): number {
+  const rates = taxRates() ?? []
+  return rates.length ? Math.max(...rates) : 18
+}
+function menuTaxRate(): number {
+  return locale().fnb_tax_rate ?? (taxRates()?.length ? serviceTaxRate() : 5)
+}
+
 const KITCHENS = [
   "Main Kitchen",
   "Tandoor",

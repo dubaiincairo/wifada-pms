@@ -194,7 +194,7 @@ export default function HkApp() {
             {task.vip ? (
               <Star className="size-4 shrink-0 fill-amber-400 text-amber-400" aria-label={t("VIP")} />
             ) : null}
-            {task.task_type}
+            {t(task.task_type)}
           </p>
           <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
             <Badge tone={task.priority === "Urgent" ? "rose" : task.priority === "High" ? "amber" : "zinc"}>
@@ -585,6 +585,8 @@ export default function HkApp() {
                   {["Found", "Missing", "Damaged"].map((c) => (
                     <button
                       key={c}
+                      type="button"
+                      aria-pressed={logItem.condition === c}
                       onClick={() => setLogItem({ ...logItem, condition: c })}
                       className={cn(
                         "rounded-xl border py-2.5 text-sm font-semibold",
@@ -593,7 +595,8 @@ export default function HkApp() {
                           : "border-zinc-300 text-zinc-600",
                       )}
                     >
-                      {t(c)}
+                      {/* "Missing" alone is a missing document elsewhere */}
+                      {t(`lostfound|${c}`)}
                     </button>
                   ))}
                 </div>
@@ -640,7 +643,7 @@ export default function HkApp() {
                           room: logItem.room || null,
                         })
                         setLogMsg(t("Logged {condition}: {desc}", {
-                          condition: logItem.condition.toLowerCase(),
+                          condition: t(`lostfound|${logItem.condition}`),
                           desc: logItem.desc.trim(),
                         }))
                       } catch (e) {

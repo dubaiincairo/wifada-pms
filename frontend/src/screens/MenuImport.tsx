@@ -242,7 +242,7 @@ export default function MenuImport({
                     className="rounded-lg bg-zinc-100 px-2 py-1 text-xs"
                   >
                     <span className="text-zinc-500">{header}</span>
-                    <span className="mx-1 text-zinc-300">→</span>
+                    <span className="mx-1 inline-block text-zinc-300 rtl:rotate-180" aria-hidden>→</span>
                     <span className="font-medium">{canon}</span>
                   </span>
                 ))}

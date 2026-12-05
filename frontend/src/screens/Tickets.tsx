@@ -70,9 +70,9 @@ const VIEWS: { id: View; label: string }[] = [
 function human(mins: number | null | undefined): string {
   if (mins == null) return "-"
   const a = Math.abs(mins)
-  if (a < 60) return `${a} min`
-  if (a < 1440) return `${(a / 60).toFixed(1)} h`
-  return `${(a / 1440).toFixed(1)} d`
+  if (a < 60) return translate("{n} min", { n: Math.round(a) })
+  if (a < 1440) return translate("{n} h", { n: (a / 60).toFixed(1) })
+  return translate("{n} d", { n: (a / 1440).toFixed(1) })
 }
 
 interface Ticket {
@@ -485,20 +485,22 @@ export default function Tickets() {
         </div>
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <input
-            className={cn(inputCls, "w-56")}
+            type="search"
+            className={cn(inputCls, "w-full sm:w-56")}
             placeholder={t("Search subject, room, guest, id")}
+            aria-label={t("Search subject, room, guest, id")}
             value={q}
             onChange={(e) => setQ(e.target.value)}
           />
-          <select className={cn(inputCls, "w-40")} value={category} onChange={(e) => setCategory(e.target.value)}>
+          <select className={cn(inputCls, "w-40")} value={category} onChange={(e) => setCategory(e.target.value)} aria-label={t("Category")}>
             <option value="">{t("All categories")}</option>
             {CATEGORIES.map((c) => <option key={c} value={c}>{t(c)}</option>)}
           </select>
-          <select className={cn(inputCls, "w-36")} value={priority} onChange={(e) => setPriority(e.target.value)}>
+          <select className={cn(inputCls, "w-36")} value={priority} onChange={(e) => setPriority(e.target.value)} aria-label={t("Priority")}>
             <option value="">{t("Any priority")}</option>
             {["Low", "Medium", "High", "Urgent"].map((p) => <option key={p} value={p}>{t(p)}</option>)}
           </select>
-          <select className={cn(inputCls, "w-48")} value={older} onChange={(e) => setOlder(Number(e.target.value))}>
+          <select className={cn(inputCls, "w-48")} value={older} onChange={(e) => setOlder(Number(e.target.value))} aria-label={t("Open for")}>
             <option value={0}>{t("Any age")}</option>
             <option value={1}>{t("Open for over 1 day")}</option>
             <option value={3}>{t("Open for over 3 days")}</option>

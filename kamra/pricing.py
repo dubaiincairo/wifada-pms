@@ -273,8 +273,15 @@ def days_cover(days_of_week: str | None, day_abbr: str) -> bool:
 		elif d in ("weekday", "weekdays"):
 			normalized_days.update(["mon", "tue", "wed", "thu", "fri"])
 		else:
-			normalized_days.add(d[:3])
+			normalized_days.add(_AR_DAYS.get(d.removeprefix("ال").removeprefix("يوم ").removeprefix("ال"), d[:3]))
 	return day_abbr in normalized_days
+
+
+# Arabic day names typed into a day list ("الجمعة, السبت") read as their codes,
+# so a rule written in Arabic applies instead of silently never matching.
+_AR_DAYS = {"أحد": "sun", "احد": "sun", "اثنين": "mon", "إثنين": "mon", "ثلاثاء": "tue",
+            "أربعاء": "wed", "اربعاء": "wed", "خميس": "thu", "جمعة": "fri", "جمعه": "fri",
+            "سبت": "sat"}
 
 
 def rail_for_day(guardrails, room_type: str | None, day_abbr: str):
