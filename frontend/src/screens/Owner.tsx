@@ -159,7 +159,7 @@ export default function Owner() {
   const top = Math.max(1, ...depts.map(([, v]) => v))
 
   return (
-    <div className="mx-auto max-w-lg space-y-3 pb-8">
+    <div className="mx-auto max-w-lg space-y-3 pb-20">
       <div>
         <h1 className="text-xl font-semibold text-zinc-900">{t("Owner view")}</h1>
         {props.length > 1 ? (
