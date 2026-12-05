@@ -2573,7 +2573,6 @@
   "Wifada Agent → Connect Claude": "Wifada Agent → Conectar Claude",
   "Wifada Agent → Connect your AI": "Agente Wifada → Conecte su IA",
   "Wifada POSTs a signed JSON event to each endpoint. Failed deliveries are retried for about 8 hours.": "Wifada envía un evento JSON firmado a cada endpoint. Los envíos fallidos se reintentan durante unas ocho horas.",
-  "Verify": "Verify",
   "Verify checks this tax ID with the tax network. Charged per check to your Connect wallet.": "Verify comprueba esta identificación fiscal con la red tributaria. Cada verificación se cobra a su saldo de Connect.",
   "Verify reads the ID and fills the profile. Charged per read to your Connect wallet.": "Verify lee el documento de identidad y completa el perfil. Cada lectura se cobra a su saldo de Connect.",
   "Wifada sends the ticket straight to the printer's network address. Only works when the Wifada server is on the same network as the printer, not on a cloud server.": "Wifada envía la comanda directamente a la dirección de red de la impresora. Esto solo funciona si el servidor de Wifada está en la misma red que la impresora; no funciona con un servidor en la nube.",

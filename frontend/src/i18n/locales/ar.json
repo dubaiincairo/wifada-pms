@@ -4239,7 +4239,6 @@
   "Wifada POSTs a signed JSON event to each endpoint. Failed deliveries are retried for about 8 hours.": "يرسل Wifada حدث JSON موقعا بطلب POST إلى كل نقطة نهاية. يُعاد إرسال ما فشل لمدة 8 ساعات تقريبا.",
   "Wifada sends the ticket straight to the printer's network address. Only works when the Wifada server is on the same network as the printer, not on a cloud server.": "يرسل Wifada التذكرة مباشرة إلى عنوان الطابعة على الشبكة. يعمل فقط عندما يكون خادم Wifada على نفس شبكة الطابعة، وليس على خادم سحابي.",
   "Wifada total": "إجمالي Wifada",
-  "Verify": "Verify",
   "Verify checks this tax ID with the tax network. Charged per check to your Connect wallet.": "يتحقق Verify من هذا الرقم الضريبي عبر الشبكة الضريبية. يُخصم كل فحص من محفظة Connect.",
   "Verify reads the ID and fills the profile. Charged per read to your Connect wallet.": "يقرأ Verify الهوية ويملأ الملف. تُخصم كل قراءة من محفظة Connect.",
   "Keep showing it until": "استمر في عرضها حتى",

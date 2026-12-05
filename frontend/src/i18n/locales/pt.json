@@ -2786,7 +2786,6 @@
   "Wifada report": "Relatório Wifada",
   "Wifada sends the ticket straight to the printer's network address. Only works when the Wifada server is on the same network as the printer, not on a cloud server.": "O Wifada envia a comanda diretamente para o endereço de rede da impressora. Funciona apenas quando o servidor Wifada está na mesma rede local da impressora.",
   "Wifada total": "Wifada total",
-  "Verify": "Verificação Wifada",
   "Verify checks this tax ID with the tax network. Charged per check to your Connect wallet.": "Verify verifica este ID fiscal com a rede tributária. Cobrado por cheque em sua carteira Connect.",
   "Verify reads the ID and fills the profile. Charged per read to your Connect wallet.": "Verify lê o ID e preenche o perfil. Cobrado por leitura em sua carteira Connect.",
   "Wifada will create a whole-property sellable unit for each listing. You can add physical rooms later for housekeeping if needed.": "Wifada criará uma unidade vendável de propriedade inteira para cada listagem. Você pode adicionar quartos físicas posteriormente para limpeza, se necessário.",

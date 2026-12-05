@@ -25,6 +25,7 @@ Licence: Kamra's LICENSE/NOTICE files are kept untouched, and the About credit
 """
 from __future__ import annotations
 
+import json
 import pathlib
 import re
 import shutil
@@ -77,6 +78,42 @@ def rebrand_text(text: str, code: bool) -> str:
     return "\n".join(out_lines)
 
 
+def drop_duplicate_keys(text: str) -> str:
+    """A locale file after the rename can hold a key twice: "Kamra Verify"
+    becomes "Verify", which the file already translates. Keep the key's own
+    entry (a real translation) and drop the renamed one, so i18n:check passes.
+    Works on lines, so the rest of the file keeps its exact form."""
+    entry = re.compile(r'^\s*("(?:[^"\\]|\\.)*")\s*:\s*("(?:[^"\\]|\\.)*")\s*,?\s*$')
+    lines = text.split("\n")
+    seen: dict[str, list[int]] = {}
+    for i, line in enumerate(lines):
+        m = entry.match(line)
+        if m:
+            seen.setdefault(json.loads(m.group(1)), []).append(i)
+    drop: set[int] = set()
+    for key, rows in seen.items():
+        if len(rows) < 2:
+            continue
+        values = {i: json.loads(entry.match(lines[i]).group(2)) for i in rows}
+        # what the app used so far (JSON.parse keeps the last), unless that one
+        # is the renamed brand line left in English
+        keep = next((i for i in reversed(rows) if values[i] != key), rows[-1])
+        drop.update(i for i in rows if i != keep)
+    if not drop:
+        return text
+    kept = [line for i, line in enumerate(lines) if i not in drop]
+    # the last entry of the object must not end with a comma
+    for i in range(len(kept) - 1, -1, -1):
+        if kept[i].strip().startswith("}"):
+            j = i - 1
+            while j >= 0 and not kept[j].strip():
+                j -= 1
+            if j >= 0 and kept[j].rstrip().endswith(","):
+                kept[j] = kept[j].rstrip()[:-1]
+            break
+    return "\n".join(kept)
+
+
 def rewrite(path: pathlib.Path, fn) -> bool:
     before = path.read_text(encoding="utf-8")
     after = fn(before)
@@ -97,7 +134,10 @@ def main() -> None:
                 changed.append(str(path.relative_to(ROOT)))
     for path in [fe / "src" / "i18n" / "catalog.csv", fe / "index.html", fe / "public" / "manifest.webmanifest",
                  *sorted((fe / "src" / "i18n" / "locales").glob("*.json"))]:
-        if path.exists() and rewrite(path, lambda t: rebrand_text(t, code=False)):
+        locale = path.suffix == ".json" and path.parent.name == "locales"
+        if path.exists() and rewrite(path, lambda t, locale=locale: (
+                drop_duplicate_keys(rebrand_text(t, code=False)) if locale
+                else rebrand_text(t, code=False))):
             changed.append(str(path.relative_to(ROOT)))
 
     # 2. Address /kamra -> /pms in the browser (server keeps /kamra; proxy maps it)

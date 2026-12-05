@@ -3203,7 +3203,6 @@
   "Wifada report": "Báo cáo Wifada",
   "Wifada sends the ticket straight to the printer's network address. Only works when the Wifada server is on the same network as the printer, not on a cloud server.": "Wifada gửi phiếu thẳng đến địa chỉ mạng của máy in. Chỉ hoạt động khi máy chủ Wifada cùng mạng với máy in, không phải trên máy chủ đám mây.",
   "Wifada total": "Tổng trong Wifada",
-  "Verify": "Verify",
   "Verify checks this tax ID with the tax network. Charged per check to your Connect wallet.": "Verify kiểm tra mã số thuế này với mạng thuế. Tính phí theo từng lần kiểm tra vào ví Connect của bạn.",
   "Verify reads the ID and fills the profile. Charged per read to your Connect wallet.": "Verify đọc giấy tờ và điền vào hồ sơ. Tính phí theo từng lần đọc vào ví Connect của bạn.",
   "Wifada warns you before the hold date if the group has used fewer rooms than agreed.": "Wifada cảnh báo bạn trước ngày hết hạn giữ nếu đoàn dùng ít phòng hơn đã thỏa thuận.",

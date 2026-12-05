@@ -3150,7 +3150,6 @@
   "Wifada report": "Wifada 报表",
   "Wifada sends the ticket straight to the printer's network address. Only works when the Wifada server is on the same network as the printer, not on a cloud server.": "Wifada 直接将单据发送到打印机的网络地址。仅当 Wifada 服务器与打印机在同一网络时可用，云服务器不可用。",
   "Wifada total": "Wifada 合计",
-  "Verify": "Wifada 验证",
   "Verify checks this tax ID with the tax network. Charged per check to your Connect wallet.": "Wifada 验证会通过税务网络核验此税号，按次从 Connect 钱包扣费。",
   "Verify reads the ID and fills the profile. Charged per read to your Connect wallet.": "Wifada 验证会读取证件并填入档案，按次从 Connect 钱包扣费。",
   "Wifada warns you before the hold date if the group has used fewer rooms than agreed.": "若团队使用的客房少于约定，Wifada 会在保留日期前提醒。",

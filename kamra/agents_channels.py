@@ -204,6 +204,8 @@ def send_outbound(
 	"""
 	import requests
 
+	from kamra.localization import chat_symbols
+	body = chat_symbols(body)  # Gulfotel: "ر.س" - phones may lack the new riyal sign
 	conn = frappe.get_all(
 		"Channel Provider Connection",
 		filters={"property": property, "channel": channel, "active": 1},

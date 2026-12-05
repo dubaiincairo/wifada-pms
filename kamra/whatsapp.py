@@ -99,6 +99,8 @@ def _log(property, conn, direction, to_number, from_number, message_type,
 def send_text(property: str, to: str, body: str, *,
               guest=None, reservation=None) -> dict:
 	"""Free-form session message (valid inside a guest's 24h window)."""
+	from kamra.localization import chat_symbols
+	body = chat_symbols(body)  # Gulfotel: "ر.س" - phones may lack the new riyal sign
 	conn = _conn(property)
 	if not conn:
 		return {"sent": False, "reason": "no_meta_connection"}
@@ -127,6 +129,8 @@ def send_template(property: str, to: str, template: str, args: list, *,
 	conn = _conn(property)
 	if not conn:
 		return {"sent": False, "reason": "no_meta_connection"}
+	from kamra.localization import chat_symbols
+	args = [chat_symbols(a) if isinstance(a, str) else a for a in args or []]  # Gulfotel: "ر.س"
 	payload = {
 		"messaging_product": "whatsapp", "to": to, "type": "template",
 		"template": {
@@ -260,7 +264,7 @@ def send_room_charge_alert(folio: str, reservation: str, amount: float,
 	from kamra.localization import display_symbol, pack_for
 	symbol = pack_for(f.property).locale(
 		frappe.get_cached_doc("Property", f.property)).get("currency_symbol", "")
-	# Gulfotel: the riyal sign when the template is Arabic, SAR otherwise
+	# Gulfotel: Arabic templates get "ر.س" (send_template), English ones SAR
 	symbol = display_symbol(symbol, lang=conn.get("meta_language") or "en")
 	return send_template(
 		f.property, phone, conn.tpl_room_charge,

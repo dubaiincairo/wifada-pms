@@ -35,6 +35,7 @@ Optional official FX source. Absent means the open market feed
 """
 
 import importlib
+import re
 from datetime import date
 
 import frappe
@@ -156,6 +157,21 @@ def riyal_font_css() -> str:
 
 
 _RIYAL_CSS: str | None = None
+
+
+# Gulfotel: chat apps (WhatsApp, SMS) show the guest's phone fonts, and many
+# phones have no glyph for the new sign yet: there an Arabic amount reads
+# "1,500.00 ر.س", the abbreviation Saudi texts have long used.
+RIYAL_CHAT = "ر.س"
+_RIYAL_AMOUNT = re.compile(re.escape(RIYAL_PREFIX) + r"(-?\d[\d,.]*)")
+
+
+def chat_symbols(text: str) -> str:
+	"""Text for WhatsApp or SMS: the riyal sign becomes "ر.س" after the amount."""
+	if not text or RIYAL_SIGN not in text:
+		return text
+	text = _RIYAL_AMOUNT.sub(lambda m: f"{m.group(1)} {RIYAL_CHAT}", text)
+	return text.replace(RIYAL_PREFIX, RIYAL_CHAT + " ")
 
 
 def english_symbols(text: str) -> str:

@@ -2820,7 +2820,6 @@
   "Wifada Agent → Connect Claude": "Wifada Agent → Claude verbinden",
   "Wifada Agent → Connect your AI": "Wifada Agent → KI verbinden",
   "Wifada POSTs a signed JSON event to each endpoint. Failed deliveries are retried for about 8 hours.": "Wifada sendet an jeden Endpunkt ein signiertes JSON-Ereignis per POST. Fehlgeschlagene Zustellungen werden etwa 8 Stunden lang wiederholt.",
-  "Verify": "Verify",
   "Verify reads the ID and fills the profile. Charged per read to your Connect wallet.": "Verify liest den Ausweis und füllt das Profil aus. Wird pro Lesevorgang über das Kamra-Connect-Guthaben abgerechnet.",
   "Wifada sends the ticket straight to the printer's network address. Only works when the Wifada server is on the same network as the printer, not on a cloud server.": "Wifada sendet den Bon direkt an die Netzwerkadresse des Druckers. Funktioniert nur, wenn sich der Kamra-Server im selben Netzwerk wie der Drucker befindet, nicht auf einem Cloud-Server.",
   "Wifada total": "Wifada gesamt",

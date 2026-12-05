@@ -61,6 +61,13 @@ class RiyalSignTest(UnitTestCase):
 		self.assertEqual(RIYAL_PREFIX, "\u200e\u20c1\u00a0")
 		self.assertEqual(display_symbol(RIYAL_PREFIX, "SAR", "ar"), RIYAL_PREFIX)
 
+	def test_chat_messages_use_the_abbreviation(self):
+		from kamra.localization import RIYAL_CHAT, chat_symbols
+		self.assertEqual(chat_symbols(f"Total {RIYAL_PREFIX}1,500.00 due"), f"Total 1,500.00 {RIYAL_CHAT} due")
+		self.assertEqual(chat_symbols(f"{RIYAL_PREFIX}-250"), f"-250 {RIYAL_CHAT}")
+		self.assertEqual(chat_symbols("SAR 100"), "SAR 100")
+		self.assertNotIn(RIYAL_SIGN, chat_symbols(f"{RIYAL_PREFIX}x"))
+
 	def test_activity_log_says_sar(self):
 		self.assertEqual(english_symbols(f"Refunded {RIYAL_PREFIX}100"), "Refunded SAR 100")
 
