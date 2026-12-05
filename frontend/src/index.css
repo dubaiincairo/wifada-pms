@@ -156,6 +156,16 @@ body {
   @apply bg-zinc-50 text-zinc-900 antialiased;
 }
 
+/* Table headers: browsers centre <th> by default, so a title sits mid-column
+   while its figures hug one edge (worse in Arabic). Start them at the reading
+   edge like the cells below (or whatever the row sets); a text-end class on
+   a th still wins. */
+@layer base {
+  th {
+    text-align: inherit;
+  }
+}
+
 /* Dropdowns: the browser's own arrow sits flush against the border. Draw
    our own chevron with room around it. Unlayered on purpose - it outranks
    Tailwind's padding utilities (px-3 etc.), so every select gets the space
