@@ -1179,6 +1179,8 @@ export default function PublicBooking() {
                 <MapPin className="size-3.5" aria-hidden />
                 {placeLine(p.property_name, p.address_line, p.city, p.state)}
               </span>
+              {/* the header has no room for it on a phone */}
+              <LanguageSwitcher className="ms-auto md:hidden" />
             </div>
             <h1 className="mt-1.5 text-3xl font-semibold tracking-tight text-zinc-900 sm:text-4xl">
               {localName(p.property_name)}

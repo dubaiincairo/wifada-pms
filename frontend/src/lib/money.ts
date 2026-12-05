@@ -6,6 +6,7 @@
 import { useEffect, useState } from "react"
 import { call, getCurrentProperty } from "./api"
 import { adoptGuestLanguage, applyEnabledLanguages, getLang } from "./dir"
+import { t } from "./i18n"
 
 interface Locale {
   currency_symbol: string
@@ -170,7 +171,8 @@ export const fmtAmount = (n: unknown, currency?: string | null) => {
 /** fmtAmount with the currency symbol in front. */
 export const fmtMoney = (n: unknown) => cur() + fmtAmount(n)
 export const taxRates = () => cache.tax_rates
-export const taxLabel = () => cache.tax_label
+/** The tax's name ("VAT", "GST") in the screen's language. */
+export const taxLabel = () => t(cache.tax_label)
 /** False where the hotel charges no tax: its only rate is 0% (a country
  *  without hotel tax). Forms then hide the tax picker; documents hide tax
  *  whenever none of their lines is taxed. */
