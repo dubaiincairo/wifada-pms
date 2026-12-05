@@ -812,7 +812,7 @@ def assistant_status(property: str):
 
 
 # Presets for Settings → AI assistant. All speak OpenAI Chat Completions.
-# Claude Desktop is a different path (MCP) — not an Anthropic key here.
+# Claude Desktop is a different path (MCP); a Claude API key works via the Claude preset.
 AI_PROVIDER_PRESETS = (
 	{
 		"id": "openai",
@@ -834,6 +834,13 @@ AI_PROVIDER_PRESETS = (
 		"base_url": "https://api.groq.com/openai/v1",
 		"model": "llama-3.3-70b-versatile",
 		"hint": "Fast open models — key from console.groq.com",
+	},
+	{
+		"id": "claude",
+		"label": "Claude (Anthropic)",
+		"base_url": "https://api.anthropic.com/v1",
+		"model": "claude-haiku-5-5",
+		"hint": "Paste a Claude API key from platform.claude.com (claude-sonnet-5-5 for harder questions)",
 	},
 	{
 		"id": "openrouter",
@@ -891,14 +898,12 @@ def test_connection(property: str, base_url: str | None = None,
 		s.get_password("api_key", raise_exception=False) if s else None)
 	if not key:
 		frappe.throw("No API key — paste one, or save Settings first.")
-	if key.lower().startswith("sk-ant-"):
-		frappe.throw(
-			"That looks like an Anthropic / Claude API key. This chat uses "
-			"OpenAI-compatible Chat Completions only. Use Connect Claude "
-			"(MCP) on Kamra Agent, or put Claude behind OpenRouter.")
-
 	base = (base_url or (s.base_url if s else None)
 	        or "https://api.openai.com/v1").rstrip("/")
+	if key.lower().startswith("sk-ant-") and "api.anthropic.com" not in base:
+		frappe.throw(
+			"That looks like a Claude API key. Choose the Claude provider "
+			"(Base URL https://api.anthropic.com/v1), or use it through OpenRouter.")
 	mdl = model or (s.model if s else None) or "gpt-4o-mini"
 	headers = {"Authorization": f"Bearer {key}",
 	           "Content-Type": "application/json"}
