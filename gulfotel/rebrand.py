@@ -151,6 +151,16 @@ def main() -> None:
     for path in sorted((fe / "src").rglob("*.ts*")):
         if rewrite(path, to_pms):
             changed.append(str(path.relative_to(ROOT)) + " (/pms)")
+    # 4c. The sidebar shows the Gulfotel wordmark where Kamra writes the brand name
+    #     (white on the dark theme, where its navy letters would disappear)
+    def wordmark(t: str) -> str:
+        return t.replace(
+            '<span className="block truncate text-sm font-semibold text-zinc-900">{brand.name}</span>',
+            '<img src={asset("gulfotel-logo.png")} alt={brand.name} '
+            'className="block h-5 w-auto dark:brightness-0 dark:invert" />')
+
+    if rewrite(fe / "src" / "AppShell.tsx", wordmark):
+        changed.append("frontend/src/AppShell.tsx (wordmark)")
     rewrite(fe / "public" / "manifest.webmanifest", lambda t: t.replace('"/kamra"', '"/pms"'))
 
     # 3. Brand colour scale -> Gulfotel cobalt (light and dark)
@@ -187,6 +197,7 @@ def main() -> None:
         ASSETS / "mark.svg": [fe / "public" / "gulfotel-mark.svg", ROOT / "kamra" / "public" / "gulfotel-mark.svg"],
         ASSETS / "favicon-32.png": [fe / "public" / "gulfotel-favicon-32.png", ROOT / "kamra" / "public" / "gulfotel-favicon-32.png"],
         ASSETS / "apple-touch-180.png": [fe / "public" / "gulfotel-apple-touch-180.png"],
+        ASSETS / "logo.png": [fe / "public" / "gulfotel-logo.png"],
     }
     for src, targets in new_icons.items():
         for dst in targets:

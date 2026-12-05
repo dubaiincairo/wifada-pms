@@ -624,7 +624,7 @@ export default function AppShell() {
       <img src={brand.logo || asset("kamra-mark.svg")} alt="" className="size-7 object-contain" aria-hidden />
       {brand.name ? (
         <span className="min-w-0 leading-tight">
-          <span className="block truncate text-sm font-semibold text-zinc-900">{brand.name}</span>
+          <img src={asset("gulfotel-logo.png")} alt={brand.name} className="block h-5 w-auto dark:brightness-0 dark:invert" />
           <span className="block text-[10px] font-semibold tracking-[0.2em] text-brand-600 rtl:text-[11px] rtl:tracking-normal">{t("WIFADA PMS")}</span>
         </span>
       ) : (
