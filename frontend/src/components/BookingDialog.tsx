@@ -1017,7 +1017,7 @@ export function BookingDialog(props: {
         aria-hidden
       />
       <div
-        className="absolute inset-y-0 right-0 flex h-full w-full flex-col bg-white shadow-2xl animate-sheet-in md:w-2/3"
+        className="absolute inset-y-0 end-0 flex h-full w-full flex-col bg-white shadow-2xl animate-sheet-in md:w-2/3"
       >
         <header className="flex shrink-0 items-center justify-between gap-4 border-b border-zinc-200 px-6 py-4 md:px-8">
           <div className="min-w-0">
@@ -1042,7 +1042,7 @@ export function BookingDialog(props: {
             <div
               role="radiogroup"
               aria-label={t("Booking mode")}
-              className="ml-auto inline-flex shrink-0 rounded-lg bg-zinc-100 p-0.5 text-sm font-medium"
+              className="ms-auto inline-flex shrink-0 rounded-lg bg-zinc-100 p-0.5 text-sm font-medium"
             >
               {[
                 { on: false, label: t("Reservation") },
@@ -1123,7 +1123,7 @@ export function BookingDialog(props: {
               </div>
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <span className="text-zinc-500">{t("Room")}</span>
-                <span className="text-right font-medium">
+                <span className="text-end font-medium">
                   {done.room
                     ? (done.room.split("-").pop() ?? done.room)
                     : t("Unassigned")}
@@ -1241,7 +1241,7 @@ export function BookingDialog(props: {
                             <li key={h.name}>
                               <button
                                 type="button"
-                                className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-zinc-50"
+                                className="flex w-full items-center gap-2 px-3 py-2 text-start text-sm hover:bg-zinc-50"
                                 onClick={() => {
                                   setProfile(h)
                                   setHits([])
@@ -1264,7 +1264,7 @@ export function BookingDialog(props: {
                                     aria-label={t("VIP")}
                                   />
                                 )}
-                                <span className="ml-auto text-xs text-zinc-400">
+                                <span className="ms-auto text-xs text-zinc-400">
                                   {h.phone ? `${h.phone} · ` : ""}
                                   {tn(h.stays, "{n} stay", "{n} stays")}
                                 </span>
@@ -1368,7 +1368,7 @@ export function BookingDialog(props: {
                             ? t("{company}: company credit is blocked", { company: credit.company ?? "" })
                             : t("{company}: company credit warning", { company: credit.company ?? "" })}
                         </p>
-                        <ul className="mt-1 list-disc space-y-0.5 pl-4">
+                        <ul className="mt-1 list-disc space-y-0.5 ps-4">
                           {credit.reasons.map((r) => (
                             <li key={r}>{translate(r)}</li>
                           ))}
@@ -2125,7 +2125,7 @@ export function BookingDialog(props: {
                 {!dayUse && !walkIn && (
                   <button
                     type="button"
-                    className="ml-3 text-sm font-medium text-brand-700 hover:underline"
+                    className="ms-3 text-sm font-medium text-brand-700 hover:underline"
                     onClick={() => {
                       props.onClose()
                       navigate("/groups?new=1")
@@ -2203,7 +2203,7 @@ export function BookingDialog(props: {
                 <div className="border-t border-zinc-100 pt-2">
                   <button
                     type="button"
-                    className="flex w-full items-center justify-between py-2 text-left text-sm font-medium text-zinc-700"
+                    className="flex w-full items-center justify-between py-2 text-start text-sm font-medium text-zinc-700"
                     onClick={() => setMoreOpen((o) => !o)}
                     aria-expanded={moreOpen}
                   >
@@ -2510,7 +2510,7 @@ export function BookingDialog(props: {
             </div>
 
             {/* Quote rail - always visible on lg */}
-            <aside className="flex w-full shrink-0 flex-col border-t border-zinc-200 bg-zinc-50 lg:w-80 lg:border-l lg:border-t-0 xl:w-[22rem]">
+            <aside className="flex w-full shrink-0 flex-col border-t border-zinc-200 bg-zinc-50 lg:w-80 lg:border-s lg:border-t-0 xl:w-[22rem]">
               <div className="flex-1 overflow-y-auto px-6 py-5 md:px-7">
                 <div className="mb-4 flex items-center justify-between">
                   <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">

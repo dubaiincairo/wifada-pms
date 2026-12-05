@@ -53,11 +53,11 @@ export function Markdown({ text }: { text: string }) {
     const lis = items.map((it, i) => <li key={i}>{renderInline(it)}</li>)
     blocks.push(
       listType === "ul" ? (
-        <ul key={key} className="list-disc space-y-0.5 pl-5">
+        <ul key={key} className="list-disc space-y-0.5 ps-5">
           {lis}
         </ul>
       ) : (
-        <ol key={key} start={start} className="list-decimal space-y-0.5 pl-5">
+        <ol key={key} start={start} className="list-decimal space-y-0.5 ps-5">
           {lis}
         </ol>
       ),

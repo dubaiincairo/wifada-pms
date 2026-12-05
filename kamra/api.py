@@ -770,6 +770,7 @@ def cash_summary(property: str, date: str | None = None,
 	Prefers Cashier Transaction totals (FO + POS); falls back to folio
 	payments for properties that have not opened a till yet."""
 	from kamra.business_date import get_business_date
+	from kamra.cashier import NOT_RECEIVED
 	date = date or get_business_date(property)
 	try:
 		from kamra.cashier import cash_summary_v2
@@ -784,8 +785,9 @@ def cash_summary(property: str, date: str | None = None,
 		FROM `tabFolio Payment` fp
 		JOIN `tabFolio` f ON fp.parent = f.name
 		WHERE f.property = %(property)s AND fp.posting_date BETWEEN %(date)s AND %(to)s
+		{not_received}
 		GROUP BY fp.mode ORDER BY total DESC
-		""",
+		""".format(not_received=NOT_RECEIVED),
 		{"property": property, "date": date, "to": to_date or date}, as_dict=True,
 	)
 	return {"date": date, "modes": rows,

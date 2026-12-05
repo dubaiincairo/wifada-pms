@@ -219,7 +219,7 @@ export default function CashierBoard() {
                   <span className="truncate text-zinc-700">{s.cashier_id || s.user}</span>
                   <span className="tabular-nums text-zinc-900">
                     {inr(s.expected_cash)}
-                    <span className="ml-1 text-xs text-zinc-400">
+                    <span className="ms-1 text-xs text-zinc-400">
                       {String(s.opened_at).replace(" ", "T").slice(11, 16)}
                     </span>
                   </span>
@@ -328,40 +328,40 @@ export default function CashierBoard() {
           </div>
           {canEdit ? (
             <Button onClick={() => setForm(blank())}>
-              <Plus className="mr-1.5 size-4" />
+              <Plus className="me-1.5 size-4" />
               {t("Add terminal")}
             </Button>
           ) : null}
         </CardHeader>
         <CardContent className="pt-0">
           {terminals.length ? (
-            <table className="w-full text-left text-sm">
+            <table className="w-full text-start text-sm">
               <thead className="text-xs uppercase tracking-wide text-zinc-400">
                 <tr>
-                  <th className="py-2 pr-3">{t("Name")}</th>
-                  <th className="py-2 pr-3">{t("Kind")}</th>
-                  <th className="py-2 pr-3">{t("Outlet")}</th>
-                  <th className="py-2 pr-3">{t("Bill printer")}</th>
+                  <th className="py-2 pe-3">{t("Name")}</th>
+                  <th className="py-2 pe-3">{t("Kind")}</th>
+                  <th className="py-2 pe-3">{t("Outlet")}</th>
+                  <th className="py-2 pe-3">{t("Bill printer")}</th>
                   <th className="py-2" />
                 </tr>
               </thead>
               <tbody>
                 {terminals.map((x) => (
                   <tr key={x.name} className="border-t border-zinc-100">
-                    <td className="py-2 pr-3">
+                    <td className="py-2 pe-3">
                       {x.terminal_name}
                       {x.disabled ? (
-                        <span className="ml-2 text-xs text-zinc-400">{t("Disabled")}</span>
+                        <span className="ms-2 text-xs text-zinc-400">{t("Disabled")}</span>
                       ) : null}
                     </td>
-                    <td className="py-2 pr-3">{translate(x.kind)}</td>
-                    <td className="py-2 pr-3 text-zinc-500">
+                    <td className="py-2 pe-3">{translate(x.kind)}</td>
+                    <td className="py-2 pe-3 text-zinc-500">
                       {outlets.find((o) => o.name === x.outlet)?.outlet_name ?? "-"}
                     </td>
-                    <td className="py-2 pr-3 text-zinc-500">
+                    <td className="py-2 pe-3 text-zinc-500">
                       {printers.find((p) => p.name === x.bill_printer)?.printer_name ?? t("This device")}
                     </td>
-                    <td className="py-2 text-right">
+                    <td className="py-2 text-end">
                       {canEdit ? (
                         <Button variant="ghost" onClick={() => setForm({ ...x })}>
                           {t("Edit")}

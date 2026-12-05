@@ -141,16 +141,16 @@ export default function CashForecast() {
 
       <Card>
         <CardContent className="overflow-x-auto pt-4">
-          <table className="w-full text-left text-sm">
+          <table className="w-full text-start text-sm">
             <thead className="text-xs uppercase text-zinc-400">
               <tr>
-                <th className="py-2 pr-3">{translate("Day")}</th>
-                <th className="hidden py-2 pr-3 text-right sm:table-cell">{translate("Company bills")}</th>
-                <th className="hidden py-2 pr-3 text-right sm:table-cell">{translate("Guests leaving")}</th>
-                <th className="hidden py-2 pr-3 text-right sm:table-cell">{translate("Deposits")}</th>
-                <th className="hidden py-2 pr-3 text-right sm:table-cell">{translate("Supplier bills")}</th>
-                <th className="py-2 pr-3 text-right">{translate("Net")}</th>
-                <th className="py-2 text-right">{translate("Position")}</th>
+                <th className="py-2 pe-3">{translate("Day")}</th>
+                <th className="hidden py-2 pe-3 text-end sm:table-cell">{translate("Company bills")}</th>
+                <th className="hidden py-2 pe-3 text-end sm:table-cell">{translate("Guests leaving")}</th>
+                <th className="hidden py-2 pe-3 text-end sm:table-cell">{translate("Deposits")}</th>
+                <th className="hidden py-2 pe-3 text-end sm:table-cell">{translate("Supplier bills")}</th>
+                <th className="py-2 pe-3 text-end">{translate("Net")}</th>
+                <th className="py-2 text-end">{translate("Position")}</th>
               </tr>
             </thead>
             <tbody>
@@ -160,7 +160,7 @@ export default function CashForecast() {
                     className="cursor-pointer border-t border-zinc-100 hover:bg-zinc-50"
                     onClick={() => setOpen(open === d.date ? null : d.date)}
                   >
-                    <td className="py-2 pr-3 font-medium">
+                    <td className="py-2 pe-3 font-medium">
                       <span className="inline-flex items-center gap-1">
                         {open === d.date ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}
                         {day(d.date, i)}
@@ -171,7 +171,7 @@ export default function CashForecast() {
                     <Money v={d.deposits} wide />
                     <Money v={-d.vendor_bills} wide />
                     <Money v={d.net} strong />
-                    <td className={`py-2 text-right font-semibold tabular-nums ${d.closing < 0 ? "text-rose-700" : ""}`}>{fmtMoney(d.closing)}</td>
+                    <td className={`py-2 text-end font-semibold tabular-nums ${d.closing < 0 ? "text-rose-700" : ""}`}>{fmtMoney(d.closing)}</td>
                   </tr>
                   {open === d.date ? (
                     <tr className="bg-zinc-50/60">
@@ -183,8 +183,8 @@ export default function CashForecast() {
                                 <span>
                                   <span className="text-zinc-400">{translate(KIND[it.kind] ?? it.kind)}</span>{" "}
                                   {it.label}
-                                  {it.overdue ? <span className="ml-1 text-rose-700">({translate("overdue")})</span> : null}
-                                  {it.draft ? <span className="ml-1 text-amber-700">({translate("draft, awaiting approval")})</span> : null}
+                                  {it.overdue ? <span className="ms-1 text-rose-700">({translate("overdue")})</span> : null}
+                                  {it.draft ? <span className="ms-1 text-amber-700">({translate("draft, awaiting approval")})</span> : null}
                                 </span>
                                 <span className={`tabular-nums ${it.kind === "vendor_bills" ? "text-rose-700" : ""}`}>
                                   {it.kind === "vendor_bills" ? "-" : ""}{fmtMoney(it.amount)}
@@ -221,21 +221,21 @@ function WeekRow({ w, label }: { w: Week; label: string }) {
   useUILanguage()
   return (
     <tr className="border-t border-zinc-200 bg-zinc-100/70 text-xs font-medium">
-      <td className="py-2 pr-3">{translate("Week {v0}", { v0: label })}</td>
-      <td colSpan={4} className="hidden py-2 pr-3 text-right tabular-nums sm:table-cell">
+      <td className="py-2 pe-3">{translate("Week {v0}", { v0: label })}</td>
+      <td colSpan={4} className="hidden py-2 pe-3 text-end tabular-nums sm:table-cell">
         <span className="text-emerald-700">{fmtMoney(w.money_in)}</span>
         {" / "}
         <span className="text-rose-700">-{fmtMoney(w.money_out)}</span>
       </td>
       <Money v={w.net} strong />
-      <td className={`py-2 text-right font-semibold tabular-nums ${w.closing < 0 ? "text-rose-700" : ""}`}>{fmtMoney(w.closing)}</td>
+      <td className={`py-2 text-end font-semibold tabular-nums ${w.closing < 0 ? "text-rose-700" : ""}`}>{fmtMoney(w.closing)}</td>
     </tr>
   )
 }
 
 function Money({ v, strong, wide }: { v: number; strong?: boolean; wide?: boolean }) {
   return (
-    <td className={`py-2 pr-3 text-right tabular-nums ${wide ? "hidden sm:table-cell" : ""} ${strong ? "font-medium" : ""} ${v < 0 ? "text-rose-700" : v === 0 ? "text-zinc-300" : ""}`}>
+    <td className={`py-2 pe-3 text-end tabular-nums ${wide ? "hidden sm:table-cell" : ""} ${strong ? "font-medium" : ""} ${v < 0 ? "text-rose-700" : v === 0 ? "text-zinc-300" : ""}`}>
       {v === 0 ? "-" : fmtMoney(v)}
     </td>
   )

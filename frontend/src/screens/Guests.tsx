@@ -131,7 +131,7 @@ export default function Guests() {
             {t("Columns")}
           </button>
           {colsOpen && (
-            <div className="absolute right-0 z-30 mt-1 w-56 rounded-xl border border-zinc-200 bg-white p-2 shadow-xl">
+            <div className="absolute end-0 z-30 mt-1 w-56 rounded-xl border border-zinc-200 bg-white p-2 shadow-xl">
               {COLUMNS.map((c) => (
                 <label
                   key={c.id}
@@ -147,7 +147,7 @@ export default function Guests() {
                 </label>
               ))}
               <button
-                className="mt-1 w-full rounded-lg px-2 py-1 text-left text-xs text-zinc-400 hover:text-zinc-600"
+                className="mt-1 w-full rounded-lg px-2 py-1 text-start text-xs text-zinc-400 hover:text-zinc-600"
                 onClick={() => setColsOpen(false)}
               >
                 {t("Done")}
@@ -157,11 +157,11 @@ export default function Guests() {
         </div>
         <div className="relative">
           <Search
-            className="pointer-events-none absolute left-2.5 top-2 size-4 text-zinc-400"
+            className="pointer-events-none absolute start-2.5 top-2 size-4 text-zinc-400"
             aria-hidden
           />
           <input
-            className="rounded-lg border border-zinc-300 py-1.5 pl-8 pr-3 text-sm focus:outline-2 focus:outline-brand-600"
+            className="rounded-lg border border-zinc-300 py-1.5 ps-8 pe-3 text-sm focus:outline-2 focus:outline-brand-600"
             placeholder={t("Name or phone…")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -173,9 +173,9 @@ export default function Guests() {
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-zinc-200 text-left text-xs font-medium uppercase tracking-wider text-zinc-500">
+              <tr className="border-b border-zinc-200 text-start text-xs font-medium uppercase tracking-wider text-zinc-500">
                 {shown.map((c) => (
-                  <th key={c.id} className="py-2 pr-4">
+                  <th key={c.id} className="py-2 pe-4">
                     {c.id === "lifetime_value" ? t("Lifetime {cur}", { cur: cur() }) : t(c.label)}
                   </th>
                 ))}
@@ -188,26 +188,26 @@ export default function Guests() {
                   className="cursor-pointer hover:bg-zinc-50"
                   onClick={() => navigate(`/guests/${encodeURIComponent(g.name)}`)}
                 >
-                  {on("full_name") && <td className="py-2.5 pr-4">
+                  {on("full_name") && <td className="py-2.5 pe-4">
                     <span className="font-medium">{g.full_name}</span>
                     {Boolean(g.vip) && (
                       <Star
-                        className="ml-1.5 inline size-3.5 fill-amber-400 text-amber-400"
+                        className="ms-1.5 inline size-3.5 fill-amber-400 text-amber-400"
                         aria-label={t("VIP")}
                       />
                     )}
                   </td>}
-                  {on("phone") && <td className="py-2.5 pr-4 text-zinc-500">
+                  {on("phone") && <td className="py-2.5 pe-4 text-zinc-500">
                     {g.phone ?? "-"}
                   </td>}
-                  {on("email") && <td className="py-2.5 pr-4 text-zinc-500">{g.email ?? "-"}</td>}
-                  {on("bookings") && <td className="py-2.5 pr-4">{g.bookings}</td>}
-                  {on("stays") && <td className="py-2.5 pr-4">{g.stays}</td>}
-                  {on("nights") && <td className="py-2.5 pr-4">{g.nights}</td>}
-                  {on("lifetime_value") && <td className="py-2.5 pr-4 font-medium">
+                  {on("email") && <td className="py-2.5 pe-4 text-zinc-500">{g.email ?? "-"}</td>}
+                  {on("bookings") && <td className="py-2.5 pe-4">{g.bookings}</td>}
+                  {on("stays") && <td className="py-2.5 pe-4">{g.stays}</td>}
+                  {on("nights") && <td className="py-2.5 pe-4">{g.nights}</td>}
+                  {on("lifetime_value") && <td className="py-2.5 pe-4 font-medium">
                     {cur()}{inr(g.lifetime_value)}
                   </td>}
-                  {on("last_stay") && <td className="py-2.5 pr-4 text-zinc-500">
+                  {on("last_stay") && <td className="py-2.5 pe-4 text-zinc-500">
                     {g.last_stay ? (
                       g.last_stay
                     ) : (

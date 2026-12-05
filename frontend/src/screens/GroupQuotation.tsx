@@ -97,7 +97,7 @@ export default function GroupQuotation() {
             <div className="text-zinc-500">{[p.phone, p.email, p.website].filter(Boolean).join(" · ")}</div>
             {p.tax_id && <div className="text-zinc-500">{translate(p.tax_id_label)}: {p.tax_id}</div>}
           </div>
-          <div className="text-right">
+          <div className="text-end">
             <div className="text-xl font-semibold tracking-tight text-zinc-900">
               {g.status === "Open" ? translate("Group quotation") : translate("Group proforma")}
             </div>
@@ -118,51 +118,51 @@ export default function GroupQuotation() {
 
         <table className="w-full">
           <thead>
-            <tr className="border-b border-zinc-200 text-left text-xs text-zinc-500">
-              <th className="py-2 pr-2 font-medium">{translate("Room type")}</th>
-              <th className="py-2 pr-2 text-right font-medium">{translate("Rooms")}</th>
-              <th className="py-2 pr-2 text-right font-medium">{translate("Room-nights")}</th>
-              <th className="py-2 pr-2 text-right font-medium">{translate("Rate / night")}</th>
-              <th className="py-2 pr-2 text-right font-medium">{translate(p.tax_label)}</th>
-              <th className="py-2 text-right font-medium">{translate("Amount")}</th>
+            <tr className="border-b border-zinc-200 text-start text-xs text-zinc-500">
+              <th className="py-2 pe-2 font-medium">{translate("Room type")}</th>
+              <th className="py-2 pe-2 text-end font-medium">{translate("Rooms")}</th>
+              <th className="py-2 pe-2 text-end font-medium">{translate("Room-nights")}</th>
+              <th className="py-2 pe-2 text-end font-medium">{translate("Rate / night")}</th>
+              <th className="py-2 pe-2 text-end font-medium">{translate(p.tax_label)}</th>
+              <th className="py-2 text-end font-medium">{translate("Amount")}</th>
             </tr>
           </thead>
           <tbody>
             {prices.rows.map((r) => (
               <tr key={r.room_type} className="border-b border-zinc-100 align-top">
-                <td className="py-2 pr-2">
+                <td className="py-2 pe-2">
                   {r.room_type_name}
-                  {r.group_rate && <span className="ml-1 text-xs text-brand-700">{translate("group rate")}</span>}
+                  {r.group_rate && <span className="ms-1 text-xs text-brand-700">{translate("group rate")}</span>}
                   {Object.keys(r.nightly).length > 0 && (
                     <div className="text-xs text-zinc-500">
                       {Object.entries(r.nightly).map(([date, n]) => `${date.slice(5)}: ${n}`).join(" · ")}
                     </div>
                   )}
                 </td>
-                <td className="py-2 pr-2 text-right">{r.rooms}</td>
-                <td className="py-2 pr-2 text-right">{r.room_nights}</td>
-                <td className="py-2 pr-2 text-right">{money(r.rate)}</td>
-                <td className="py-2 pr-2 text-right">{money(r.tax)}</td>
-                <td className="py-2 text-right font-medium">{money(r.total)}</td>
+                <td className="py-2 pe-2 text-end">{r.rooms}</td>
+                <td className="py-2 pe-2 text-end">{r.room_nights}</td>
+                <td className="py-2 pe-2 text-end">{money(r.rate)}</td>
+                <td className="py-2 pe-2 text-end">{money(r.tax)}</td>
+                <td className="py-2 text-end font-medium">{money(r.total)}</td>
               </tr>
             ))}
           </tbody>
           <tfoot>
-            <tr><td colSpan={5} className="pt-3 text-right text-zinc-500">{translate("Rooms before tax")}</td><td className="pt-3 text-right">{money(prices.before_tax)}</td></tr>
-            <tr><td colSpan={5} className="text-right text-zinc-500">{translate(p.tax_label)}</td><td className="text-right">{money(prices.tax)}</td></tr>
+            <tr><td colSpan={5} className="pt-3 text-end text-zinc-500">{translate("Rooms before tax")}</td><td className="pt-3 text-end">{money(prices.before_tax)}</td></tr>
+            <tr><td colSpan={5} className="text-end text-zinc-500">{translate(p.tax_label)}</td><td className="text-end">{money(prices.tax)}</td></tr>
             {prices.levy > 0 && (
-              <tr><td colSpan={5} className="text-right text-zinc-500">{translate("Room levy")}</td><td className="text-right">{money(prices.levy)}</td></tr>
+              <tr><td colSpan={5} className="text-end text-zinc-500">{translate("Room levy")}</td><td className="text-end">{money(prices.levy)}</td></tr>
             )}
-            <tr className="text-base font-semibold"><td colSpan={5} className="pt-1 text-right">{translate("Total")}</td><td className="pt-1 text-right">{money(prices.total)}</td></tr>
+            <tr className="text-base font-semibold"><td colSpan={5} className="pt-1 text-end">{translate("Total")}</td><td className="pt-1 text-end">{money(prices.total)}</td></tr>
             {g.deposit_due > 0 && (
-              <tr><td colSpan={5} className="pt-2 text-right text-zinc-600">{translate("Deposit to confirm")}</td><td className="pt-2 text-right font-medium">{money(g.deposit_due)}</td></tr>
+              <tr><td colSpan={5} className="pt-2 text-end text-zinc-600">{translate("Deposit to confirm")}</td><td className="pt-2 text-end font-medium">{money(g.deposit_due)}</td></tr>
             )}
           </tfoot>
         </table>
 
         <section className="space-y-1 text-zinc-600">
           <div className="font-medium text-zinc-800">{translate("Terms")}</div>
-          <ul className="list-disc space-y-1 pl-5">
+          <ul className="list-disc space-y-1 ps-5">
             <li>{translate("Rooms are held until {v0}. Rooms not named by then are released.", { v0: g.cutoff_date })}</li>
             {g.attrition_pct > 0 && (
               <li>{translate("Up to {v0}% of the room-nights can be released without charge; room-nights released beyond that are charged.", { v0: String(g.attrition_pct) })}</li>

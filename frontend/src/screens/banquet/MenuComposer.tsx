@@ -226,7 +226,7 @@ export default function MenuComposer({
                           key={o.dish}
                           onClick={() => toggle(c.course, c.choice_of, o)}
                           className={
-                            "flex items-start gap-2.5 rounded-lg border px-3 py-2 text-left transition-all " +
+                            "flex items-start gap-2.5 rounded-lg border px-3 py-2 text-start transition-all " +
                             (on
                               ? "border-brand-600 bg-brand-50 ring-1 ring-brand-600/20"
                               : "border-zinc-200 hover:border-zinc-300 hover:bg-zinc-50")

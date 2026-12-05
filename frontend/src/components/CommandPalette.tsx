@@ -487,7 +487,7 @@ export function CommandPalette() {
                                 el.scrollIntoView({ block: "nearest" })
                             }}
                             className={cn(
-                              "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm",
+                              "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-start text-sm",
                               active
                                 ? "bg-brand-50 text-brand-700"
                                 : "hover:bg-brand-50 hover:text-brand-700",
@@ -500,7 +500,7 @@ export function CommandPalette() {
                                 {translate(item.hint)}
                               </div>
                             </div>
-                            <ArrowRight className="size-3.5 shrink-0 text-zinc-300" aria-hidden />
+                            <ArrowRight className="size-3.5 shrink-0 text-zinc-300 rtl:rotate-180" aria-hidden />
                           </button>
                         </li>
                       )

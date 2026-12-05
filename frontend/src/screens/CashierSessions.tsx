@@ -65,7 +65,7 @@ export default function CashierSessions() {
             className="rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700"
           >{translate("Open / close till")}</Link>
           <label className="text-sm">
-            <span className="mr-2 text-zinc-500">{translate("Business date")}</span>
+            <span className="me-2 text-zinc-500">{translate("Business date")}</span>
             <input
               type="date"
               className="rounded-lg border border-zinc-300 px-2 py-1.5"
@@ -79,7 +79,7 @@ export default function CashierSessions() {
         <p className="text-sm text-rose-600">{translate(err)}</p>
       ) : null}
       <div className="overflow-x-auto rounded-xl border border-zinc-200 bg-white">
-        <table className="w-full table-fixed text-left text-sm">
+        <table className="w-full table-fixed text-start text-sm">
           <thead className="border-b border-zinc-100 text-xs uppercase tracking-wide text-zinc-400">
             <tr>
               <th className="w-[28%] px-3 py-2">{translate("Cashier")}</th>

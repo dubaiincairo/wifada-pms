@@ -341,7 +341,7 @@ function TicketDetail({ order, onClose, onAction, busy, now, stations }: {
         kot: order.kot_no ?? "",
         dest: destination(order),
       })}
-      className="fixed inset-y-0 right-0 z-50 flex w-full flex-col border-l border-zinc-200 bg-white shadow-2xl sm:w-1/2">
+      className="fixed inset-y-0 end-0 z-50 flex w-full flex-col border-s border-zinc-200 bg-white shadow-2xl sm:w-1/2">
       <div className={cn("h-1.5 w-full shrink-0", tone.bar)} />
       <header className="flex shrink-0 items-start justify-between gap-4 px-5 py-4">
         <div className="min-w-0">
@@ -364,7 +364,7 @@ function TicketDetail({ order, onClose, onAction, busy, now, stations }: {
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-3">
-          <div className="text-right">
+          <div className="text-end">
             <div className={cn("text-3xl font-black tabular-nums leading-none", tone.text)}>
               {secs === null ? "-" : translate("{v0}m", { v0: String(Math.floor(secs / 60)) })}
             </div>
@@ -600,7 +600,7 @@ export default function Kitchen() {
       kioskOn && "p-0",
     )}>
     <div className={cn("flex min-h-0 flex-1 flex-col gap-3 overflow-hidden p-3 transition-[padding] duration-200",
-      open && "sm:pr-[calc(50vw+1rem)]")}>
+      open && "sm:pe-[calc(50vw+1rem)]")}>
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-3">
         <h1 className="flex items-center gap-2 text-xl font-bold text-zinc-800">
           <ChefHat className="size-5 text-brand-600" />{t("Kitchen pass")}
@@ -705,7 +705,7 @@ export default function Kitchen() {
                   cancelled.length ? "border-rose-500" : tone.border)}>
                 <div className={cn("h-1.5 w-full", tone.bar)} />
                 <button onClick={() => setOpenOrder(o.name)}
-                  className="w-full px-3 py-2 text-left hover:bg-zinc-50">
+                  className="w-full px-3 py-2 text-start hover:bg-zinc-50">
                   <div className="flex items-start justify-between gap-2">
                     <span className="min-w-0 text-[10px] font-black uppercase tracking-wider text-zinc-400">
                       {o.kot_no ? translate("KOT {v0} · ", { v0: String(o.kot_no) }) : ""}{o.order_type}
@@ -760,7 +760,7 @@ export default function Kitchen() {
 
                 {cancelled.length > 0 && (
                   <button onClick={() => setOpenOrder(o.name)}
-                    className="flex items-center gap-1.5 bg-rose-50 px-3 py-1.5 text-left text-xs font-black text-rose-700">
+                    className="flex items-center gap-1.5 bg-rose-50 px-3 py-1.5 text-start text-xs font-black text-rose-700">
                     <TriangleAlert className="size-3.5 shrink-0" />
                     {cancelled.length} {t("CANCELLED - STOP")}
                   </button>
@@ -783,7 +783,7 @@ export default function Kitchen() {
                 </div>
 
                 {p.total > 0 && (
-                  <div className="px-3 py-1 text-right text-[11px] font-bold tabular-nums text-zinc-400">
+                  <div className="px-3 py-1 text-end text-[11px] font-bold tabular-nums text-zinc-400">
                     {p.done} {t("of")} {p.total} {t("ready")}
                   </div>
                 )}

@@ -47,7 +47,7 @@ export function HkMediaView({
                 type="button"
                 aria-label={translate("Remove")}
                 onClick={() => onDelete(url)}
-                className="absolute -right-1.5 -top-1.5 flex size-5 items-center justify-center rounded-full bg-rose-600 text-white shadow active:bg-rose-700"
+                className="absolute -end-1.5 -top-1.5 flex size-5 items-center justify-center rounded-full bg-rose-600 text-white shadow active:bg-rose-700"
               >
                 <X className="size-3" />
               </button>
@@ -63,7 +63,7 @@ export function HkMediaView({
           <button
             type="button"
             aria-label={translate("Close")}
-            className="absolute right-4 top-4 text-white"
+            className="absolute end-4 top-4 text-white"
             onClick={() => setLightbox(null)}
           >
             <X className="size-7" />

@@ -294,7 +294,7 @@ function ReservationList(props: {
               {row.status === "Confirmed" && (
                 <Link
                   to={`/grc/${encodeURIComponent(row.name)}`}
-                  className="ml-2 font-medium text-brand-700 hover:underline"
+                  className="ms-2 font-medium text-brand-700 hover:underline"
                   onClick={(e) => e.stopPropagation()}
                 >
                   {t("GRC")}
@@ -304,7 +304,7 @@ function ReservationList(props: {
                 row.precheckin_status !== "Submitted" &&
                 row.precheckin_token && (
                   <button
-                    className="ml-2 font-medium text-brand-700 hover:underline"
+                    className="ms-2 font-medium text-brand-700 hover:underline"
                     onClick={(e) => {
                       e.stopPropagation()
                       navigator.clipboard.writeText(

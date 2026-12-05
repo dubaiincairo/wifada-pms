@@ -166,7 +166,7 @@ export default function AccountingExport() {
       <header className="flex items-center gap-2">
         <FileSpreadsheet className="size-5 text-brand-600" aria-hidden />
         <h1 className="text-xl font-semibold tracking-tight">{translate("Accounting Export")}</h1>
-        <p className="ml-2 text-sm text-zinc-500">{translate("Closed invoices, ready to import into your books.")}</p>
+        <p className="ms-2 text-sm text-zinc-500">{translate("Closed invoices, ready to import into your books.")}</p>
       </header>
 
       <Card>
@@ -223,7 +223,7 @@ export default function AccountingExport() {
                 <div className="overflow-x-auto rounded-xl border border-zinc-200">
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="border-b border-zinc-200 bg-zinc-50 text-left text-xs font-medium uppercase tracking-wider text-zinc-500">
+                      <tr className="border-b border-zinc-200 bg-zinc-50 text-start text-xs font-medium uppercase tracking-wider text-zinc-500">
                         {cols.map((c) => (
                           <th key={c.header} className="whitespace-nowrap px-3 py-2">
                             {translate(c.header)}

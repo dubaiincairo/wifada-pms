@@ -427,7 +427,7 @@ function ActualTimeRow(props: {
             ✕
           </button>
           {error && (
-            <span className="basis-full text-right text-xs text-rose-600">
+            <span className="basis-full text-end text-xs text-rose-600">
               {translate(error)}
             </span>
           )}
@@ -656,7 +656,7 @@ export default function RegistrationCard() {
                 </p>
               </div>
             </div>
-            <div className="text-right">
+            <div className="text-end">
               <p className="text-sm font-semibold tracking-wide">{t("GUEST REGISTRATION CARD")}</p>
               <p className="font-mono text-xs text-zinc-500">{r.name}</p>
             </div>
@@ -760,7 +760,7 @@ export default function RegistrationCard() {
             <h2 className={sectionCls}>{t("Occupants")}</h2>
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-zinc-300 text-left text-[11px] uppercase tracking-wider text-zinc-400">
+                <tr className="border-b border-zinc-300 text-start text-[11px] uppercase tracking-wider text-zinc-400">
                   <th className="py-1 pe-3 font-medium">{t("Name")}</th>
                   <th className="py-1 pe-3 font-medium">{t("Age")}</th>
                   <th className="py-1 pe-3 font-medium">{t("Gender")}</th>

@@ -119,9 +119,9 @@ export default function BanquetCatalogue() {
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-zinc-400" />
+            <Search className="pointer-events-none absolute start-2.5 top-1/2 size-3.5 -translate-y-1/2 text-zinc-400" />
             <input
-              className={inputCls + " !w-44 pl-8"}
+              className={inputCls + " !w-44 ps-8"}
               placeholder={translate("Search…")}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
@@ -228,7 +228,7 @@ export default function BanquetCatalogue() {
                       <p className="font-medium">
                         {m.menu_name}
                         {m.menu_code && (
-                          <span className="ml-2 font-mono text-xs font-normal text-zinc-400">
+                          <span className="ms-2 font-mono text-xs font-normal text-zinc-400">
                             {m.menu_code}
                           </span>
                         )}
@@ -239,7 +239,7 @@ export default function BanquetCatalogue() {
                         {m.min_pax ? translate(" · min {v0} pax", { v0: String(m.min_pax) }) : ""}
                       </p>
                     </div>
-                    <div className="shrink-0 text-right">
+                    <div className="shrink-0 text-end">
                       <p className="tabular-nums">
                         {inr(m.rate_per_pax)}
                         <span className="text-xs text-zinc-400">{translate("/pax")}</span>
@@ -295,36 +295,36 @@ export default function BanquetCatalogue() {
           ) : (
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-zinc-200 text-left text-xs uppercase tracking-wider text-zinc-400">
-                  <th className="py-2 pr-3 font-medium">{translate("Item")}</th>
-                  <th className="py-2 pr-3 font-medium">{translate("Category")}</th>
-                  <th className="py-2 pr-3 font-medium">{translate("Charged")}</th>
-                  <th className="py-2 pr-3 text-right font-medium">{translate("Rate")}</th>
-                  <th className="py-2 pr-3 text-right font-medium">
+                <tr className="border-b border-zinc-200 text-start text-xs uppercase tracking-wider text-zinc-400">
+                  <th className="py-2 pe-3 font-medium">{translate("Item")}</th>
+                  <th className="py-2 pe-3 font-medium">{translate("Category")}</th>
+                  <th className="py-2 pe-3 font-medium">{translate("Charged")}</th>
+                  <th className="py-2 pe-3 text-end font-medium">{translate("Rate")}</th>
+                  <th className="py-2 pe-3 text-end font-medium">
                     {taxLabel()}
                   </th>
-                  <th className="py-2 pr-3 font-medium">{translate("By default")}</th>
+                  <th className="py-2 pe-3 font-medium">{translate("By default")}</th>
                   {canEdit && <th className="py-2 w-24" />}
                 </tr>
               </thead>
               <tbody>
                 {services.map((s) => (
                   <tr key={s.name} className="border-b border-zinc-100">
-                    <td className="py-2 pr-3">
+                    <td className="py-2 pe-3">
                       <span className="font-medium">{s.item_name}</span>
                       {s.description && (
                         <p className="text-xs text-zinc-400">{s.description}</p>
                       )}
                     </td>
-                    <td className="py-2 pr-3 text-zinc-500">{translate(s.category)}</td>
-                    <td className="py-2 pr-3 text-zinc-500">{translate(s.uom)}</td>
-                    <td className="py-2 pr-3 text-right tabular-nums">
+                    <td className="py-2 pe-3 text-zinc-500">{translate(s.category)}</td>
+                    <td className="py-2 pe-3 text-zinc-500">{translate(s.uom)}</td>
+                    <td className="py-2 pe-3 text-end tabular-nums">
                       {inr(s.rate)}
                     </td>
-                    <td className="py-2 pr-3 text-right tabular-nums text-zinc-500">
+                    <td className="py-2 pe-3 text-end tabular-nums text-zinc-500">
                       {s.gst_rate}%
                     </td>
-                    <td className="py-2 pr-3 text-xs">
+                    <td className="py-2 pe-3 text-xs">
                       <span
                         className={
                           s.chargeable ? "text-zinc-500" : "text-emerald-700"
@@ -333,10 +333,10 @@ export default function BanquetCatalogue() {
                         {s.chargeable ? translate("Chargeable") : translate("Complimentary")}
                       </span>
                       {s.is_alcohol && sellsAlcohol() ? (
-                        <span className="ml-1.5 text-amber-700">{translate("alcohol")}</span>
+                        <span className="ms-1.5 text-amber-700">{translate("alcohol")}</span>
                       ) : null}
                       {s.on_pack_list ? (
-                        <span className="ml-1.5 text-zinc-400">{translate("packed")}</span>
+                        <span className="ms-1.5 text-zinc-400">{translate("packed")}</span>
                       ) : null}
                     </td>
                     {canEdit && (
@@ -912,7 +912,7 @@ function DishLibrary({
                           {d.allergens ? ` · ${d.allergens}` : ""}
                         </p>
                       </div>
-                      <div className="shrink-0 text-right">
+                      <div className="shrink-0 text-end">
                         {d.cost_per_portion ? (
                           <p className="tabular-nums">
                             {inr(d.cost_per_portion)}
@@ -1122,18 +1122,18 @@ function DishSheet({
           ) : (
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-zinc-200 text-left text-xs uppercase tracking-wider text-zinc-400">
+                <tr className="border-b border-zinc-200 text-start text-xs uppercase tracking-wider text-zinc-400">
                   <th className="py-1.5 font-medium">{translate("Ingredient")}</th>
-                  <th className="w-24 py-1.5 text-right font-medium">{translate("Qty")}</th>
-                  <th className="w-28 py-1.5 text-right font-medium">{translate("Price")}</th>
-                  <th className="w-24 py-1.5 text-right font-medium">{translate("Cost")}</th>
+                  <th className="w-24 py-1.5 text-end font-medium">{translate("Qty")}</th>
+                  <th className="w-28 py-1.5 text-end font-medium">{translate("Price")}</th>
+                  <th className="w-24 py-1.5 text-end font-medium">{translate("Cost")}</th>
                   <th className="w-8" />
                 </tr>
               </thead>
               <tbody>
                 {recipe.map((r, i) => (
                   <tr key={i} className="border-b border-zinc-100">
-                    <td className="py-1.5 pr-2">
+                    <td className="py-1.5 pe-2">
                       <select
                         className={inputCls + " !py-1"}
                         value={r.ingredient ?? ""}
@@ -1153,11 +1153,11 @@ function DishSheet({
                         ))}
                       </select>
                     </td>
-                    <td className="py-1.5 pr-2">
+                    <td className="py-1.5 pe-2">
                       <input
                         type="number"
                         step="0.001"
-                        className={inputCls + " !py-1 text-right"}
+                        className={inputCls + " !py-1 text-end"}
                         value={r.qty ?? ""}
                         onChange={(e) =>
                           setRecipe((rs) =>
@@ -1170,15 +1170,15 @@ function DishSheet({
                         }
                       />
                     </td>
-                    <td className="py-1.5 pr-2 text-right text-xs tabular-nums text-zinc-400">
+                    <td className="py-1.5 pe-2 text-end text-xs tabular-nums text-zinc-400">
                       {r.ingredient
                         ? `${inr(priceOf(r.ingredient))}/${uomOf(r.ingredient)}`
                         : "-"}
                     </td>
-                    <td className="py-1.5 pr-2 text-right tabular-nums">
+                    <td className="py-1.5 pe-2 text-end tabular-nums">
                       {inr(Number(r.qty || 0) * priceOf(r.ingredient))}
                     </td>
-                    <td className="py-1.5 text-right">
+                    <td className="py-1.5 text-end">
                       <button
                         className="text-zinc-300 hover:text-rose-600"
                         aria-label={translate("Remove ingredient")}
@@ -1192,8 +1192,8 @@ function DishSheet({
                   </tr>
                 ))}
                 <tr>
-                  <td colSpan={3} className="py-2 text-right font-medium">{translate("One portion costs")}</td>
-                  <td className="py-2 text-right font-semibold tabular-nums">
+                  <td colSpan={3} className="py-2 text-end font-medium">{translate("One portion costs")}</td>
+                  <td className="py-2 text-end font-semibold tabular-nums">
                     {inr(cost)}
                   </td>
                   <td />

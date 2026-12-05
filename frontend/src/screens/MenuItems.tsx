@@ -44,12 +44,12 @@ export default function MenuItems() {
                   dish. ResourceScreen is flat-field CRUD with no child-table
                   support, so this opens its own editor. */}
               <Button variant="outline" className="whitespace-nowrap" onClick={() => setRecipes(true)}>
-                <CookingPot className="mr-1 size-4" aria-hidden />{translate("Recipes")}</Button>
+                <CookingPot className="me-1 size-4" aria-hidden />{translate("Recipes")}</Button>
               {/* milk, ice, extras: the groups a captain is asked about, set per outlet */}
               <Button variant="outline" className="whitespace-nowrap" onClick={() => setChoices(true)}>
-                <SlidersHorizontal className="mr-1 size-4" aria-hidden />{translate("Choices")}</Button>
+                <SlidersHorizontal className="me-1 size-4" aria-hidden />{translate("Choices")}</Button>
               <Button variant="outline" className="whitespace-nowrap" onClick={() => setImporting(true)}>
-                <Upload className="mr-1 size-4" aria-hidden />{translate("Bulk upload")}</Button>
+                <Upload className="me-1 size-4" aria-hidden />{translate("Bulk upload")}</Button>
             </>
           ) : undefined
         }

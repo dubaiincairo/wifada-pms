@@ -1032,9 +1032,9 @@ export function LaundryRatesCard({ property }: { property: string }) {
         ) : (
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-xs uppercase tracking-wide text-zinc-400">
+              <tr className="text-start text-xs uppercase tracking-wide text-zinc-400">
                 <th className="py-1.5">{translateUI("Item")}</th><th>{translateUI("Service")}</th>
-                <th className="text-right">{translateUI("Rate")}</th><th className="text-right">{translateUI("Express")}</th><th />
+                <th className="text-end">{translateUI("Rate")}</th><th className="text-end">{translateUI("Express")}</th><th />
               </tr>
             </thead>
             <tbody>
@@ -1042,12 +1042,12 @@ export function LaundryRatesCard({ property }: { property: string }) {
                 <tr key={r.name} className="border-t border-zinc-100">
                   <td className="py-1.5 font-medium">{r.item_name}</td>
                   <td className="text-zinc-500">{translateUI(r.service_type)}</td>
-                  <td className="text-right tabular-nums">{cur()}{r.rate.toLocaleString(moneyLocale())}</td>
-                  <td className="text-right tabular-nums text-zinc-500">{cur()}{r.express_rate.toLocaleString(moneyLocale())}</td>
-                  <td className="text-right">
+                  <td className="text-end tabular-nums">{cur()}{r.rate.toLocaleString(moneyLocale())}</td>
+                  <td className="text-end tabular-nums text-zinc-500">{cur()}{r.express_rate.toLocaleString(moneyLocale())}</td>
+                  <td className="text-end">
                     <button className="text-xs font-medium text-brand-700 hover:underline"
                       onClick={() => setForm({ name: r.name, item: r.item_name, service: r.service_type, rate: String(r.rate), express: "" })}>{translateUI("Edit")}</button>
-                    {canDelete && <button className="ml-2 text-xs text-zinc-400 hover:text-rose-600"
+                    {canDelete && <button className="ms-2 text-xs text-zinc-400 hover:text-rose-600"
                       onClick={async () => { await call("kamra.laundry.delete_laundry_rate", { name: r.name }); load() }}>{translateUI("Delete")}</button>}
                   </td>
                 </tr>
@@ -1169,11 +1169,11 @@ export function HurdleRatesCard({ property }: { property: string }) {
         ) : (
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-xs uppercase tracking-wide text-zinc-400">
+              <tr className="text-start text-xs uppercase tracking-wide text-zinc-400">
                 <th className="py-1.5">{translateUI("When occupancy ≥")}</th>
                 <th>{translateUI("Room type")}</th>
-                <th className="text-right">{translateUI("Premium")}</th>
-                <th className="text-right">{translateUI("Hurdle (min rate)")}</th><th />
+                <th className="text-end">{translateUI("Premium")}</th>
+                <th className="text-end">{translateUI("Hurdle (min rate)")}</th><th />
               </tr>
             </thead>
             <tbody>
@@ -1181,12 +1181,12 @@ export function HurdleRatesCard({ property }: { property: string }) {
                 <tr key={t.name} className="border-t border-zinc-100">
                   <td className="py-1.5 font-medium">{t.occupancy_from}%</td>
                   <td className="text-zinc-600">{t.room_type ? (t.room_type_name || t.room_type) : <span className="text-zinc-400">{translateUI("All")}</span>}</td>
-                  <td className="text-right tabular-nums">{t.premium_pct ? `+${t.premium_pct}%` : "-"}</td>
-                  <td className="text-right tabular-nums">{t.min_rate ? `${cur()}${t.min_rate.toLocaleString(moneyLocale())}` : "-"}</td>
-                  <td className="text-right">
+                  <td className="text-end tabular-nums">{t.premium_pct ? `+${t.premium_pct}%` : "-"}</td>
+                  <td className="text-end tabular-nums">{t.min_rate ? `${cur()}${t.min_rate.toLocaleString(moneyLocale())}` : "-"}</td>
+                  <td className="text-end">
                     <button className="text-xs font-medium text-brand-700 hover:underline"
                       onClick={() => setForm({ name: t.name, from: String(t.occupancy_from), premium: String(t.premium_pct || ""), min: String(t.min_rate || ""), room_type: t.room_type || "" })}>{translateUI("Edit")}</button>
-                    <button className="ml-2 text-xs text-zinc-400 hover:text-rose-600"
+                    <button className="ms-2 text-xs text-zinc-400 hover:text-rose-600"
                       onClick={async () => { await call("kamra.api.delete_hurdle_rate", { name: t.name }); load() }}>{translateUI("Delete")}</button>
                   </td>
                 </tr>

@@ -44,11 +44,11 @@ export default function RoomsSetup() {
         headerAction={
           <div className="flex gap-2">
             <Button variant="outline" onClick={() => setAdding(true)}>
-              <Plus className="mr-1 size-4" aria-hidden />{translate("Add rooms")}
+              <Plus className="me-1 size-4" aria-hidden />{translate("Add rooms")}
             </Button>
             {canImport && (
               <Button variant="outline" onClick={() => setImporting(true)}>
-                <Upload className="mr-1 size-4" aria-hidden />{translate("Import rooms")}
+                <Upload className="me-1 size-4" aria-hidden />{translate("Import rooms")}
               </Button>
             )}
           </div>
@@ -170,9 +170,9 @@ function RoomImport({ onClose, onDone }: { onClose: () => void; onDone: () => vo
           <>
             <div className="flex flex-wrap gap-2">
               <Button variant="outline" onClick={downloadTemplate}>
-                <Download className="mr-1 size-4" aria-hidden />{translate("Download template")}</Button>
+                <Download className="me-1 size-4" aria-hidden />{translate("Download template")}</Button>
               <Button variant="outline" onClick={() => fileRef.current?.click()}>
-                <Upload className="mr-1 size-4" aria-hidden />{translate("Upload .csv")}</Button>
+                <Upload className="me-1 size-4" aria-hidden />{translate("Upload .csv")}</Button>
               <input ref={fileRef} type="file" accept=".csv,text/csv" className="hidden"
                 onChange={(e) => onFile(e.target.files?.[0])} />
             </div>

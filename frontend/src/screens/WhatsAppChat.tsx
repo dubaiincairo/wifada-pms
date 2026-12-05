@@ -126,7 +126,7 @@ export default function WhatsAppChat() {
         </p>
         <Link
           to="/channels"
-          className="ml-auto flex items-center gap-1.5 rounded-full border border-zinc-200 px-3 py-1.5 text-sm text-zinc-500 hover:bg-zinc-50 hover:text-zinc-700"
+          className="ms-auto flex items-center gap-1.5 rounded-full border border-zinc-200 px-3 py-1.5 text-sm text-zinc-500 hover:bg-zinc-50 hover:text-zinc-700"
         >
           <Settings2 className="size-4" aria-hidden />
           {t("Connect a number")}
@@ -152,7 +152,7 @@ export default function WhatsAppChat() {
                   <button
                     onClick={() => setActive(thread.number)}
                     className={cn(
-                      "w-full px-4 py-3 text-left transition hover:bg-zinc-50",
+                      "w-full px-4 py-3 text-start transition hover:bg-zinc-50",
                       active === thread.number && "bg-brand-50/60",
                     )}
                   >
@@ -188,7 +188,7 @@ export default function WhatsAppChat() {
                     href={toFullPath(`/grc/${activeThread.reservation}`)}
                     target="_blank"
                     rel="noreferrer"
-                    className="ml-auto text-xs font-medium text-brand-700 hover:underline"
+                    className="ms-auto text-xs font-medium text-brand-700 hover:underline"
                   >
                     {t("Open stay →")}
                   </a>
@@ -202,8 +202,8 @@ export default function WhatsAppChat() {
                   className={cn(
                     "max-w-[78%] rounded-2xl px-3.5 py-2 text-sm shadow-sm",
                     m.direction === "Outbound"
-                      ? "ml-auto rounded-br-md bg-brand-600 text-white"
-                      : "rounded-bl-md border border-zinc-200 bg-white text-zinc-800",
+                      ? "ms-auto rounded-ee-md bg-brand-600 text-white"
+                      : "rounded-es-md border border-zinc-200 bg-white text-zinc-800",
                   )}
                 >
                   {m.message_type === "Template" && (
@@ -220,7 +220,7 @@ export default function WhatsAppChat() {
                   <p className="whitespace-pre-wrap">{m.content}</p>
                   <p
                     className={cn(
-                      "mt-1 text-right text-[10px]",
+                      "mt-1 text-end text-[10px]",
                       m.direction === "Outbound"
                         ? "text-brand-100"
                         : "text-zinc-400",

@@ -118,26 +118,26 @@ export default function OpsSLA() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-zinc-200 text-left text-xs font-medium uppercase tracking-wider text-zinc-500">
-                  <th className="py-2 pr-3">{title.includes("category") ? translate("Category") : translate("Priority")}</th>
-                  <th className="py-2 pr-3 text-right">{translate("Tickets")}</th>
-                  <th className="py-2 pr-3 text-right">{translate("Resolved")}</th>
-                  <th className="py-2 pr-3 text-right">{translate("Breached")}</th>
-                  <th className="py-2 pr-3 text-right">{translate("Breach %")}</th>
-                  <th className="py-2 text-right">{translate("Avg resolve")}</th>
+                <tr className="border-b border-zinc-200 text-start text-xs font-medium uppercase tracking-wider text-zinc-500">
+                  <th className="py-2 pe-3">{title.includes("category") ? translate("Category") : translate("Priority")}</th>
+                  <th className="py-2 pe-3 text-end">{translate("Tickets")}</th>
+                  <th className="py-2 pe-3 text-end">{translate("Resolved")}</th>
+                  <th className="py-2 pe-3 text-end">{translate("Breached")}</th>
+                  <th className="py-2 pe-3 text-end">{translate("Breach %")}</th>
+                  <th className="py-2 text-end">{translate("Avg resolve")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-100">
                 {rows.map((r) => (
                   <tr key={r.label}>
-                    <td className="py-2 pr-3 font-medium">{translate(r.label)}</td>
-                    <td className="py-2 pr-3 text-right tabular-nums">{r.count}</td>
-                    <td className="py-2 pr-3 text-right tabular-nums">{r.resolved}</td>
-                    <td className="py-2 pr-3 text-right tabular-nums">{r.breached}</td>
-                    <td className="py-2 pr-3 text-right">
+                    <td className="py-2 pe-3 font-medium">{translate(r.label)}</td>
+                    <td className="py-2 pe-3 text-end tabular-nums">{r.count}</td>
+                    <td className="py-2 pe-3 text-end tabular-nums">{r.resolved}</td>
+                    <td className="py-2 pe-3 text-end tabular-nums">{r.breached}</td>
+                    <td className="py-2 pe-3 text-end">
                       <Badge tone={breachTone(r.breach_pct)}>{r.breach_pct}%</Badge>
                     </td>
-                    <td className="py-2 text-right tabular-nums">
+                    <td className="py-2 text-end tabular-nums">
                       {humanMins(r.avg_resolve_mins)}
                     </td>
                   </tr>
@@ -207,7 +207,7 @@ export default function OpsSLA() {
           <Card>
             <CardHeader>
               <CardTitle>{translate("Overdue now")}{data.overdue.length > 0 && (
-                  <span className="ml-2 text-sm font-normal text-rose-600">
+                  <span className="ms-2 text-sm font-normal text-rose-600">
                     {data.overdue.length}{translate(" past due")}</span>
                 )}
               </CardTitle>
@@ -219,26 +219,26 @@ export default function OpsSLA() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="border-b border-zinc-200 text-left text-xs font-medium uppercase tracking-wider text-zinc-500">
-                        <th className="py-2 pr-3">{translate("Ticket")}</th>
-                        <th className="py-2 pr-3">{translate("Subject")}</th>
-                        <th className="py-2 pr-3">{translate("With")}</th>
-                        <th className="py-2 pr-3">{translate("Category")}</th>
-                        <th className="py-2 pr-3">{translate("Priority")}</th>
-                        <th className="py-2 text-right">{translate("Overdue by")}</th>
+                      <tr className="border-b border-zinc-200 text-start text-xs font-medium uppercase tracking-wider text-zinc-500">
+                        <th className="py-2 pe-3">{translate("Ticket")}</th>
+                        <th className="py-2 pe-3">{translate("Subject")}</th>
+                        <th className="py-2 pe-3">{translate("With")}</th>
+                        <th className="py-2 pe-3">{translate("Category")}</th>
+                        <th className="py-2 pe-3">{translate("Priority")}</th>
+                        <th className="py-2 text-end">{translate("Overdue by")}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-zinc-100">
                       {data.overdue.map((o) => (
                         <tr key={o.name}>
-                          <td className="py-2 pr-3 font-mono text-xs">
+                          <td className="py-2 pe-3 font-mono text-xs">
                             <Link to={ticketLink(o.name)} className="text-brand-700 hover:underline">{o.name}</Link>
                           </td>
-                          <td className="py-2 pr-3">{o.subject ?? ""}</td>
-                          <td className="py-2 pr-3">{o.assigned_to_user ?? <span className="text-amber-600">{translate("Unassigned")}</span>}</td>
-                          <td className="py-2 pr-3">{translate(o.category)}</td>
-                          <td className="py-2 pr-3">{o.priority}</td>
-                          <td className="py-2 text-right tabular-nums text-rose-600">
+                          <td className="py-2 pe-3">{o.subject ?? ""}</td>
+                          <td className="py-2 pe-3">{o.assigned_to_user ?? <span className="text-amber-600">{translate("Unassigned")}</span>}</td>
+                          <td className="py-2 pe-3">{translate(o.category)}</td>
+                          <td className="py-2 pe-3">{o.priority}</td>
+                          <td className="py-2 text-end tabular-nums text-rose-600">
                             {o.overdue_hours}{translate(" h")}</td>
                         </tr>
                       ))}
@@ -259,20 +259,20 @@ export default function OpsSLA() {
                 ) : (
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="border-b border-zinc-200 text-left text-xs font-medium uppercase tracking-wider text-zinc-500">
-                        <th className="py-2 pr-3">{translate("Person")}</th>
-                        <th className="py-2 pr-3 text-right">{translate("Solved")}</th>
-                        <th className="py-2 pr-3 text-right">{translate("Late")}</th>
-                        <th className="py-2 text-right">{translate("Avg time")}</th>
+                      <tr className="border-b border-zinc-200 text-start text-xs font-medium uppercase tracking-wider text-zinc-500">
+                        <th className="py-2 pe-3">{translate("Person")}</th>
+                        <th className="py-2 pe-3 text-end">{translate("Solved")}</th>
+                        <th className="py-2 pe-3 text-end">{translate("Late")}</th>
+                        <th className="py-2 text-end">{translate("Avg time")}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-zinc-100">
                       {data.by_resolver.map((r) => (
                         <tr key={r.user ?? "none"}>
-                          <td className="py-2 pr-3 font-medium">{r.name}</td>
-                          <td className="py-2 pr-3 text-right tabular-nums">{r.resolved}</td>
-                          <td className="py-2 pr-3 text-right tabular-nums">{r.breached}</td>
-                          <td className="py-2 text-right tabular-nums">{humanMins(r.avg_resolve_mins)}</td>
+                          <td className="py-2 pe-3 font-medium">{r.name}</td>
+                          <td className="py-2 pe-3 text-end tabular-nums">{r.resolved}</td>
+                          <td className="py-2 pe-3 text-end tabular-nums">{r.breached}</td>
+                          <td className="py-2 text-end tabular-nums">{humanMins(r.avg_resolve_mins)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -313,24 +313,24 @@ export default function OpsSLA() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="border-b border-zinc-200 text-left text-xs font-medium uppercase tracking-wider text-zinc-500">
-                        <th className="py-2 pr-3">{translate("Ticket")}</th>
-                        <th className="py-2 pr-3">{translate("Subject")}</th>
-                        <th className="py-2 pr-3">{translate("Priority")}</th>
-                        <th className="py-2 pr-3">{translate("With")}</th>
-                        <th className="py-2 text-right">{translate("Open for")}</th>
+                      <tr className="border-b border-zinc-200 text-start text-xs font-medium uppercase tracking-wider text-zinc-500">
+                        <th className="py-2 pe-3">{translate("Ticket")}</th>
+                        <th className="py-2 pe-3">{translate("Subject")}</th>
+                        <th className="py-2 pe-3">{translate("Priority")}</th>
+                        <th className="py-2 pe-3">{translate("With")}</th>
+                        <th className="py-2 text-end">{translate("Open for")}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-zinc-100">
                       {data.oldest_open.map((o) => (
                         <tr key={o.name}>
-                          <td className="py-2 pr-3 font-mono text-xs">
+                          <td className="py-2 pe-3 font-mono text-xs">
                             <Link to={ticketLink(o.name)} className="text-brand-700 hover:underline">{o.name}</Link>
                           </td>
-                          <td className="py-2 pr-3">{o.subject}</td>
-                          <td className="py-2 pr-3">{o.priority}</td>
-                          <td className="py-2 pr-3">{o.assigned_to_name ?? o.assigned_to_user ?? <span className="text-amber-600">{translate("Unassigned")}</span>}</td>
-                          <td className="py-2 text-right tabular-nums">{o.age_days}{translate(" d")}</td>
+                          <td className="py-2 pe-3">{o.subject}</td>
+                          <td className="py-2 pe-3">{o.priority}</td>
+                          <td className="py-2 pe-3">{o.assigned_to_name ?? o.assigned_to_user ?? <span className="text-amber-600">{translate("Unassigned")}</span>}</td>
+                          <td className="py-2 text-end tabular-nums">{o.age_days}{translate(" d")}</td>
                         </tr>
                       ))}
                     </tbody>

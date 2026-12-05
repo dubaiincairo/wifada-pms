@@ -361,12 +361,12 @@ export default function Inventory() {
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-zinc-200 bg-white">
           <table className="w-full text-sm">
-            <thead className="border-b border-zinc-200 bg-zinc-50 text-left text-xs uppercase tracking-wide text-zinc-500">
+            <thead className="border-b border-zinc-200 bg-zinc-50 text-start text-xs uppercase tracking-wide text-zinc-500">
               <tr>
                 <th className="px-4 py-2 font-bold">{translate("Ingredient")}</th>
                 <th className="px-4 py-2 font-bold">{translate("Category")}</th>
-                <th className="px-4 py-2 text-right font-bold">{translate("On hand")}</th>
-                <th className="px-4 py-2 text-right font-bold">{translate("Par")}</th>
+                <th className="px-4 py-2 text-end font-bold">{translate("On hand")}</th>
+                <th className="px-4 py-2 text-end font-bold">{translate("Par")}</th>
                 <th className="px-4 py-2 font-bold">{translate("Status")}</th>
                 <th className="px-4 py-2 font-bold">{translate("Counted")}</th>
                 <th className="px-4 py-2"></th>
@@ -377,11 +377,11 @@ export default function Inventory() {
                 <tr key={r.name} className={cn(r.status === "NEGATIVE" && "bg-rose-50/60")}>
                   <td className="px-4 py-2 font-semibold text-zinc-800">{r.ingredient_name}</td>
                   <td className="px-4 py-2 text-zinc-500">{translate(r.category) || "-"}</td>
-                  <td className={cn("px-4 py-2 text-right font-bold tabular-nums",
+                  <td className={cn("px-4 py-2 text-end font-bold tabular-nums",
                     r.status === "NEGATIVE" ? "text-rose-600" : "text-zinc-800")}>
                     {fmt(r.qty_on_hand)} <span className="font-normal text-zinc-400">{r.uom}</span>
                   </td>
-                  <td className="px-4 py-2 text-right tabular-nums text-zinc-400">
+                  <td className="px-4 py-2 text-end tabular-nums text-zinc-400">
                     {canWrite ? (
                       <Button type="button" variant="outline" onClick={() => setParOf(r)}
                         aria-label={translate("Low-stock level for {v0}", { v0: String(r.ingredient_name) })}
@@ -397,7 +397,7 @@ export default function Inventory() {
                       ? <span className="font-bold text-rose-600">{translate("recount")}{daysSince(r.last_counted_at) ? translate(" · last {v0}", { v0: String(daysSince(r.last_counted_at)) }) : translate(" · never counted")}</span>
                       : daysSince(r.last_counted_at) ?? translate("never")}
                   </td>
-                  <td className="px-4 py-2 text-right whitespace-nowrap">
+                  <td className="px-4 py-2 text-end whitespace-nowrap">
                     {canWrite && !!r.is_made && (
                       <Button variant="ghost" className="h-8 px-2 text-xs"
                         onClick={() => { setErr(null); load(); setProducing(r.ingredient) }}>
@@ -474,13 +474,13 @@ function ReceiveModal({ rows, busy, error, onClose, onSubmit }: {
       <DateField value={when} onChange={setWhen} />
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="text-left text-xs uppercase text-zinc-400">
+          <thead className="text-start text-xs uppercase text-zinc-400">
             <tr>
-              <th className="pb-1 pr-2">{translate("Ingredient")}</th>
-              <th className="pb-1 pr-2">{translate("Qty in")}</th>
-              <th className="pb-1 pr-2">{translate("Unit")}</th>
-              <th className="pb-1 pr-2">{translate("Holds")}</th>
-              <th className="pb-1 pr-2">{translate("Price per unit")}</th>
+              <th className="pb-1 pe-2">{translate("Ingredient")}</th>
+              <th className="pb-1 pe-2">{translate("Qty in")}</th>
+              <th className="pb-1 pe-2">{translate("Unit")}</th>
+              <th className="pb-1 pe-2">{translate("Holds")}</th>
+              <th className="pb-1 pe-2">{translate("Price per unit")}</th>
               <th className="pb-1">{translate("Goes into stock")}</th>
             </tr>
           </thead>
@@ -494,11 +494,11 @@ function ReceiveModal({ rows, busy, error, onClose, onSubmit }: {
               const vars = line ? { qty: fmt(line.stockQty), uom: r.uom } : null
               return (
                 <tr key={r.ingredient}>
-                  <td className="py-1.5 pr-2 font-medium">{r.ingredient_name}</td>
-                  <td className="py-1.5 pr-2"><input type="number" min="0" step="any" inputMode="decimal"
+                  <td className="py-1.5 pe-2 font-medium">{r.ingredient_name}</td>
+                  <td className="py-1.5 pe-2"><input type="number" min="0" step="any" inputMode="decimal"
                     aria-label={`${r.ingredient_name} · ${translate("Qty in")}`}
                     className={box} value={e.qty} onChange={(ev) => edit(r, { qty: ev.target.value })} /></td>
-                  <td className="py-1.5 pr-2">
+                  <td className="py-1.5 pe-2">
                     {r.buy_uom && Number(r.buy_size) > 0 ? (
                       <select className="rounded border border-zinc-300 px-2 py-1"
                         aria-label={`${r.ingredient_name} · ${translate("Unit")}`}
@@ -510,18 +510,18 @@ function ReceiveModal({ rows, busy, error, onClose, onSubmit }: {
                       </select>
                     ) : <span className="text-zinc-500">{r.uom}</span>}
                   </td>
-                  <td className="py-1.5 pr-2 whitespace-nowrap">
+                  <td className="py-1.5 pe-2 whitespace-nowrap">
                     {e.unit === "buy" && (
                       <>
                         <input type="number" min="0" step="any" inputMode="decimal"
                           aria-label={`${r.ingredient_name} · ${translate("Holds")}`}
                           className="w-20 rounded border border-zinc-300 px-2 py-1 tabular-nums"
                           value={e.size} onChange={(ev) => edit(r, { size: ev.target.value })} />
-                        <span className="ml-1 text-xs text-zinc-400">{r.uom}</span>
+                        <span className="ms-1 text-xs text-zinc-400">{r.uom}</span>
                       </>
                     )}
                   </td>
-                  <td className="py-1.5 pr-2"><input type="number" min="0" step="any" inputMode="decimal"
+                  <td className="py-1.5 pe-2"><input type="number" min="0" step="any" inputMode="decimal"
                     aria-label={`${r.ingredient_name} · ${translate("Price per unit")}`}
                     className={box} placeholder={current}
                     value={e.price} onChange={(ev) => edit(r, { price: ev.target.value })} /></td>
@@ -590,9 +590,9 @@ function CountModal({ rows, outlet, busy, error, onClose, onSubmit }: {
         </p>
       ) : (
         <table className="w-full text-sm">
-          <thead className="text-left text-xs uppercase text-zinc-400">
-            <tr><th className="pb-1">{translate("Ingredient")}</th><th className="pb-1 pr-6 text-right">{translate("System")}</th>
-              <th className="pb-1">{translate("Counted")}</th><th className="pb-1 text-right">{translate("Variance")}</th></tr>
+          <thead className="text-start text-xs uppercase text-zinc-400">
+            <tr><th className="pb-1">{translate("Ingredient")}</th><th className="pb-1 pe-6 text-end">{translate("System")}</th>
+              <th className="pb-1">{translate("Counted")}</th><th className="pb-1 text-end">{translate("Variance")}</th></tr>
           </thead>
           <tbody className="divide-y divide-zinc-100">
             {shown.map((r) => {
@@ -602,8 +602,8 @@ function CountModal({ rows, outlet, busy, error, onClose, onSubmit }: {
               return (
                 <tr key={r.ingredient}>
                   <td className="py-1.5 font-medium">{r.ingredient_name}
-                    <span className="ml-1 text-xs text-zinc-400">{r.uom}</span></td>
-                  <td className="py-1.5 pr-6 text-right tabular-nums text-zinc-400">{system === null ? "…" : fmt(system)}</td>
+                    <span className="ms-1 text-xs text-zinc-400">{r.uom}</span></td>
+                  <td className="py-1.5 pe-6 text-end tabular-nums text-zinc-400">{system === null ? "…" : fmt(system)}</td>
                   <td className="py-1.5">
                     {/* Deliberately blank, never pre-filled with the system qty:
                         pre-filling invites blind confirmation, which is exactly
@@ -613,7 +613,7 @@ function CountModal({ rows, outlet, busy, error, onClose, onSubmit }: {
                       value={v ?? ""}
                       onChange={(e) => setCounted({ ...counted, [r.ingredient]: e.target.value })} />
                   </td>
-                  <td className={cn("py-1.5 text-right font-bold tabular-nums",
+                  <td className={cn("py-1.5 text-end font-bold tabular-nums",
                     delta === null ? "text-zinc-300"
                       : Math.abs(delta) < 1e-9 ? "text-zinc-400"
                         : delta < 0 ? "text-rose-600" : "text-emerald-600")}>
@@ -860,7 +860,7 @@ function ShelfTools({ rows, query, onQuery, added, onAdd }: {
               {matches.map((r) => (
                 <li key={r.ingredient} className="border-b border-zinc-100 last:border-b-0">
                   <button type="button"
-                    className="flex min-h-11 w-full items-center justify-between px-3 text-left text-sm hover:bg-zinc-50"
+                    className="flex min-h-11 w-full items-center justify-between px-3 text-start text-sm hover:bg-zinc-50"
                     onClick={() => { onAdd(r.ingredient); setAddQuery(""); setAdding(false) }}>
                     <span className="font-medium text-zinc-800">{r.ingredient_name}</span>
                     <span className="text-xs text-zinc-400">{r.uom}</span>
@@ -972,10 +972,10 @@ function LedgerModal({ row, outlet, period, canCancel, onChanged, onClose }: His
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="text-left text-xs uppercase text-zinc-400">
+            <thead className="text-start text-xs uppercase text-zinc-400">
               <tr><th className="pb-1">{translate("When")}</th><th className="pb-1">{translate("Reason")}</th>
-                <th className="pb-1 text-right">{translate("Change")}</th><th className="pb-1 text-right">{translate("Balance")}</th>
-                <th className="pb-1 pl-3">{translate("Detail")}</th><th className="pb-1"></th></tr>
+                <th className="pb-1 text-end">{translate("Change")}</th><th className="pb-1 text-end">{translate("Balance")}</th>
+                <th className="pb-1 ps-3">{translate("Detail")}</th><th className="pb-1"></th></tr>
             </thead>
             <tbody className="divide-y divide-zinc-100">
               {entries.map((e) => {
@@ -984,19 +984,19 @@ function LedgerModal({ row, outlet, period, canCancel, onChanged, onClose }: His
                   <tr key={e.name} className={cn(!!e.cancelled && "text-zinc-400 [&_td:not(.keep)]:line-through")}>
                     <td className="py-1.5 whitespace-nowrap text-zinc-500">{when(e.posted_at || e.creation)}</td>
                     <td className="py-1.5"><span className="rounded bg-zinc-100 px-1.5 py-0.5 text-xs font-bold text-zinc-600">{translate(e.reason)}</span></td>
-                    <td className={cn("py-1.5 text-right font-bold tabular-nums",
+                    <td className={cn("py-1.5 text-end font-bold tabular-nums",
                       e.cancelled ? "text-zinc-400" : e.qty_change < 0 ? "text-rose-600" : "text-emerald-600")}>
                       {change(e) > 0 ? "+" : ""}{fmt(change(e))}
                     </td>
-                    <td className={cn("py-1.5 text-right tabular-nums",
+                    <td className={cn("py-1.5 text-end tabular-nums",
                       e.balance_after < 0 ? "font-bold text-rose-600" : "text-zinc-500")}>
                       {e.cancelled ? "" : fmt(e.balance_after)}
                     </td>
-                    <td className="keep py-1.5 pl-3 text-zinc-400">
+                    <td className="keep py-1.5 ps-3 text-zinc-400">
                       {/* the old line is struck through; the note that says why stays readable */}
                       <div className={cn(!!e.cancelled && "line-through")}>
                       {price !== null && (
-                        <span className="mr-2 whitespace-nowrap font-medium tabular-nums text-zinc-600">
+                        <span className="me-2 whitespace-nowrap font-medium tabular-nums text-zinc-600">
                           {fmtUnitCost(price)} / {row.uom}</span>
                       )}
                       {e.note || e.supplier || e.reference_name || (price === null ? "-" : "")}
@@ -1010,7 +1010,7 @@ function LedgerModal({ row, outlet, period, canCancel, onChanged, onClose }: His
                         })}</div>
                       ) : null}
                     </td>
-                    <td className="py-1.5 text-right">
+                    <td className="py-1.5 text-end">
                       {canCancel && !e.cancelled && CANCELLABLE.includes(e.reason) && (
                         <Button variant="outline" className="h-8 px-2 text-xs"
                           onClick={() => { setKept([]); setAsking(e) }}>{translate("Cancel")}</Button>
@@ -1078,15 +1078,15 @@ function Purchases({ entries, uom, when }: {
     <>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="text-left text-xs uppercase text-zinc-400">
+          <thead className="text-start text-xs uppercase text-zinc-400">
             <tr>
-              <th className="pb-1 pr-3">{translate("Date")}</th>
-              <th className="pb-1 pr-3">{translate("Outlet")}</th>
-              <th className="pb-1 pr-3">{translate("Bought")}</th>
-              <th className="pb-1 pr-3 text-right">{translate("Price")}</th>
-              <th className="pb-1 pr-3 text-right">{translate("Per unit")}</th>
-              <th className="pb-1 pr-3">{translate("Supplier, invoice")}</th>
-              <th className="pb-1 text-right">{translate("Cost after")}</th>
+              <th className="pb-1 pe-3">{translate("Date")}</th>
+              <th className="pb-1 pe-3">{translate("Outlet")}</th>
+              <th className="pb-1 pe-3">{translate("Bought")}</th>
+              <th className="pb-1 pe-3 text-end">{translate("Price")}</th>
+              <th className="pb-1 pe-3 text-end">{translate("Per unit")}</th>
+              <th className="pb-1 pe-3">{translate("Supplier, invoice")}</th>
+              <th className="pb-1 text-end">{translate("Cost after")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-zinc-100">
@@ -1095,27 +1095,27 @@ function Purchases({ entries, uom, when }: {
               const packed = !!e.price_entry && !!e.purchase_uom && e.purchase_uom !== uom
               return (
                 <tr key={e.name} className={cn(!!e.cancelled && "text-zinc-400 [&_td:not(:first-child)]:line-through")}>
-                  <td className="py-1.5 pr-3 whitespace-nowrap text-zinc-500">
+                  <td className="py-1.5 pe-3 whitespace-nowrap text-zinc-500">
                     {when(e.posted_at || e.creation)}
-                    {e.cancelled ? <span className="ml-1 text-xs font-bold text-rose-600">{translate("Cancelled")}</span> : null}
+                    {e.cancelled ? <span className="ms-1 text-xs font-bold text-rose-600">{translate("Cancelled")}</span> : null}
                   </td>
-                  <td className="py-1.5 pr-3">{e.outlet_name || e.outlet}</td>
-                  <td className="py-1.5 pr-3 whitespace-nowrap tabular-nums">
+                  <td className="py-1.5 pe-3">{e.outlet_name || e.outlet}</td>
+                  <td className="py-1.5 pe-3 whitespace-nowrap tabular-nums">
                     {packed
                       ? `${fmt(Number(e.purchase_qty))} ${e.purchase_uom} x ${fmt(Number(e.purchase_size))} = ${fmt(Number(e.cancelled ? e.original_qty_change : e.qty_change))} ${uom}`
                       : `${fmt(Number(e.cancelled ? e.original_qty_change : e.qty_change))} ${uom}`}
                   </td>
-                  <td className="py-1.5 pr-3 whitespace-nowrap text-right tabular-nums">
+                  <td className="py-1.5 pe-3 whitespace-nowrap text-end tabular-nums">
                     {price === null ? "-"
                       : e.price_entry
                         ? `${fmtUnitCost(e.purchase_price)} / ${e.purchase_uom}`
                         : `${fmtUnitCost(price)} / ${uom}`}
                   </td>
-                  <td className="py-1.5 pr-3 text-right tabular-nums">{price === null ? "-" : fmtUnitCost(price)}</td>
-                  <td className="py-1.5 pr-3 text-zinc-500">
+                  <td className="py-1.5 pe-3 text-end tabular-nums">{price === null ? "-" : fmtUnitCost(price)}</td>
+                  <td className="py-1.5 pe-3 text-zinc-500">
                     {[e.supplier, e.invoice_no].filter(Boolean).join(", ") || "-"}
                   </td>
-                  <td className="py-1.5 text-right tabular-nums">
+                  <td className="py-1.5 text-end tabular-nums">
                     {e.price_entry ? fmtUnitCost(e.cost_after) : ""}
                   </td>
                 </tr>

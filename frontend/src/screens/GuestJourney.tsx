@@ -147,13 +147,13 @@ function StayStrip({ rows }: { rows: ResRow[] }) {
       </div>
       <div className="mt-1.5 flex gap-3 text-[10px] text-zinc-400">
         <span>
-          <span className="mr-1 inline-block size-2 rounded-sm bg-brand-600 align-middle" />{translate("stayed")}</span>
+          <span className="me-1 inline-block size-2 rounded-sm bg-brand-600 align-middle" />{translate("stayed")}</span>
         <span>
-          <span className="mr-1 inline-block size-2 rounded-sm bg-emerald-500 align-middle" />{translate("in-house")}</span>
+          <span className="me-1 inline-block size-2 rounded-sm bg-emerald-500 align-middle" />{translate("in-house")}</span>
         <span>
-          <span className="mr-1 inline-block size-2 rounded-sm bg-sky-400 align-middle" />{translate("upcoming")}</span>
+          <span className="me-1 inline-block size-2 rounded-sm bg-sky-400 align-middle" />{translate("upcoming")}</span>
         <span>
-          <span className="mr-1 inline-block size-2 rounded-sm bg-rose-300 align-middle" />{translate("cancelled")}</span>
+          <span className="me-1 inline-block size-2 rounded-sm bg-rose-300 align-middle" />{translate("cancelled")}</span>
       </div>
     </div>
   )
@@ -206,11 +206,11 @@ function MergePanel(props: {
             {hits.map((h) => (
               <li key={h.name}>
                 <button
-                  className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-zinc-50"
+                  className="flex w-full items-center gap-2 px-3 py-2 text-start text-sm hover:bg-zinc-50"
                   onClick={() => setPicked(h)}
                 >
                   <span className="font-medium">{h.full_name}</span>
-                  <span className="ml-auto text-xs text-zinc-400">
+                  <span className="ms-auto text-xs text-zinc-400">
                     {h.phone ? `${h.phone} · ` : ""}
                     {h.stays}{translate(" stay")}{h.stays === 1 ? "" : translate("s")}
                   </span>
@@ -474,7 +474,7 @@ export default function GuestJourney() {
                     <CalendarPlus className="size-4" aria-hidden />{translate("Book a stay")}</Button>
                 </div>
               )}
-              <div className="flex gap-6 text-right">
+              <div className="flex gap-6 text-end">
                 <StatCell label={translate("Stays")} value={String(stats.stays)} />
                 <StatCell label={translate("Nights")} value={String(stats.nights)} />
                 <StatCell
@@ -512,7 +512,7 @@ export default function GuestJourney() {
                     {r.nights}{translate(" night")}{r.nights === 1 ? "" : translate("s")}
                   </span>
                   {r.company && <Badge tone="zinc">{r.company}</Badge>}
-                  <span className="ml-auto flex items-center gap-3">
+                  <span className="ms-auto flex items-center gap-3">
                     <span>{cur()}{inr(r.amount_after_tax)}</span>
                     <Link
                       to={`/grc/${encodeURIComponent(r.name)}`}
@@ -537,14 +537,14 @@ export default function GuestJourney() {
             {timeline.length === 0 ? (
               <p className="py-4 text-sm text-zinc-400">{translate("No activity yet - their story starts with the first booking.")}</p>
             ) : (
-              <ol className="relative ml-3 space-y-5 border-l border-zinc-200 pb-1">
+              <ol className="relative ms-3 space-y-5 border-s border-zinc-200 pb-1">
                 {timeline.map((e, i) => {
                   const Icon = eventIcon[e.type]
                   return (
-                    <li key={i} className="relative pl-8">
+                    <li key={i} className="relative ps-8">
                       <span
                         className={cn(
-                          "absolute -left-[13px] top-0 flex size-[26px] items-center justify-center rounded-full border",
+                          "absolute -start-[13px] top-0 flex size-[26px] items-center justify-center rounded-full border",
                           eventTone[e.type],
                         )}
                       >
@@ -568,7 +568,7 @@ export default function GuestJourney() {
                           </span>
                         ) : null}
                         {e.channel && <Badge tone="indigo">{e.channel}</Badge>}
-                        <span className="ml-auto text-xs text-zinc-400">
+                        <span className="ms-auto text-xs text-zinc-400">
                           {e.ts.slice(0, 16)}
                         </span>
                       </div>

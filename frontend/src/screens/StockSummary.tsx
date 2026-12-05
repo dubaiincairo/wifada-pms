@@ -122,7 +122,7 @@ export default function StockSummary({ outlets, outlet, onOpen }: {
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-zinc-200 bg-white">
           <table className="w-full text-sm">
-            <thead className="border-b border-zinc-200 bg-zinc-50 text-left text-xs uppercase tracking-wide text-zinc-500">
+            <thead className="border-b border-zinc-200 bg-zinc-50 text-start text-xs uppercase tracking-wide text-zinc-500">
               <tr>
                 <th className="px-3 py-2">{t("Ingredient")}</th>
                 <th className="px-3 py-2">{t("Category")}</th>

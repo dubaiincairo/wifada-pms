@@ -202,7 +202,7 @@ export default function HkApp() {
             </Badge>
             {task.arrival_today && (
               <Badge tone="brand">
-                <Plane className="mr-1 size-3" aria-hidden />
+                <Plane className="me-1 size-3" aria-hidden />
                 {task.eta ? t("arrival {eta}", { eta: task.eta }) : t("arrival today")}
               </Badge>
             )}
@@ -306,7 +306,7 @@ export default function HkApp() {
                       aria-label={t("Remove")}
                       disabled={busy === task.name}
                       onClick={() => removeMedia(task.name, url)}
-                      className="absolute -right-1.5 -top-1.5 flex size-5 items-center justify-center rounded-full bg-rose-600 text-white shadow active:bg-rose-700"
+                      className="absolute -end-1.5 -top-1.5 flex size-5 items-center justify-center rounded-full bg-rose-600 text-white shadow active:bg-rose-700"
                     >
                       <X className="size-3" />
                     </button>
@@ -416,7 +416,7 @@ export default function HkApp() {
       <header className="sticky top-0 z-40 flex items-center gap-2 border-b border-zinc-200 bg-white px-4 py-3">
         <img src={asset("kamra-mark.svg")} alt="" className="size-6" aria-hidden />
         <span className="font-semibold">{t("Housekeeping")}</span>
-        <span className="ml-auto flex items-center gap-3">
+        <span className="ms-auto flex items-center gap-3">
           <button
             onClick={() => { setLogItem({ desc: "", condition: "Found", room: "" }); setLogMsg(null); setLogErr(null) }}
             aria-label={t("Log a lost or found item")}
@@ -500,7 +500,7 @@ export default function HkApp() {
                 )}
               >
                 {r.vip ? (
-                  <Star className="absolute right-1.5 top-1.5 size-3.5 fill-amber-400 text-amber-400" aria-label={translate("VIP")} />
+                  <Star className="absolute end-1.5 top-1.5 size-3.5 fill-amber-400 text-amber-400" aria-label={translate("VIP")} />
                 ) : null}
                 <div className="flex items-center justify-center gap-1 text-xl font-bold">
                   {r.room_number}

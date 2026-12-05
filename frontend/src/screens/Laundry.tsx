@@ -204,7 +204,7 @@ export default function Laundry() {
             )}
             {!!o.express && (
               <Badge tone="amber">
-                <Zap className="mr-0.5 size-3" />
+                <Zap className="me-0.5 size-3" />
                 {t("express")}
               </Badge>
             )}
@@ -317,7 +317,7 @@ export default function Laundry() {
                 )
               }
             >
-              <Printer className="mr-1 size-4" />
+              <Printer className="me-1 size-4" />
               {t("Docket")}
             </Button>
           )}
@@ -393,7 +393,7 @@ export default function Laundry() {
                 })
               }
             >
-              <Shirt className="mr-1 size-4" />
+              <Shirt className="me-1 size-4" />
               {t("Collect now")}
             </Button>
           </div>
@@ -999,11 +999,11 @@ function PriceMenu({
         ) : (
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-xs uppercase tracking-wide text-zinc-400">
+              <tr className="text-start text-xs uppercase tracking-wide text-zinc-400">
                 <th className="py-1.5">{t("Item")}</th>
                 <th>{t("Service")}</th>
-                <th className="text-right">{t("Rate")}</th>
-                <th className="text-right">{t("Express")}</th>
+                <th className="text-end">{t("Rate")}</th>
+                <th className="text-end">{t("Express")}</th>
                 {canEdit && <th />}
               </tr>
             </thead>
@@ -1012,12 +1012,12 @@ function PriceMenu({
                 <tr key={r.name} className="border-t border-zinc-100">
                   <td className="py-1.5 font-medium">{r.item_name}</td>
                   <td className="text-zinc-500">{translate(r.service_type)}</td>
-                  <td className="text-right tabular-nums">{cur()}{inr(r.rate)}</td>
-                  <td className="text-right tabular-nums text-zinc-500">
+                  <td className="text-end tabular-nums">{cur()}{inr(r.rate)}</td>
+                  <td className="text-end tabular-nums text-zinc-500">
                     {cur()}{inr(r.express_rate)}
                   </td>
                   {canEdit && (
-                    <td className="text-right">
+                    <td className="text-end">
                       <button
                         className="text-xs font-medium text-brand-700 hover:underline"
                         onClick={() =>
@@ -1034,7 +1034,7 @@ function PriceMenu({
                       </button>
                       {canDelete && (
                         <button
-                          className="ml-2 text-xs text-zinc-400 hover:text-rose-600"
+                          className="ms-2 text-xs text-zinc-400 hover:text-rose-600"
                           onClick={async () => {
                             await call("kamra.laundry.delete_laundry_rate", {
                               name: r.name,
@@ -1110,10 +1110,10 @@ function Billing({
             {rev.by_service.length > 0 && (
               <table className="mt-3 w-full text-sm">
                 <thead>
-                  <tr className="text-left text-xs uppercase tracking-wide text-zinc-400">
+                  <tr className="text-start text-xs uppercase tracking-wide text-zinc-400">
                     <th className="py-1.5">{t("Service")}</th>
-                    <th className="text-right">{t("Pieces")}</th>
-                    <th className="text-right">{t("Revenue")}</th>
+                    <th className="text-end">{t("Pieces")}</th>
+                    <th className="text-end">{t("Revenue")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1123,8 +1123,8 @@ function Billing({
                       className="border-t border-zinc-100"
                     >
                       <td className="py-1.5">{translate(s.service_type)}</td>
-                      <td className="text-right tabular-nums">{s.pieces}</td>
-                      <td className="text-right tabular-nums">
+                      <td className="text-end tabular-nums">{s.pieces}</td>
+                      <td className="text-end tabular-nums">
                         {cur()}{inr(s.revenue)}
                       </td>
                     </tr>
@@ -1145,11 +1145,11 @@ function Billing({
         ) : (
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-xs uppercase tracking-wide text-zinc-400">
+              <tr className="text-start text-xs uppercase tracking-wide text-zinc-400">
                 <th className="py-1.5">{t("Room")}</th>
                 <th>{t("Guest")}</th>
-                <th className="text-right">{t("Pieces")}</th>
-                <th className="text-right">{t("Total")}</th>
+                <th className="text-end">{t("Pieces")}</th>
+                <th className="text-end">{t("Total")}</th>
                 <th>{t("Status")}</th>
                 <th>{t("Folio")}</th>
               </tr>
@@ -1161,7 +1161,7 @@ function Billing({
                     {o.room_no}
                     {o.shortage_note && (
                       <span
-                        className="ml-1 text-rose-500"
+                        className="ms-1 text-rose-500"
                         title={translate(o.shortage_note)}
                       >
                         !
@@ -1169,8 +1169,8 @@ function Billing({
                     )}
                   </td>
                   <td className="text-zinc-500">{o.guest_name || o.name}</td>
-                  <td className="text-right tabular-nums">{o.pieces}</td>
-                  <td className="text-right tabular-nums">
+                  <td className="text-end tabular-nums">{o.pieces}</td>
+                  <td className="text-end tabular-nums">
                     {o.total > 0 ? `${cur()}${inr(o.total)}` : "-"}
                   </td>
                   <td>
@@ -1198,7 +1198,7 @@ function Billing({
           </table>
         )}
         {delivered.length > 0 && (
-          <p className="mt-3 text-right text-sm font-semibold">
+          <p className="mt-3 text-end text-sm font-semibold">
             {t("Delivered today")}: {cur()}{inr(daySum)}
           </p>
         )}

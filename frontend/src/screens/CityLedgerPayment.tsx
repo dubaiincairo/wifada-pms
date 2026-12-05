@@ -321,7 +321,7 @@ export default function CityLedgerPayment(props: {
               ["61 to 90", acc.d61_90],
               ["90+", acc.d90p],
             ] as const).map(([k, v]) => (
-              <div key={k} className="border-r border-zinc-100 px-2 py-2 last:border-r-0">
+              <div key={k} className="border-e border-zinc-100 px-2 py-2 last:border-e-0">
                 <div className="text-zinc-400">{translate(k)}</div>
                 <div className="font-medium tabular-nums">{fmtMoney(v)}</div>
               </div>
@@ -419,17 +419,17 @@ export default function CityLedgerPayment(props: {
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+            <table className="w-full text-start text-sm">
               <thead className="text-xs uppercase text-zinc-400">
                 <tr>
-                  {manual ? <th className="py-2 pr-2" /> : null}
-                  <th className="py-2 pr-3">{translate("Bill")}</th>
-                  <th className="py-2 pr-3">{translate("Guest")}</th>
-                  <th className="py-2 pr-3">{translate("Billed on")}</th>
-                  <th className="py-2 pr-3">{translate("Due")}</th>
-                  <th className="py-2 pr-3 text-right">{translate("Owed")}</th>
-                  {withTax ? <th className="py-2 pr-3 text-right">{translate("Tax withheld")}</th> : null}
-                  <th className="py-2 text-right">{translate("This payment")}</th>
+                  {manual ? <th className="py-2 pe-2" /> : null}
+                  <th className="py-2 pe-3">{translate("Bill")}</th>
+                  <th className="py-2 pe-3">{translate("Guest")}</th>
+                  <th className="py-2 pe-3">{translate("Billed on")}</th>
+                  <th className="py-2 pe-3">{translate("Due")}</th>
+                  <th className="py-2 pe-3 text-end">{translate("Owed")}</th>
+                  {withTax ? <th className="py-2 pe-3 text-end">{translate("Tax withheld")}</th> : null}
+                  <th className="py-2 text-end">{translate("This payment")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -439,36 +439,36 @@ export default function CityLedgerPayment(props: {
                   return (
                     <tr key={it.folio} className="border-t border-zinc-100">
                       {manual ? (
-                        <td className="py-2 pr-2">
+                        <td className="py-2 pe-2">
                           <input type="checkbox" checked={picked} onChange={() => toggle(it)}
                             aria-label={translate("Pay {v0}", { v0: String(it.invoice_number || it.folio) })} />
                         </td>
                       ) : null}
-                      <td className="py-2 pr-3 font-mono text-xs">{it.invoice_number || it.folio}</td>
-                      <td className="py-2 pr-3">{it.guest_name || "-"}</td>
-                      <td className="py-2 pr-3">{it.invoice_date}</td>
-                      <td className={`py-2 pr-3 ${it.days_overdue ? "text-rose-700" : ""}`}>
+                      <td className="py-2 pe-3 font-mono text-xs">{it.invoice_number || it.folio}</td>
+                      <td className="py-2 pe-3">{it.guest_name || "-"}</td>
+                      <td className="py-2 pe-3">{it.invoice_date}</td>
+                      <td className={`py-2 pe-3 ${it.days_overdue ? "text-rose-700" : ""}`}>
                         {it.due_date || "-"}
                         {it.days_overdue ? (
-                          <span className="ml-1 text-xs">({it.days_overdue}{translate("d late)")}</span>
+                          <span className="ms-1 text-xs">({it.days_overdue}{translate("d late)")}</span>
                         ) : null}
                       </td>
-                      <td className="py-2 pr-3 text-right tabular-nums">{fmtMoney(it.owed)}</td>
+                      <td className="py-2 pe-3 text-end tabular-nums">{fmtMoney(it.owed)}</td>
                       {withTax ? (
-                        <td className="py-2 pr-3 text-right">
+                        <td className="py-2 pe-3 text-end">
                           <input type="number" min="0" step="0.01" inputMode="decimal"
-                            className="w-24 rounded border border-zinc-300 px-1.5 py-1 text-right"
+                            className="w-24 rounded border border-zinc-300 px-1.5 py-1 text-end"
                             value={held[it.folio] ?? ""} aria-label={translate("Tax withheld")}
                             onChange={(e) => setHeld((cur) => ({ ...cur, [it.folio]: e.target.value }))} />
                         </td>
                       ) : null}
-                      <td className="py-2 text-right tabular-nums">
+                      <td className="py-2 text-end tabular-nums">
                         {manual && picked ? (
                           <input
                             type="number"
                             min="0"
                             step="0.01"
-                            className="w-28 rounded border border-zinc-300 px-1.5 py-1 text-right"
+                            className="w-28 rounded border border-zinc-300 px-1.5 py-1 text-end"
                             value={picks[it.folio]}
                             onChange={(e) =>
                               setPicks((cur) => ({ ...cur, [it.folio]: e.target.value }))}

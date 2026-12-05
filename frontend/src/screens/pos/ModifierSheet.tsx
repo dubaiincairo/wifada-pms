@@ -122,7 +122,7 @@ export default function ModifierSheet({
                         aria-checked={on} disabled={blocked}
                         onClick={() => toggle(g, o)}
                         className={cn(
-                          "flex min-h-12 items-center justify-between gap-2 rounded-xl border-2 px-3 py-2 text-left text-sm font-semibold transition",
+                          "flex min-h-12 items-center justify-between gap-2 rounded-xl border-2 px-3 py-2 text-start text-sm font-semibold transition",
                           on ? "border-brand-600 bg-brand-50 text-brand-800"
                             : "border-zinc-200 bg-white text-zinc-800 hover:border-brand-300",
                           blocked && "cursor-not-allowed opacity-40")}>

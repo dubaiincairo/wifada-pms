@@ -95,7 +95,7 @@ function Note({ children }: { children: React.ReactNode }) {
 function Row({ label, amount, strong, muted, indent }: { label: string; amount: number | null; strong?: boolean; muted?: boolean; indent?: boolean }) {
   return (
     <div className={`flex justify-between gap-3 py-1.5 ${strong ? "border-t border-zinc-200 font-semibold" : ""} ${muted ? "text-zinc-500" : ""}`}>
-      <span className={indent ? "pl-4" : ""}>{label}</span>
+      <span className={indent ? "ps-4" : ""}>{label}</span>
       <span className={`tabular-nums ${amount != null && amount < 0 ? "text-rose-700" : ""}`}>
         {amount == null ? translate("Today only") : fmtMoney(amount)}
       </span>
@@ -144,10 +144,10 @@ function ProfitAndLoss() {
             <CardContent className="text-sm">
               <p className="text-xs font-medium uppercase text-zinc-400">{translate("Supplier bills")}</p>
               {data.supplier_bills.map((r) => <Row key={`b-${r.category}`} label={translate(r.category ?? "")} amount={r.amount} indent />)}
-              {!data.supplier_bills.length ? <p className="py-1.5 pl-4 text-zinc-400">{translate("None in this period.")}</p> : null}
+              {!data.supplier_bills.length ? <p className="py-1.5 ps-4 text-zinc-400">{translate("None in this period.")}</p> : null}
               <p className="mt-2 text-xs font-medium uppercase text-zinc-400">{translate("Petty cash")}</p>
               {data.petty_cash.map((r) => <Row key={`p-${r.category}`} label={translate(r.category ?? "")} amount={r.amount} indent />)}
-              {!data.petty_cash.length ? <p className="py-1.5 pl-4 text-zinc-400">{translate("None in this period.")}</p> : null}
+              {!data.petty_cash.length ? <p className="py-1.5 ps-4 text-zinc-400">{translate("None in this period.")}</p> : null}
               {data.paid_outs.amount ? <Row label={translate("Paid outs")} amount={data.paid_outs.amount} /> : null}
               <Row label={translate("Total expenses")} amount={data.expense_total} strong />
             </CardContent>

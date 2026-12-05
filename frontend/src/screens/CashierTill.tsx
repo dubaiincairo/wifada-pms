@@ -339,7 +339,7 @@ export default function CashierTill() {
               />
             </label>
             <Button disabled={busy} onClick={open}>
-              <Unlock className="mr-1.5 size-4" />
+              <Unlock className="me-1.5 size-4" />
               {t("Open session")}
             </Button>
           </CardContent>
@@ -478,7 +478,7 @@ export default function CashierTill() {
                     <div className="mt-2 grid grid-cols-2 gap-2">
                       {session.denominations.map((d) => (
                         <label key={d} className="flex items-center gap-2">
-                          <span className="w-16 text-right tabular-nums text-zinc-600">{d}</span>
+                          <span className="w-16 text-end tabular-nums text-zinc-600">{d}</span>
                           <span className="text-zinc-400">×</span>
                           <input
                             className="w-full rounded-md border border-zinc-300 px-2 py-1 text-sm"
@@ -521,23 +521,23 @@ export default function CashierTill() {
             </CardHeader>
             <CardContent className="overflow-x-auto pt-0">
               {txns.length ? (
-                <table className="w-full table-fixed text-left text-sm">
+                <table className="w-full table-fixed text-start text-sm">
                   <thead className="text-xs uppercase tracking-wide text-zinc-400">
                     <tr>
-                      <th className="w-[18%] py-2 pr-3">{t("Kind")}</th>
-                      <th className="w-[14%] py-2 pr-3">{t("Mode")}</th>
-                      <th className="w-[16%] py-2 pr-3">{t("Amount")}</th>
-                      <th className="py-2 pr-3">{t("Ref")}</th>
+                      <th className="w-[18%] py-2 pe-3">{t("Kind")}</th>
+                      <th className="w-[14%] py-2 pe-3">{t("Mode")}</th>
+                      <th className="w-[16%] py-2 pe-3">{t("Amount")}</th>
+                      <th className="py-2 pe-3">{t("Ref")}</th>
                       <th className="w-[12%] py-2">{t("When")}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {txns.map((tx) => (
                       <tr key={tx.name} className="border-t border-zinc-100">
-                        <td className="py-2 pr-3">{translate(tx.kind)}</td>
-                        <td className="py-2 pr-3">{translate(tx.mode)}</td>
-                        <td className="py-2 pr-3 tabular-nums">{inr(tx.amount)}</td>
-                        <td className="truncate py-2 pr-3 text-zinc-500">
+                        <td className="py-2 pe-3">{translate(tx.kind)}</td>
+                        <td className="py-2 pe-3">{translate(tx.mode)}</td>
+                        <td className="py-2 pe-3 tabular-nums">{inr(tx.amount)}</td>
+                        <td className="truncate py-2 pe-3 text-zinc-500">
                           {tx.reference || tx.folio || tx.pos_order || "-"}
                         </td>
                         <td className="py-2 text-zinc-500">

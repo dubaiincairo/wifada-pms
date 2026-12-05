@@ -503,7 +503,7 @@ export default function Setup() {
                   type="button"
                   onClick={() => chooseKind(opt.value)}
                   className={cn(
-                    "rounded-xl border px-4 py-4 text-left transition",
+                    "rounded-xl border px-4 py-4 text-start transition",
                     kind === opt.value
                       ? "border-brand-600 bg-brand-50 ring-1 ring-brand-600"
                       : "border-zinc-200 bg-white hover:border-zinc-300",
@@ -645,7 +645,7 @@ export default function Setup() {
                     <Button
                       variant="ghost"
                       aria-label={t("Remove")}
-                      className="absolute top-2 right-2"
+                      className="absolute top-2 end-2"
                       onClick={() => setRoomTypes((r) => r.filter((_, j) => j !== i))}
                     >
                       <Trash2 className="size-4 text-rose-500" />
@@ -814,7 +814,7 @@ export default function Setup() {
                     type="button"
                     onClick={() => setTopology(opt.value)}
                     className={cn(
-                      "rounded-xl border px-4 py-4 text-left transition",
+                      "rounded-xl border px-4 py-4 text-start transition",
                       topology === opt.value
                         ? "border-brand-600 bg-brand-50 ring-1 ring-brand-600"
                         : "border-zinc-200 bg-white hover:border-zinc-300",

@@ -136,7 +136,7 @@ export default function Agents() {
           </div>
           <p className="mt-0.5 text-sm text-zinc-500">{translate("Chat here, or connect your AI provider. Either way it acts as you, within your role.")}</p>
         </div>
-        <div className="ml-auto flex shrink-0 items-center gap-2">
+        <div className="ms-auto flex shrink-0 items-center gap-2">
           {panel !== "none" && (
             <button
               onClick={() => setPanel("none")}
@@ -170,7 +170,7 @@ function LoadingRow() {
   useUILanguage()
   return (
     <p className="py-10 text-center text-sm text-zinc-400">
-      <Loader2 className="mr-2 inline size-4 animate-spin" aria-hidden />{translate("Loading…")}</p>
+      <Loader2 className="me-2 inline size-4 animate-spin" aria-hidden />{translate("Loading…")}</p>
   )
 }
 
@@ -299,7 +299,7 @@ export function ActivityTab({ property }: { property: string }) {
         <div className="overflow-x-auto rounded-xl border border-zinc-200 bg-white">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-zinc-200 text-left text-xs font-medium uppercase tracking-wider text-zinc-500">
+              <tr className="border-b border-zinc-200 text-start text-xs font-medium uppercase tracking-wider text-zinc-500">
                 <th className="px-3 py-2">{translate("When")}</th>
                 <th className="px-3 py-2">{translate("Who")}</th>
                 <th className="px-3 py-2">{translate("What")}</th>
@@ -345,7 +345,7 @@ export function ActivityTab({ property }: { property: string }) {
                       {r.approval_status}
                     </Badge>
                     {r.approver && (
-                      <span className="ml-1 text-xs text-zinc-400">{translate("by ")}{r.approver.split("@")[0]}
+                      <span className="ms-1 text-xs text-zinc-400">{translate("by ")}{r.approver.split("@")[0]}
                       </span>
                     )}
                   </td>

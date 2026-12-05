@@ -307,7 +307,7 @@ export default function HousekeepingBoard() {
                         aria-expanded={open === r.name}
                         onClick={() => setOpen(open === r.name ? null : r.name)}
                         className={cn(
-                          "w-full rounded-lg border px-3 py-2.5 text-left transition-colors",
+                          "w-full rounded-lg border px-3 py-2.5 text-start transition-colors",
                           "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600",
                           isBlocked(r) ? tone["Out of Order"] : tone[r.housekeeping_status],
                           busy === r.name && "opacity-60",
@@ -368,7 +368,7 @@ export default function HousekeepingBoard() {
                                 type="button"
                                 role="menuitem"
                                 onClick={() => setStatus(r.name, s)}
-                                className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-zinc-50"
+                                className="flex w-full items-center gap-2 px-3 py-2 text-start text-sm hover:bg-zinc-50"
                               >
                                 <span className={cn("size-2 rounded-full", dot[s])} aria-hidden />
                                 {t("Mark {status}", { status: t(s) })}

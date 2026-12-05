@@ -213,16 +213,16 @@ function FunctionList({
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-zinc-200 text-left text-xs uppercase tracking-wider text-zinc-400">
-            <th className="py-2 pr-3 font-medium">{translate("Ref")}</th>
-            <th className="py-2 pr-3 font-medium">{translate("Date")}</th>
-            <th className="py-2 pr-3 font-medium">{translate("Customer")}</th>
-            <th className="py-2 pr-3 font-medium">{translate("Hall / session")}</th>
-            <th className="py-2 pr-3 font-medium">{translate("Event")}</th>
-            <th className="py-2 pr-3 text-right font-medium">{translate("Pax")}</th>
-            <th className="py-2 pr-3 text-right font-medium">{translate("Rate/pax")}</th>
-            <th className="py-2 pr-3 text-right font-medium">{translate("Value")}</th>
-            <th className="py-2 pr-3 text-right font-medium">{translate("Due")}</th>
+          <tr className="border-b border-zinc-200 text-start text-xs uppercase tracking-wider text-zinc-400">
+            <th className="py-2 pe-3 font-medium">{translate("Ref")}</th>
+            <th className="py-2 pe-3 font-medium">{translate("Date")}</th>
+            <th className="py-2 pe-3 font-medium">{translate("Customer")}</th>
+            <th className="py-2 pe-3 font-medium">{translate("Hall / session")}</th>
+            <th className="py-2 pe-3 font-medium">{translate("Event")}</th>
+            <th className="py-2 pe-3 text-end font-medium">{translate("Pax")}</th>
+            <th className="py-2 pe-3 text-end font-medium">{translate("Rate/pax")}</th>
+            <th className="py-2 pe-3 text-end font-medium">{translate("Value")}</th>
+            <th className="py-2 pe-3 text-end font-medium">{translate("Due")}</th>
             <th className="py-2 font-medium">{translate("Status")}</th>
           </tr>
         </thead>
@@ -233,37 +233,37 @@ function FunctionList({
               onClick={() => onOpen(r.name)}
               className="cursor-pointer border-b border-zinc-100 hover:bg-zinc-50"
             >
-              <td className="py-1.5 pr-3 font-mono text-xs text-zinc-400">
+              <td className="py-1.5 pe-3 font-mono text-xs text-zinc-400">
                 {r.name}
               </td>
-              <td className="py-1.5 pr-3 whitespace-nowrap tabular-nums">
+              <td className="py-1.5 pe-3 whitespace-nowrap tabular-nums">
                 {r.event_date}
               </td>
-              <td className="py-1.5 pr-3">
+              <td className="py-1.5 pe-3">
                 <div className="font-medium">{r.customer_name}</div>
                 {r.company && (
                   <div className="text-xs text-zinc-400">{r.company}</div>
                 )}
               </td>
-              <td className="py-1.5 pr-3 text-zinc-600">
+              <td className="py-1.5 pe-3 text-zinc-600">
                 {r.venue}
                 <span className="text-zinc-400"> · {translate(r.session)}</span>
               </td>
-              <td className="py-1.5 pr-3 text-zinc-600">
+              <td className="py-1.5 pe-3 text-zinc-600">
                 {r.event_name || translate(r.event_type)}
               </td>
-              <td className="py-1.5 pr-3 text-right tabular-nums">
+              <td className="py-1.5 pe-3 text-end tabular-nums">
                 {r.pax || "-"}
               </td>
-              <td className="py-1.5 pr-3 text-right tabular-nums text-zinc-500">
+              <td className="py-1.5 pe-3 text-end tabular-nums text-zinc-500">
                 {r.rate_per_pax ? inr(r.rate_per_pax) : "-"}
               </td>
-              <td className="py-1.5 pr-3 text-right tabular-nums">
+              <td className="py-1.5 pe-3 text-end tabular-nums">
                 {inr(r.grand_total)}
               </td>
               <td
                 className={
-                  "py-1.5 pr-3 text-right tabular-nums " +
+                  "py-1.5 pe-3 text-end tabular-nums " +
                   (r.balance_due > 0 ? "text-rose-700" : "text-zinc-300")
                 }
               >
@@ -287,30 +287,30 @@ function CashBook({ data }: { data: BanquetRegister }) {
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-zinc-200 text-left text-xs uppercase tracking-wider text-zinc-400">
-              <th className="py-2 pr-3 font-medium">{translate("Date")}</th>
-              <th className="py-2 pr-3 font-medium">{translate("Customer")}</th>
-              <th className="py-2 pr-3 font-medium">{translate("Hall")}</th>
-              <th className="py-2 pr-3 font-medium">{translate("Kind")}</th>
-              <th className="py-2 pr-3 font-medium">{translate("Mode")}</th>
-              <th className="py-2 pr-3 font-medium">{translate("Reference")}</th>
-              <th className="py-2 text-right font-medium">{translate("Amount")}</th>
+            <tr className="border-b border-zinc-200 text-start text-xs uppercase tracking-wider text-zinc-400">
+              <th className="py-2 pe-3 font-medium">{translate("Date")}</th>
+              <th className="py-2 pe-3 font-medium">{translate("Customer")}</th>
+              <th className="py-2 pe-3 font-medium">{translate("Hall")}</th>
+              <th className="py-2 pe-3 font-medium">{translate("Kind")}</th>
+              <th className="py-2 pe-3 font-medium">{translate("Mode")}</th>
+              <th className="py-2 pe-3 font-medium">{translate("Reference")}</th>
+              <th className="py-2 text-end font-medium">{translate("Amount")}</th>
             </tr>
           </thead>
           <tbody>
             {data.rows.map((r, i) => (
               <tr key={i} className="border-b border-zinc-100">
-                <td className="py-1.5 pr-3 whitespace-nowrap tabular-nums text-zinc-500">
+                <td className="py-1.5 pe-3 whitespace-nowrap tabular-nums text-zinc-500">
                   {r.receipt_date}
                 </td>
-                <td className="py-1.5 pr-3">{r.customer_name}</td>
-                <td className="py-1.5 pr-3 text-zinc-500">{r.venue}</td>
-                <td className="py-1.5 pr-3">{translate(r.kind)}</td>
-                <td className="py-1.5 pr-3 text-zinc-500">{translate(r.mode)}</td>
-                <td className="py-1.5 pr-3 text-zinc-400">{r.reference}</td>
+                <td className="py-1.5 pe-3">{r.customer_name}</td>
+                <td className="py-1.5 pe-3 text-zinc-500">{r.venue}</td>
+                <td className="py-1.5 pe-3">{translate(r.kind)}</td>
+                <td className="py-1.5 pe-3 text-zinc-500">{translate(r.mode)}</td>
+                <td className="py-1.5 pe-3 text-zinc-400">{r.reference}</td>
                 <td
                   className={
-                    "py-1.5 text-right tabular-nums " +
+                    "py-1.5 text-end tabular-nums " +
                     ((r.signed_amount ?? 0) < 0 ? "text-rose-700" : "")
                   }
                 >

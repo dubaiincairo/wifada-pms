@@ -207,13 +207,13 @@ export default function InHouse() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-zinc-100 text-left text-[11px] font-medium uppercase tracking-wider text-zinc-400">
+                <tr className="border-b border-zinc-100 text-start text-[11px] font-medium uppercase tracking-wider text-zinc-400">
                   <th className="px-4 py-2.5">{t("Guest")}</th>
                   <th className="px-3 py-2.5">{t("Room")}</th>
                   <th className="hidden px-3 py-2.5 sm:table-cell">{t("Stay")}</th>
                   <th className="hidden px-3 py-2.5 md:table-cell">{t("Source")}</th>
-                  <th className="px-3 py-2.5 text-right">{t("Due")}</th>
-                  <th className="px-4 py-2.5 text-right">{t("Actions")}</th>
+                  <th className="px-3 py-2.5 text-end">{t("Due")}</th>
+                  <th className="px-4 py-2.5 text-end">{t("Actions")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-100">
@@ -248,7 +248,7 @@ export default function InHouse() {
                         {row.source === "OTA" ? row.channel || t("OTA") : t(row.source)}
                       </Badge>
                     </td>
-                    <td className="px-3 py-2.5 text-right">
+                    <td className="px-3 py-2.5 text-end">
                       <Balance row={row} />
                     </td>
                     <td className="px-4 py-2.5" onClick={(e) => e.stopPropagation()}>

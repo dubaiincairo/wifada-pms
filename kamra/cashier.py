@@ -830,6 +830,15 @@ def _card_networks(property: str, date, to) -> list[dict]:
 	return [{"network": r.network, "txns": int(r.txns), "total": float(r.total)} for r in rows]
 
 
+# Folio payment lines that are bookkeeping, not money taken: a bill moved
+# to a company's account (ledger.transfer_to_city_ledger, and its
+# reversal) and balances carried over from the old system at go-live
+# (golive.py). Collections count neither.
+NOT_RECEIVED = (
+	"AND NOT (fp.mode = 'Company Credit' AND IFNULL(fp.reference, '') LIKE 'city-ledger%%') "
+	"AND IFNULL(fp.reference, '') NOT LIKE 'opening-%%'")
+
+
 @frappe.whitelist()
 @require_perm("Cashier Session", "view_cash_summary")
 def cash_summary_v2(property: str, date: str | None = None,
@@ -873,8 +882,9 @@ def cash_summary_v2(property: str, date: str | None = None,
 		FROM `tabFolio Payment` fp
 		JOIN `tabFolio` f ON fp.parent = f.name
 		WHERE f.property = %(property)s AND fp.posting_date BETWEEN %(date)s AND %(to)s
+		{NOT_RECEIVED}
 		GROUP BY fp.mode ORDER BY total DESC
-		""",
+		""".format(NOT_RECEIVED=NOT_RECEIVED),
 		{"property": property, "date": date, "to": to}, as_dict=True,
 	)
 	return {

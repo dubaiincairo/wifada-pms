@@ -111,22 +111,22 @@ export default function BookingLinks({ property, slug }: { property: string; slu
           {translate("Bookings by source tag, last 90 days")}
         </p>
         {sources?.rows.length ? (
-          <table className="w-full text-left text-sm">
+          <table className="w-full text-start text-sm">
             <thead className="text-xs text-zinc-400">
               <tr>
-                <th className="py-1.5 pr-3">{translate("Tag")}</th>
-                <th className="py-1.5 pr-3 text-right">{translate("Bookings")}</th>
-                <th className="py-1.5 pr-3 text-right">{translate("Room nights")}</th>
-                <th className="py-1.5 text-right">{translate("Booked value")}</th>
+                <th className="py-1.5 pe-3">{translate("Tag")}</th>
+                <th className="py-1.5 pe-3 text-end">{translate("Bookings")}</th>
+                <th className="py-1.5 pe-3 text-end">{translate("Room nights")}</th>
+                <th className="py-1.5 text-end">{translate("Booked value")}</th>
               </tr>
             </thead>
             <tbody>
               {sources.rows.map((r) => (
                 <tr key={r.tag} className="border-t border-zinc-100">
-                  <td className="py-1.5 pr-3 font-mono text-xs">{r.tag}</td>
-                  <td className="py-1.5 pr-3 text-right tabular-nums">{r.bookings}</td>
-                  <td className="py-1.5 pr-3 text-right tabular-nums">{r.room_nights}</td>
-                  <td className="py-1.5 text-right tabular-nums">{fmtMoney(r.amount)}</td>
+                  <td className="py-1.5 pe-3 font-mono text-xs">{r.tag}</td>
+                  <td className="py-1.5 pe-3 text-end tabular-nums">{r.bookings}</td>
+                  <td className="py-1.5 pe-3 text-end tabular-nums">{r.room_nights}</td>
+                  <td className="py-1.5 text-end tabular-nums">{fmtMoney(r.amount)}</td>
                 </tr>
               ))}
             </tbody>

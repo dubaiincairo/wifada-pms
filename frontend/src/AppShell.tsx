@@ -112,7 +112,7 @@ function SearchShortcut() {
     >
       <Search className="size-4 shrink-0" aria-hidden />
       <span className="truncate whitespace-nowrap">{t("Search guests, bookings, screens, settings…")}</span>
-      <kbd className="ml-auto hidden rounded border border-zinc-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-zinc-500 md:inline">
+      <kbd className="ms-auto hidden rounded border border-zinc-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-zinc-500 md:inline">
         {combo}
       </kbd>
     </button>
@@ -332,7 +332,7 @@ function AppSwitcher({ apps, current }: { apps: AppDef[]; current: AppDef }) {
         <LayoutGrid className="size-4" strokeWidth={1.75} aria-hidden />
       </button>
       {open && (
-        <div className="absolute left-0 top-10 z-50 w-64 rounded-lg border border-zinc-200 bg-white p-1.5 shadow-lg ring-1 ring-black/5">
+        <div className="absolute start-0 top-10 z-50 w-64 rounded-lg border border-zinc-200 bg-white p-1.5 shadow-lg ring-1 ring-black/5">
           <div className="grid grid-cols-3 gap-0.5">
             {apps.map((app) => {
               const active = app.id === current.id
@@ -566,7 +566,7 @@ export default function AppShell() {
             </span>
             <span className="truncate" title={t(item.label)}>{t(item.label)}</span>
             <span className={cn(
-              "ml-auto rounded-full px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide",
+              "ms-auto rounded-full px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide",
               isActive ? "bg-white/20 text-white" : "bg-brand-100 text-brand-700",
             )}>{t("AI")}</span>
           </>
@@ -630,7 +630,7 @@ export default function AppShell() {
       ) : (
         <span className="text-lg font-semibold tracking-tight text-zinc-900">
           kamra
-          <span className="ml-1 align-middle text-[10px] font-semibold tracking-[0.2em] text-brand-600">
+          <span className="ms-1 align-middle text-[10px] font-semibold tracking-[0.2em] text-brand-600">
             PMS
           </span>
         </span>
@@ -691,7 +691,7 @@ export default function AppShell() {
       {!kiosk && !demoMode && properties.some((p) => p.name === property) && <SetupNag />}
       <div className="flex min-h-0 flex-1">
       {!kiosk && (
-      <aside className="hidden w-56 shrink-0 flex-col border-r border-zinc-200 bg-white px-3 py-5 sm:sticky sm:top-0 sm:flex sm:h-screen sm:overflow-y-auto sm:overscroll-contain">
+      <aside className="hidden w-56 shrink-0 flex-col border-e border-zinc-200 bg-white px-3 py-5 sm:sticky sm:top-0 sm:flex sm:h-screen sm:overflow-y-auto sm:overscroll-contain">
         <div className="mb-5">{navBrand}</div>
         {navAppLabel}
         <nav className="space-y-0.5">{navGroups}</nav>

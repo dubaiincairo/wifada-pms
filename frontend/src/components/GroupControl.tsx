@@ -660,8 +660,8 @@ export default function GroupControl({
           ) : (
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-xs text-zinc-400">
-                  <th className="w-6 py-1 pr-2">
+                <tr className="text-start text-xs text-zinc-400">
+                  <th className="w-6 py-1 pe-2">
                     <input
                       type="checkbox"
                       aria-label={translate("Tick all rooms")}
@@ -669,17 +669,17 @@ export default function GroupControl({
                       onChange={(e) => setSelected(e.target.checked ? new Set(list.map((r) => r.name)) : new Set())}
                     />
                   </th>
-                  <th className="py-1 pr-3 font-medium">{translate("Guest")}</th>
-                  <th className="py-1 pr-3 font-medium">{translate("Room")}</th>
-                  <th className="py-1 pr-3 font-medium">{translate("Status")}</th>
-                  <th className="py-1 pr-3 text-right font-medium">{translate("Owes")}</th>
+                  <th className="py-1 pe-3 font-medium">{translate("Guest")}</th>
+                  <th className="py-1 pe-3 font-medium">{translate("Room")}</th>
+                  <th className="py-1 pe-3 font-medium">{translate("Status")}</th>
+                  <th className="py-1 pe-3 text-end font-medium">{translate("Owes")}</th>
                   <th />
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-100">
                 {list.map((r) => (
                   <tr key={r.name} className="align-top">
-                    <td className="py-2 pr-2">
+                    <td className="py-2 pe-2">
                       <input
                         type="checkbox"
                         aria-label={translate("Tick {v0}", { v0: r.guest_name })}
@@ -694,7 +694,7 @@ export default function GroupControl({
                         }
                       />
                     </td>
-                    <td className="py-1.5 pr-2">
+                    <td className="py-1.5 pe-2">
                       {active(r) ? (
                         <div className="space-y-1">
                           <div className="flex items-center gap-1">
@@ -717,12 +717,12 @@ export default function GroupControl({
                       ) : (
                         <div className="font-medium">
                           {r.guest_name}
-                          {r.is_master && <Star className="ml-1 inline size-3.5 text-amber-500" aria-label={translate("Main room")} />}
+                          {r.is_master && <Star className="ms-1 inline size-3.5 text-amber-500" aria-label={translate("Main room")} />}
                           {r.phone && <div className="text-xs font-normal text-zinc-500">{r.phone}</div>}
                         </div>
                       )}
                     </td>
-                    <td className="py-2 pr-3 text-zinc-600">
+                    <td className="py-2 pe-3 text-zinc-600">
                       {r.room_type_name}
                       <div className={`text-xs ${r.room ? "text-zinc-500" : "text-amber-700"}`}>
                         {r.room ? translate("Room {v0}", { v0: String(r.room_number ?? short(r.room)) }) : translate("No room number yet")}
@@ -731,13 +731,13 @@ export default function GroupControl({
                         <div className="text-xs text-zinc-500">{r.check_in_date.slice(5)} → {r.check_out_date.slice(5)}</div>
                       )}
                     </td>
-                    <td className="py-2 pr-3">
+                    <td className="py-2 pe-3">
                       <Badge tone={STATUS_TONE[r.status] ?? "zinc"}>{translate(r.status)}</Badge>
                     </td>
-                    <td className={`py-2 pr-3 text-right ${r.own_balance > 0.5 ? "font-medium text-rose-700" : "text-zinc-400"}`}>
+                    <td className={`py-2 pe-3 text-end ${r.own_balance > 0.5 ? "font-medium text-rose-700" : "text-zinc-400"}`}>
                       {r.own_balance > 0.5 ? inr(r.own_balance) : "-"}
                     </td>
-                    <td className="py-1.5 text-right">
+                    <td className="py-1.5 text-end">
                       {r.status === "Confirmed" && (
                         <Button variant="outline" onClick={() => setCheckingIn(r.name)}>{translate("Check in")}</Button>
                       )}
@@ -931,26 +931,26 @@ export default function GroupControl({
               <h3 className={sectionTitle}>{translate("Each guest's own bill")}</h3>
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="text-left text-xs text-zinc-400">
-                    <th className="py-1 pr-3 font-medium">{translate("Guest")}</th>
-                    <th className="py-1 pr-3 text-right font-medium">{translate("Owes")}</th>
-                    {g.master_reservation && <th className="py-1 pr-3 font-medium">{translate("Pays own room")}</th>}
+                  <tr className="text-start text-xs text-zinc-400">
+                    <th className="py-1 pe-3 font-medium">{translate("Guest")}</th>
+                    <th className="py-1 pe-3 text-end font-medium">{translate("Owes")}</th>
+                    {g.master_reservation && <th className="py-1 pe-3 font-medium">{translate("Pays own room")}</th>}
                     <th />
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-100">
                   {list.map((r) => (
                     <tr key={r.name}>
-                      <td className="py-1.5 pr-3">
+                      <td className="py-1.5 pe-3">
                         {r.guest_name}
-                        {r.is_master && <Star className="ml-1 inline size-3.5 text-amber-500" aria-label={translate("Main room")} />}
-                        <span className="ml-1 text-xs text-zinc-400">{translate(r.status)}</span>
+                        {r.is_master && <Star className="ms-1 inline size-3.5 text-amber-500" aria-label={translate("Main room")} />}
+                        <span className="ms-1 text-xs text-zinc-400">{translate(r.status)}</span>
                       </td>
-                      <td className={`py-1.5 pr-3 text-right ${r.own_balance > 0.5 ? "font-medium text-rose-700" : "text-zinc-400"}`}>
+                      <td className={`py-1.5 pe-3 text-end ${r.own_balance > 0.5 ? "font-medium text-rose-700" : "text-zinc-400"}`}>
                         {r.own_balance > 0.5 ? inr(r.own_balance) : translate("Nothing")}
                       </td>
                       {g.master_reservation && (
-                        <td className="py-1.5 pr-3">
+                        <td className="py-1.5 pe-3">
                           {!r.is_master && active(r) && (
                             <input
                               type="checkbox"
@@ -962,7 +962,7 @@ export default function GroupControl({
                           )}
                         </td>
                       )}
-                      <td className="py-1.5 text-right">
+                      <td className="py-1.5 text-end">
                         {r.status === "Checked In" && (
                           <Button variant="outline" onClick={() => setCheckingOut(r.name)}>
                             {r.own_balance > 0.5 ? translate("Collect & check out") : translate("Check out")}

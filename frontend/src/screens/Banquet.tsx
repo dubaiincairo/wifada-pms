@@ -280,9 +280,9 @@ export default function Banquet() {
             <CardTitle>{t("All functions")}</CardTitle>
             <div className="flex flex-wrap items-center gap-1.5">
               <div className="relative">
-                <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-zinc-400" />
+                <Search className="pointer-events-none absolute start-2.5 top-1/2 size-3.5 -translate-y-1/2 text-zinc-400" />
                 <input
-                  className={inputCls + " !w-52 pl-8"}
+                  className={inputCls + " !w-52 ps-8"}
                   placeholder={t("Customer, company, hall…")}
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
@@ -312,15 +312,15 @@ export default function Banquet() {
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-zinc-200 text-left text-xs uppercase tracking-wider text-zinc-400">
-                      <th className="py-2 pr-3 font-medium">{t("Date")}</th>
-                      <th className="py-2 pr-3 font-medium">{t("Customer")}</th>
-                      <th className="py-2 pr-3 font-medium">{t("Hall")}</th>
-                      <th className="py-2 pr-3 font-medium">{t("Type")}</th>
-                      <th className="py-2 pr-3 text-right font-medium">{t("Pax")}</th>
-                      <th className="py-2 pr-3 text-right font-medium">{t("Value")}</th>
-                      <th className="py-2 pr-3 text-right font-medium">{t("Due")}</th>
-                      <th className="py-2 pr-3 font-medium">{t("Status")}</th>
+                    <tr className="border-b border-zinc-200 text-start text-xs uppercase tracking-wider text-zinc-400">
+                      <th className="py-2 pe-3 font-medium">{t("Date")}</th>
+                      <th className="py-2 pe-3 font-medium">{t("Customer")}</th>
+                      <th className="py-2 pe-3 font-medium">{t("Hall")}</th>
+                      <th className="py-2 pe-3 font-medium">{t("Type")}</th>
+                      <th className="py-2 pe-3 text-end font-medium">{t("Pax")}</th>
+                      <th className="py-2 pe-3 text-end font-medium">{t("Value")}</th>
+                      <th className="py-2 pe-3 text-end font-medium">{t("Due")}</th>
+                      <th className="py-2 pe-3 font-medium">{t("Status")}</th>
                       <th className="py-2 font-medium">{t("Guest response")}</th>
                     </tr>
                   </thead>
@@ -333,13 +333,13 @@ export default function Banquet() {
                         }
                         className="cursor-pointer border-b border-zinc-100 hover:bg-zinc-50"
                       >
-                        <td className="py-2 pr-3 whitespace-nowrap tabular-nums">
+                        <td className="py-2 pe-3 whitespace-nowrap tabular-nums">
                           {r.event_date}
                           {r.end_date && r.end_date !== r.event_date && (
                             <span className="text-zinc-400"> → {r.end_date}</span>
                           )}
                         </td>
-                        <td className="py-2 pr-3">
+                        <td className="py-2 pe-3">
                           <div className="font-medium">{r.customer_name}</div>
                           {r.company && (
                             <div className="text-xs text-zinc-400">
@@ -347,25 +347,25 @@ export default function Banquet() {
                             </div>
                           )}
                         </td>
-                        <td className="py-2 pr-3 text-zinc-600">{r.venue}</td>
-                        <td className="py-2 pr-3 text-zinc-600">
+                        <td className="py-2 pe-3 text-zinc-600">{r.venue}</td>
+                        <td className="py-2 pe-3 text-zinc-600">
                           {translate(r.event_type)}
                         </td>
-                        <td className="py-2 pr-3 text-right tabular-nums">
+                        <td className="py-2 pe-3 text-end tabular-nums">
                           {r.pax_guaranteed || r.attendees || "-"}
                         </td>
-                        <td className="py-2 pr-3 text-right tabular-nums">
+                        <td className="py-2 pe-3 text-end tabular-nums">
                           {inr(r.grand_total)}
                         </td>
                         <td
                           className={
-                            "py-2 pr-3 text-right tabular-nums " +
+                            "py-2 pe-3 text-end tabular-nums " +
                             (r.balance_due > 0 ? "text-rose-700" : "text-zinc-400")
                           }
                         >
                           {inr(r.balance_due)}
                         </td>
-                        <td className="py-2 pr-3">
+                        <td className="py-2 pe-3">
                           <StatusPill status={r.status} />
                         </td>
                         <td className="py-2 text-xs">
@@ -434,7 +434,7 @@ function RemindersBoard({
             key={f.function}
             onClick={() => onOpen(f.function)}
             className={
-              "flex w-full items-start gap-3 rounded-xl border bg-white px-4 py-3 text-left " +
+              "flex w-full items-start gap-3 rounded-xl border bg-white px-4 py-3 text-start " +
               "transition-colors hover:bg-zinc-50 " +
               (high ? "border-amber-300" : "border-zinc-200")
             }
@@ -467,7 +467,7 @@ function RemindersBoard({
                 ))}
               </ul>
             </div>
-            <div className="shrink-0 text-right text-sm tabular-nums">
+            <div className="shrink-0 text-end text-sm tabular-nums">
               <div>{inr(f.grand_total)}</div>
               {f.balance_due > 0 && (
                 <div className="text-xs text-rose-700">
@@ -890,7 +890,7 @@ function EnquirySheet({
                     disabled={blocked}
                     onClick={() => set("venue", v.name)}
                     className={
-                      "rounded-lg border px-3 py-2 text-left text-sm transition-colors " +
+                      "rounded-lg border px-3 py-2 text-start text-sm transition-colors " +
                       (form.venue === v.name
                         ? "border-brand-600 bg-brand-50"
                         : blocked
@@ -983,15 +983,15 @@ function EquipmentBoard({ onOpen }: { onOpen: (fn: string) => void }) {
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
-                <tr className="border-b border-zinc-200 text-left text-zinc-400">
-                  <th className="py-2 pr-3 font-medium">{t("Item")}</th>
+                <tr className="border-b border-zinc-200 text-start text-zinc-400">
+                  <th className="py-2 pe-3 font-medium">{t("Item")}</th>
                   {days.map((d) => <th key={d} className="px-1 py-2 text-center font-medium tabular-nums">{d.slice(5)}</th>)}
                 </tr>
               </thead>
               <tbody>
                 {data.items.map((it) => (
                   <tr key={it.item} className="border-b border-zinc-100">
-                    <td className="py-2 pr-3">
+                    <td className="py-2 pe-3">
                       <div className="font-medium">{it.item_name}</div>
                       <div className="text-zinc-400">{t("{n} owned", { n: it.stock_qty })}</div>
                     </td>

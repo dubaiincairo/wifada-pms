@@ -223,7 +223,7 @@ export function RateOptions({
               id="night-room-total"
               inputMode="decimal"
               className={cn(
-                "w-28 rounded-md border px-2 py-1 text-right tabular-nums",
+                "w-28 rounded-md border px-2 py-1 text-end tabular-nums",
                 drafts.total !== undefined && parsePrice(drafts.total, digits) === null
                   ? "border-rose-400"
                   : "border-zinc-300",
@@ -273,7 +273,7 @@ export function RateOptions({
                     aria-label={t("Price for {d}", { d: nightLabel(x.date, uiDateLocale(moneyLocale())) })}
                     aria-invalid={bad}
                     className={cn(
-                      "w-28 rounded-md border px-2 py-1 text-right font-medium tabular-nums",
+                      "w-28 rounded-md border px-2 py-1 text-end font-medium tabular-nums",
                       bad ? "border-rose-400" : typed ? "border-brand-600" : "border-zinc-300",
                     )}
                     value={drafts[x.date] ?? plain(priceOf(x))}

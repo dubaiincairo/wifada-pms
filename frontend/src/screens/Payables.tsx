@@ -148,7 +148,7 @@ export default function Payables() {
             ["61 to 90", aging.d61_90],
             ["90+", aging.d90p],
           ] as const).map(([k, v]) => (
-            <div key={k} className="border-r border-zinc-100 px-2 py-2 last:border-r-0">
+            <div key={k} className="border-e border-zinc-100 px-2 py-2 last:border-e-0">
               <div className="text-zinc-400">{translate(k)}</div>
               <div className="font-medium tabular-nums">{fmtMoney(v)}</div>
             </div>
@@ -181,39 +181,39 @@ export default function Payables() {
         </CardHeader>
         <CardContent className="overflow-x-auto">
           {tab === "bills" ? (
-            <table className="w-full text-left text-sm">
+            <table className="w-full text-start text-sm">
               <thead className="text-xs uppercase text-zinc-400">
                 <tr>
-                  <th className="py-2 pr-3">{translate("Vendor")}</th>
-                  <th className="py-2 pr-3">{translate("Bill")}</th>
-                  <th className="py-2 pr-3">{translate("Category")}</th>
-                  <th className="py-2 pr-3">{translate("Due")}</th>
-                  <th className="py-2 pr-3 text-right">{translate("Total")}</th>
-                  <th className="py-2 pr-3 text-right">{translate("Owed")}</th>
-                  <th className="py-2 pr-3">{translate("Status")}</th>
+                  <th className="py-2 pe-3">{translate("Vendor")}</th>
+                  <th className="py-2 pe-3">{translate("Bill")}</th>
+                  <th className="py-2 pe-3">{translate("Category")}</th>
+                  <th className="py-2 pe-3">{translate("Due")}</th>
+                  <th className="py-2 pe-3 text-end">{translate("Total")}</th>
+                  <th className="py-2 pe-3 text-end">{translate("Owed")}</th>
+                  <th className="py-2 pe-3">{translate("Status")}</th>
                   <th className="py-2" />
                 </tr>
               </thead>
               <tbody>
                 {(bills ?? []).map((b) => (
                   <tr key={b.name} className="border-t border-zinc-100">
-                    <td className="py-2 pr-3 font-medium">{b.vendor_name}</td>
-                    <td className="py-2 pr-3">
+                    <td className="py-2 pe-3 font-medium">{b.vendor_name}</td>
+                    <td className="py-2 pe-3">
                       <span className="font-mono text-xs">{b.bill_number || b.name}</span>
                       <span className="block text-xs text-zinc-400">{b.bill_date}</span>
                     </td>
-                    <td className="py-2 pr-3 text-zinc-600">{translate(b.expense_category)}</td>
-                    <td className={`py-2 pr-3 ${b.days_overdue ? "text-rose-700" : ""}`}>
+                    <td className="py-2 pe-3 text-zinc-600">{translate(b.expense_category)}</td>
+                    <td className={`py-2 pe-3 ${b.days_overdue ? "text-rose-700" : ""}`}>
                       {b.due_date}
-                      {b.days_overdue ? <span className="ml-1 text-xs">({translate("{n}d late", { n: b.days_overdue })})</span> : null}
+                      {b.days_overdue ? <span className="ms-1 text-xs">({translate("{n}d late", { n: b.days_overdue })})</span> : null}
                     </td>
-                    <td className="py-2 pr-3 text-right tabular-nums">
+                    <td className="py-2 pe-3 text-end tabular-nums">
                       {fmtMoney(b.total)}
                       {b.tax_amount ? <span className="block text-xs text-zinc-400">{taxLabel()} {fmtMoney(b.tax_amount)}</span> : null}
                     </td>
-                    <td className="py-2 pr-3 text-right font-medium tabular-nums">{b.outstanding ? fmtMoney(b.outstanding) : "-"}</td>
-                    <td className="py-2 pr-3"><StatusBadge status={b.status} /></td>
-                    <td className="py-2 text-right">
+                    <td className="py-2 pe-3 text-end font-medium tabular-nums">{b.outstanding ? fmtMoney(b.outstanding) : "-"}</td>
+                    <td className="py-2 pe-3"><StatusBadge status={b.status} /></td>
+                    <td className="py-2 text-end">
                       <div className="flex justify-end gap-1.5">
                         {canApprove && b.status === "Awaiting Approval" ? (
                           <Button variant="outline" onClick={() => void approve(b)}>{translate("Approve")}</Button>
@@ -237,15 +237,15 @@ export default function Payables() {
               </tbody>
             </table>
           ) : (
-            <table className="w-full text-left text-sm">
+            <table className="w-full text-start text-sm">
               <thead className="text-xs uppercase text-zinc-400">
                 <tr>
-                  <th className="py-2 pr-3">{translate("Vendor")}</th>
-                  <th className="py-2 pr-3">{translate("Category")}</th>
-                  <th className="py-2 pr-3">{translate("Contact")}</th>
-                  <th className="py-2 pr-3">{translate("Terms")}</th>
-                  <th className="py-2 pr-3 text-right">{translate("Overdue")}</th>
-                  <th className="py-2 text-right">{translate("Owed")}</th>
+                  <th className="py-2 pe-3">{translate("Vendor")}</th>
+                  <th className="py-2 pe-3">{translate("Category")}</th>
+                  <th className="py-2 pe-3">{translate("Contact")}</th>
+                  <th className="py-2 pe-3">{translate("Terms")}</th>
+                  <th className="py-2 pe-3 text-end">{translate("Overdue")}</th>
+                  <th className="py-2 text-end">{translate("Owed")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -255,18 +255,18 @@ export default function Payables() {
                     className={`border-t border-zinc-100 ${canEnter ? "cursor-pointer hover:bg-zinc-50" : ""} ${v.disabled ? "text-zinc-400" : ""}`}
                     onClick={() => canEnter && setSheet({ vendor: v })}
                   >
-                    <td className="py-2 pr-3 font-medium">
+                    <td className="py-2 pe-3 font-medium">
                       {v.vendor_name}
-                      {v.disabled ? <span className="ml-2 rounded bg-zinc-100 px-1.5 py-0.5 text-[10px]">{translate("Disabled")}</span> : null}
+                      {v.disabled ? <span className="ms-2 rounded bg-zinc-100 px-1.5 py-0.5 text-[10px]">{translate("Disabled")}</span> : null}
                     </td>
-                    <td className="py-2 pr-3">{translate(v.expense_category)}</td>
-                    <td className="py-2 pr-3 text-zinc-600">
+                    <td className="py-2 pe-3">{translate(v.expense_category)}</td>
+                    <td className="py-2 pe-3 text-zinc-600">
                       {v.contact_name || "-"}
                       {v.phone ? <span className="block text-xs text-zinc-400">{v.phone}</span> : null}
                     </td>
-                    <td className="py-2 pr-3 text-xs text-zinc-500">{translate("{n} days", { n: v.payment_terms_days ?? 0 })}</td>
-                    <td className={`py-2 pr-3 text-right tabular-nums ${v.overdue ? "font-medium text-rose-700" : ""}`}>{v.overdue ? fmtMoney(v.overdue) : "-"}</td>
-                    <td className="py-2 text-right font-medium tabular-nums">{fmtMoney(v.balance)}</td>
+                    <td className="py-2 pe-3 text-xs text-zinc-500">{translate("{n} days", { n: v.payment_terms_days ?? 0 })}</td>
+                    <td className={`py-2 pe-3 text-end tabular-nums ${v.overdue ? "font-medium text-rose-700" : ""}`}>{v.overdue ? fmtMoney(v.overdue) : "-"}</td>
+                    <td className="py-2 text-end font-medium tabular-nums">{fmtMoney(v.balance)}</td>
                   </tr>
                 ))}
                 {!vendors.length ? (
@@ -415,7 +415,7 @@ function NewBill(props: { vendors: Vendor[]; categories: string[]; onClose: () =
         </div>
         {!due && v ? <p className="text-xs text-zinc-500">{translate("Left empty, it is due {n} days after the bill date.", { n: v.payment_terms_days })}</p> : null}
         <Field label="Description"><textarea className={field} rows={2} value={description} onChange={(e) => setDescription(e.target.value)} /></Field>
-        <p className="text-right text-zinc-500">{translate("Total about {v0}", { v0: fmtMoney(preview) })}</p>
+        <p className="text-end text-zinc-500">{translate("Total about {v0}", { v0: fmtMoney(preview) })}</p>
       </div>
     </Sheet>
   )

@@ -183,7 +183,7 @@ export default function ModifierManager({ onClose, onChanged }: { onClose: () =>
         </div>
 
         <div className="flex min-h-0 flex-1">
-          <div className="flex w-72 shrink-0 flex-col border-r border-zinc-200">
+          <div className="flex w-72 shrink-0 flex-col border-e border-zinc-200">
             <div className="p-2">
               <Button className="w-full" onClick={startNew}><Plus className="size-4" />{translate("New group")}</Button>
             </div>
@@ -200,7 +200,7 @@ export default function ModifierManager({ onClose, onChanged }: { onClose: () =>
                     {list.map((g) => (
                       <li key={g.name}>
                         <button onClick={() => edit(g)}
-                          className={cn("flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left hover:bg-zinc-50",
+                          className={cn("flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-start hover:bg-zinc-50",
                             form?.name === g.name && "bg-brand-50 ring-1 ring-brand-200")}>
                           <div className="min-w-0 flex-1">
                             <div className="truncate text-sm font-semibold text-zinc-800">{g.group_name}</div>
@@ -264,7 +264,7 @@ export default function ModifierManager({ onClose, onChanged }: { onClose: () =>
                           <span className="block text-xs text-zinc-500">{translate("Off: pick one. On: tick as many as the limit allows.")}</span></span>
                       </label>
                       {form.multi && (
-                        <label className="flex items-center gap-2 pl-6 text-sm">
+                        <label className="flex items-center gap-2 ps-6 text-sm">
                           <span className="text-xs font-semibold text-zinc-500">{translate("Most choices")}</span>
                           <input type="number" min="0" step="1" inputMode="numeric" className={cn(inputCls, "w-20")}
                             value={form.max_choices} placeholder="0"
@@ -277,7 +277,7 @@ export default function ModifierManager({ onClose, onChanged }: { onClose: () =>
                       <span className="mb-1 block text-xs font-semibold text-zinc-500">{translate("Order on the till")}</span>
                       <input type="number" step="1" inputMode="numeric" className={cn(inputCls, "w-28")}
                         value={form.sort_order} onChange={(e) => patch({ sort_order: e.target.value })} />
-                      <span className="ml-2 text-xs text-zinc-400">{translate("Lowest first")}</span>
+                      <span className="ms-2 text-xs text-zinc-400">{translate("Lowest first")}</span>
                     </label>
                   </section>
 
@@ -357,9 +357,9 @@ export default function ModifierManager({ onClose, onChanged }: { onClose: () =>
                       </h3>
                       <div className="flex items-center gap-2">
                         <div className="relative">
-                          <Search className="absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-zinc-400" />
+                          <Search className="absolute start-2.5 top-1/2 size-3.5 -translate-y-1/2 text-zinc-400" />
                           <input value={find} onChange={(e) => setFind(e.target.value)} placeholder={translate("Find a dish…")}
-                            className={cn(inputCls, "w-48 py-1 pl-8")} />
+                            className={cn(inputCls, "w-48 py-1 ps-8")} />
                         </div>
                         <Button variant="outline" className="h-8 text-xs" disabled={!outletDishes.length}
                           onClick={() => setMany(outletDishes.map((d) => d.name), true)}>{translate("Tick all shown")}</Button>
@@ -398,7 +398,7 @@ export default function ModifierManager({ onClose, onChanged }: { onClose: () =>
                     </Button>
                   )}
                   {saved && <span className="text-sm font-medium text-emerald-600" role="status">{translate("Saved")}</span>}
-                  <Button className="ml-auto h-11 px-6" disabled={busy || !form.group_name.trim() || !form.outlet} onClick={save}>
+                  <Button className="ms-auto h-11 px-6" disabled={busy || !form.group_name.trim() || !form.outlet} onClick={save}>
                     {translate("Save group")}
                   </Button>
                 </div>

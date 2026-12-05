@@ -253,7 +253,7 @@ export default function GoLiveImport({
         <header className="flex flex-wrap items-center gap-2">
           <FileUp className="size-5 text-brand-600" aria-hidden />
           <h1 className="text-xl font-semibold tracking-tight">{t("Go-live import")}</h1>
-          <p className="ml-2 text-sm text-zinc-500">
+          <p className="ms-2 text-sm text-zinc-500">
             {t("Bring bookings, companies and opening balances over from your old system, then reconcile before you switch.")}
           </p>
         </header>
@@ -272,7 +272,7 @@ export default function GoLiveImport({
             aria-selected={tab === tb.id}
             onClick={() => setTab(tb.id)}
             className={cn(
-              "flex-1 rounded-lg px-3 py-2 text-left text-sm transition",
+              "flex-1 rounded-lg px-3 py-2 text-start text-sm transition",
               tab === tb.id ? "bg-white font-semibold text-zinc-900 shadow-sm" : "text-zinc-600 hover:text-zinc-900",
             )}
           >
@@ -462,22 +462,22 @@ function PreviewPanel({ kind, preview }: { kind: FileKind; preview: Preview }) {
         ))}
       </div>
       {kind === "opening" && (
-        <table className="w-full text-left text-sm">
+        <table className="w-full text-start text-sm">
           <thead className="text-xs uppercase text-zinc-500">
             <tr>
               <th className="py-1 font-medium">{t("Category")}</th>
-              <th className="py-1 text-right font-medium">{t("Rows")}</th>
-              <th className="py-1 text-right font-medium">{t("Total")}</th>
-              <th className="py-1 text-right font-medium">{t("Already posted")}</th>
+              <th className="py-1 text-end font-medium">{t("Rows")}</th>
+              <th className="py-1 text-end font-medium">{t("Total")}</th>
+              <th className="py-1 text-end font-medium">{t("Already posted")}</th>
             </tr>
           </thead>
           <tbody className="tabular-nums">
             {(preview as OpeningPreview).categories.map((c) => (
               <tr key={c.category} className="border-t border-zinc-200">
                 <td className="py-1">{t(c.label)}</td>
-                <td className="py-1 text-right">{c.count}</td>
-                <td className="py-1 text-right">{fmtMoney(c.total)}</td>
-                <td className="py-1 text-right">{c.already_posted}</td>
+                <td className="py-1 text-end">{c.count}</td>
+                <td className="py-1 text-end">{fmtMoney(c.total)}</td>
+                <td className="py-1 text-end">{c.already_posted}</td>
               </tr>
             ))}
           </tbody>
@@ -520,26 +520,26 @@ function ReconView({ recon }: { recon: Reconciliation }) {
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[34rem] text-left text-sm">
+        <table className="w-full min-w-[34rem] text-start text-sm">
           <thead className="text-xs uppercase text-zinc-500">
             <tr>
               <th className="py-1.5 font-medium">{t("Category")}</th>
-              <th className="py-1.5 text-right font-medium">{t("File rows")}</th>
-              <th className="py-1.5 text-right font-medium">{t("File total")}</th>
-              <th className="py-1.5 text-right font-medium">{t("In Wifada")}</th>
-              <th className="py-1.5 text-right font-medium">{t("Wifada total")}</th>
-              <th className="py-1.5 text-right font-medium">{t("Status")}</th>
+              <th className="py-1.5 text-end font-medium">{t("File rows")}</th>
+              <th className="py-1.5 text-end font-medium">{t("File total")}</th>
+              <th className="py-1.5 text-end font-medium">{t("In Wifada")}</th>
+              <th className="py-1.5 text-end font-medium">{t("Wifada total")}</th>
+              <th className="py-1.5 text-end font-medium">{t("Status")}</th>
             </tr>
           </thead>
           <tbody className="tabular-nums">
             {recon.categories.map((c) => (
               <tr key={c.category} className="border-t border-zinc-200 align-top">
                 <td className="py-1.5">{t(c.label)}</td>
-                <td className="py-1.5 text-right">{c.file_count}</td>
-                <td className="py-1.5 text-right">{c.category === "companies" ? "-" : money(c.file_total)}</td>
-                <td className="py-1.5 text-right">{c.kamra_count}</td>
-                <td className="py-1.5 text-right">{money(c.kamra_total)}</td>
-                <td className="py-1.5 text-right">
+                <td className="py-1.5 text-end">{c.file_count}</td>
+                <td className="py-1.5 text-end">{c.category === "companies" ? "-" : money(c.file_total)}</td>
+                <td className="py-1.5 text-end">{c.kamra_count}</td>
+                <td className="py-1.5 text-end">{money(c.kamra_total)}</td>
+                <td className="py-1.5 text-end">
                   <Badge tone={c.matched ? "green" : "rose"}>{c.matched ? t("Matches") : t("Differs")}</Badge>
                 </td>
               </tr>
@@ -553,22 +553,22 @@ function ReconView({ recon }: { recon: Reconciliation }) {
         .map((c) => (
           <div key={`${c.category}-co`} className="overflow-x-auto">
             <p className="mb-1 text-xs font-semibold uppercase text-zinc-500">{t("City ledger by company")}</p>
-            <table className="w-full min-w-[30rem] text-left text-sm">
+            <table className="w-full min-w-[30rem] text-start text-sm">
               <thead className="text-xs text-zinc-500">
                 <tr>
                   <th className="py-1 font-medium">{t("Company")}</th>
-                  <th className="py-1 text-right font-medium">{t("File")}</th>
-                  <th className="py-1 text-right font-medium">{t("Carried over")}</th>
-                  <th className="py-1 text-right font-medium">{t("Account balance")}</th>
+                  <th className="py-1 text-end font-medium">{t("File")}</th>
+                  <th className="py-1 text-end font-medium">{t("Carried over")}</th>
+                  <th className="py-1 text-end font-medium">{t("Account balance")}</th>
                 </tr>
               </thead>
               <tbody className="tabular-nums">
                 {c.by_company!.map((b) => (
                   <tr key={b.company} className="border-t border-zinc-200">
                     <td className={cn("py-1", !b.matched && "text-rose-600")}>{b.company}</td>
-                    <td className="py-1 text-right">{fmtMoney(b.file)}</td>
-                    <td className="py-1 text-right">{fmtMoney(b.kamra)}</td>
-                    <td className="py-1 text-right">{fmtMoney(b.balance)}</td>
+                    <td className="py-1 text-end">{fmtMoney(b.file)}</td>
+                    <td className="py-1 text-end">{fmtMoney(b.kamra)}</td>
+                    <td className="py-1 text-end">{fmtMoney(b.balance)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -579,7 +579,7 @@ function ReconView({ recon }: { recon: Reconciliation }) {
       {recon.blockers.length > 0 && (
         <div className="rounded-lg bg-zinc-50 px-4 py-3 text-sm">
           <p className="mb-1 font-medium text-zinc-800">{t("To fix before go-live")}</p>
-          <ul className="list-disc space-y-0.5 pl-5 text-rose-700">
+          <ul className="list-disc space-y-0.5 ps-5 text-rose-700">
             {recon.blockers.map((b, i) => (
               <li key={i}>{b}</li>
             ))}
@@ -589,7 +589,7 @@ function ReconView({ recon }: { recon: Reconciliation }) {
             .map((c) => (
               <div key={`${c.category}-p`} className="mt-2">
                 <p className="text-xs font-semibold uppercase text-zinc-500">{t(c.label)}</p>
-                <ul className="list-disc pl-5 text-zinc-700">
+                <ul className="list-disc ps-5 text-zinc-700">
                   {c.problems.map((p, i) => (
                     <li key={i}>{p}</li>
                   ))}

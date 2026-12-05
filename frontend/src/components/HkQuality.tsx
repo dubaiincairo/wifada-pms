@@ -86,7 +86,7 @@ export function RoomStatusCases({ staff }: { staff: { user: string; full_name: s
             <li key={c.name} className="py-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span>
-                  <span className="mr-1.5 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-800">{t("Open case")}</span>
+                  <span className="me-1.5 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-800">{t("Open case")}</span>
                   <b>{c.room_number}</b> · {translate(c.issue)}
                   <span className="text-zinc-400"> · {t("Owner: {who}", { who: name(c.case_owner) })}</span>
                 </span>
@@ -142,24 +142,24 @@ export function InspectionQuality() {
         </select>
       </CardHeader>
       <CardContent>
-        <table className="w-full text-left text-sm">
+        <table className="w-full text-start text-sm">
           <thead className="text-xs text-zinc-400">
             <tr>
-              <th className="py-1.5 pr-3">{by === "attendant" ? t("Attendant") : t("Room type")}</th>
-              <th className="py-1.5 pr-3 text-right">{t("Inspected")}</th>
-              <th className="py-1.5 pr-3 text-right">{t("Pass rate")}</th>
-              <th className="py-1.5 pr-3 text-right">{t("Checkout cleans")}</th>
-              <th className="py-1.5 text-right">{t("Average turn")}</th>
+              <th className="py-1.5 pe-3">{by === "attendant" ? t("Attendant") : t("Room type")}</th>
+              <th className="py-1.5 pe-3 text-end">{t("Inspected")}</th>
+              <th className="py-1.5 pe-3 text-end">{t("Pass rate")}</th>
+              <th className="py-1.5 pe-3 text-end">{t("Checkout cleans")}</th>
+              <th className="py-1.5 text-end">{t("Average turn")}</th>
             </tr>
           </thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.key ?? "-"} className="border-t border-zinc-100">
-                <td className="py-1.5 pr-3">{r.label || t("Unassigned")}</td>
-                <td className="py-1.5 pr-3 text-right tabular-nums">{r.inspected}</td>
-                <td className="py-1.5 pr-3 text-right tabular-nums">{r.pass_rate == null ? "-" : `${r.pass_rate}%`}</td>
-                <td className="py-1.5 pr-3 text-right tabular-nums">{r.cleans}</td>
-                <td className="py-1.5 text-right tabular-nums">
+                <td className="py-1.5 pe-3">{r.label || t("Unassigned")}</td>
+                <td className="py-1.5 pe-3 text-end tabular-nums">{r.inspected}</td>
+                <td className="py-1.5 pe-3 text-end tabular-nums">{r.pass_rate == null ? "-" : `${r.pass_rate}%`}</td>
+                <td className="py-1.5 pe-3 text-end tabular-nums">{r.cleans}</td>
+                <td className="py-1.5 text-end tabular-nums">
                   {r.avg_turn_minutes == null ? "-" : t("{n} min", { n: Math.round(r.avg_turn_minutes) })}
                 </td>
               </tr>

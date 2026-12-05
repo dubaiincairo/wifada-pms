@@ -210,14 +210,14 @@ export default function RoomChangeDialog(props: {
               </button>
             ))}
           </div>
-          <label className="relative ml-auto">
-            <Search className="pointer-events-none absolute left-2.5 top-2.5 size-4 text-zinc-400" aria-hidden />
+          <label className="relative ms-auto">
+            <Search className="pointer-events-none absolute start-2.5 top-2.5 size-4 text-zinc-400" aria-hidden />
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder={t("Room no.")}
               aria-label={t("Search room number")}
-              className="w-32 rounded-lg border border-zinc-300 py-2 pl-8 pr-2 text-sm focus:outline-2 focus:outline-brand-600"
+              className="w-32 rounded-lg border border-zinc-300 py-2 ps-8 pe-2 text-sm focus:outline-2 focus:outline-brand-600"
             />
           </label>
         </div>
@@ -249,7 +249,7 @@ export default function RoomChangeDialog(props: {
                       onClick={() => { setPick(r); setError(null) }}
                       title={(r.free ? undefined : t("Booked for these dates"))}
                       className={cn(
-                        "rounded-lg border px-2.5 py-2 text-left transition-colors",
+                        "rounded-lg border px-2.5 py-2 text-start transition-colors",
                         !r.free && "cursor-not-allowed border-dashed border-zinc-200 bg-zinc-50 opacity-50",
                         r.free && pick?.name !== r.name && "border-zinc-200 hover:border-zinc-400",
                         pick?.name === r.name && "border-brand-600 bg-brand-50 ring-2 ring-brand-600/30",

@@ -527,9 +527,9 @@ function Members({ customers, onError, onReceipt }: {
               <code className="break-all text-xs text-zinc-500">{pass.code}</code>
             </div>
           )}
-          <table className="w-full text-left">
+          <table className="w-full text-start">
             <thead className="text-xs uppercase text-zinc-400">
-              <tr><th className="py-1">{t("Date")}</th><th>{t("What")}</th><th className="text-right">{t("Charged")}</th><th className="text-right">{t("Paid")}</th><th /></tr>
+              <tr><th className="py-1">{t("Date")}</th><th>{t("What")}</th><th className="text-end">{t("Charged")}</th><th className="text-end">{t("Paid")}</th><th /></tr>
             </thead>
             <tbody>
               {ledger.entries.map((e) => (
@@ -540,9 +540,9 @@ function Members({ customers, onError, onReceipt }: {
                     {e.visits_left != null ? ` · ${t("{n} visits left", { n: e.visits_left })}` : ""}
                     {e.status && e.status !== "Active" ? ` · ${t(e.status)}` : ""}
                   </td>
-                  <td className="text-right tabular-nums">{e.charged ? fmtMoney(e.charged) : "-"}</td>
-                  <td className="text-right tabular-nums">{e.paid ? fmtMoney(e.paid) : "-"}</td>
-                  <td className="text-right">
+                  <td className="text-end tabular-nums">{e.charged ? fmtMoney(e.charged) : "-"}</td>
+                  <td className="text-end tabular-nums">{e.paid ? fmtMoney(e.paid) : "-"}</td>
+                  <td className="text-end">
                     {e.paid > 0 && <button type="button" className="underline" onClick={() => onReceipt(e.ref)}>{t("Receipt")}</button>}
                   </td>
                 </tr>
@@ -597,16 +597,16 @@ function Report({ property, onError }: { property: string; onError: (e: string) 
             <Figure label={t("Membership fees")} value={String(fmtMoney(data.revenue.membership))} />
             <Figure label={t("Outside customers in all")} value={String(fmtMoney(data.revenue.external_total))} />
           </div>
-          <table className="w-full text-left">
+          <table className="w-full text-start">
             <thead className="text-xs uppercase text-zinc-400">
-              <tr><th className="py-1">{t("Facility")}</th><th className="text-right">{t("Visits")}</th><th className="text-right">{t("Revenue")}</th></tr>
+              <tr><th className="py-1">{t("Facility")}</th><th className="text-end">{t("Visits")}</th><th className="text-end">{t("Revenue")}</th></tr>
             </thead>
             <tbody>
               {Object.entries(data.by_facility).map(([name, f]) => (
                 <tr key={name} className="border-t border-zinc-100">
                   <td className="py-1.5">{name}</td>
-                  <td className="text-right tabular-nums">{f.visits}</td>
-                  <td className="text-right tabular-nums">{fmtMoney(f.revenue)}</td>
+                  <td className="text-end tabular-nums">{f.visits}</td>
+                  <td className="text-end tabular-nums">{fmtMoney(f.revenue)}</td>
                 </tr>
               ))}
             </tbody>

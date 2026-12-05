@@ -147,17 +147,17 @@ export default function RecipeManager({ onClose }: { onClose: () => void }) {
         </div>
 
         <div className="flex min-h-0 flex-1">
-          <div className="flex w-72 shrink-0 flex-col border-r border-zinc-200">
+          <div className="flex w-72 shrink-0 flex-col border-e border-zinc-200">
             <div className="relative p-2">
-              <Search className="absolute left-4 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
+              <Search className="absolute start-4 top-1/2 size-4 -translate-y-1/2 text-zinc-400" />
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={translate("Find a dish…")}
-                className="w-full rounded-lg border border-zinc-300 py-1.5 pl-8 pr-2 text-sm" />
+                className="w-full rounded-lg border border-zinc-300 py-1.5 ps-8 pe-2 text-sm" />
             </div>
             <ul className="flex-1 overflow-y-auto px-2 pb-2">
               {shown.map((d) => (
                 <li key={d.name}>
                   <button onClick={() => open(d)}
-                    className={cn("w-full rounded-lg px-2 py-1.5 text-left hover:bg-zinc-50",
+                    className={cn("w-full rounded-lg px-2 py-1.5 text-start hover:bg-zinc-50",
                       picked?.name === d.name && "bg-brand-50 ring-1 ring-brand-200")}>
                     <div className="flex items-center justify-between gap-2">
                       <span className="truncate text-sm font-semibold text-zinc-800">{d.item_name}</span>
@@ -167,7 +167,7 @@ export default function RecipeManager({ onClose }: { onClose: () => void }) {
                       </span>
                     </div>
                     <div className="truncate text-xs text-zinc-400">{d.outlet_name}
-                      {d.tracked && <span className="ml-1 text-emerald-700">· {translate("own stock")}</span>}
+                      {d.tracked && <span className="ms-1 text-emerald-700">· {translate("own stock")}</span>}
                     </div>
                     {d.lines > 0 && (
                       <div className={cn("truncate text-xs tabular-nums",
@@ -211,12 +211,12 @@ export default function RecipeManager({ onClose }: { onClose: () => void }) {
                     </div>
                   ) : (
                     <table className="w-full text-sm">
-                      <thead className="text-left text-xs uppercase text-zinc-400">
+                      <thead className="text-start text-xs uppercase text-zinc-400">
                         <tr>
                           <th className="pb-1">{translate("Ingredient")}</th>
                           <th className="pb-1">{translate("Qty per dish")}</th>
                           <th className="pb-1">{translate("On hand")}</th>
-                          {totals && <th className="pb-1 pr-2 text-right">{translate("Cost")}</th>}
+                          {totals && <th className="pb-1 pe-2 text-end">{translate("Cost")}</th>}
                           <th className="pb-1"></th>
                         </tr>
                       </thead>
@@ -225,7 +225,7 @@ export default function RecipeManager({ onClose }: { onClose: () => void }) {
                           const meta = ings.find((x) => x.name === l.ingredient)
                           return (
                             <tr key={i}>
-                              <td className="py-1.5 pr-2">
+                              <td className="py-1.5 pe-2">
                                 <select value={l.ingredient}
                                   onChange={(e) => setLines(lines.map((x, j) =>
                                     j === i ? { ...x, ingredient: e.target.value } : x))}
@@ -238,13 +238,13 @@ export default function RecipeManager({ onClose }: { onClose: () => void }) {
                                   ))}
                                 </select>
                               </td>
-                              <td className="py-1.5 pr-2 whitespace-nowrap">
+                              <td className="py-1.5 pe-2 whitespace-nowrap">
                                 <input type="number" min="0" step="any" inputMode="decimal"
                                   value={l.qty}
                                   onChange={(e) => setLines(lines.map((x, j) =>
                                     j === i ? { ...x, qty: e.target.value } : x))}
                                   className="w-24 rounded border border-zinc-300 px-2 py-1 tabular-nums" />
-                                <span className="ml-1 text-xs text-zinc-400">
+                                <span className="ms-1 text-xs text-zinc-400">
                                   {meta?.uom ?? l.uom ?? ""}
                                 </span>
                               </td>
@@ -256,14 +256,14 @@ export default function RecipeManager({ onClose }: { onClose: () => void }) {
                                     </span>}
                               </td>
                               {totals && (
-                                <td className="py-1.5 pr-2 text-right tabular-nums text-zinc-600">
+                                <td className="py-1.5 pe-2 text-end tabular-nums text-zinc-600">
                                   {totals.lines[i] !== null ? fmtCost(totals.lines[i] as number)
                                     : meta && Number(l.qty) > 0
                                       ? <span className="text-xs text-amber-700">{translate("no cost")}</span>
                                       : "-"}
                                 </td>
                               )}
-                              <td className="py-1.5 text-right">
+                              <td className="py-1.5 text-end">
                                 <button aria-label={translate("Remove line")}
                                   onClick={() => setLines(lines.filter((_, j) => j !== i))}
                                   className="grid size-8 place-items-center rounded-lg text-zinc-400 hover:bg-rose-50 hover:text-rose-600">
@@ -283,7 +283,7 @@ export default function RecipeManager({ onClose }: { onClose: () => void }) {
                       <Plus className="size-4" />{translate("Add ingredient")}</Button>
                   )}
                   {canStart && !tracking && (
-                    <Button variant="outline" className="ml-2 mt-3" onClick={() => setTracking(true)}>
+                    <Button variant="outline" className="ms-2 mt-3" onClick={() => setTracking(true)}>
                       {translate("Track this item's own stock")}</Button>
                   )}
                   {canStart && tracking && (
@@ -296,15 +296,15 @@ export default function RecipeManager({ onClose }: { onClose: () => void }) {
                     <div className="mt-4 rounded-xl border border-zinc-200 px-4 py-3 text-sm">
                       <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 tabular-nums">
                         <dt className="text-zinc-500">{translate("Cost per portion")}</dt>
-                        <dd className="text-right font-semibold text-zinc-800">
+                        <dd className="text-end font-semibold text-zinc-800">
                           {totals.cost === null ? "-" : `${cur()}${fmtCost(totals.cost)}`}
                         </dd>
                         <dt className="text-zinc-500">{translate("Menu price")}
-                          <span className="ml-1 text-xs text-zinc-400">{translate("before tax and service charge")}</span>
+                          <span className="ms-1 text-xs text-zinc-400">{translate("before tax and service charge")}</span>
                         </dt>
-                        <dd className="text-right text-zinc-800">{`${cur()}${fmtCost(price ?? 0)}`}</dd>
+                        <dd className="text-end text-zinc-800">{`${cur()}${fmtCost(price ?? 0)}`}</dd>
                         <dt className="text-zinc-500">{translate("Margin")}</dt>
-                        <dd className={cn("text-right font-semibold",
+                        <dd className={cn("text-end font-semibold",
                           totals.margin !== null && totals.margin < 0 ? "text-rose-600" : "text-zinc-800")}>
                           {totals.margin === null ? "-"
                             : `${cur()}${fmtCost(totals.margin)}${totals.pct === null ? "" : ` · ${totals.pct.toFixed(1)}%`}`}
@@ -324,7 +324,7 @@ export default function RecipeManager({ onClose }: { onClose: () => void }) {
                 {!tracked && (
                   <div className="flex items-center gap-3 border-t border-zinc-200 p-4">
                     {saved && <span className="text-sm font-medium text-emerald-600">{translate("Saved")}</span>}
-                    <Button className="ml-auto h-11 px-6" disabled={busy} onClick={save}>{translate("Save recipe")}</Button>
+                    <Button className="ms-auto h-11 px-6" disabled={busy} onClick={save}>{translate("Save recipe")}</Button>
                   </div>
                 )}
               </>

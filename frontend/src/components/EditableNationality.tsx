@@ -87,7 +87,7 @@ export default function EditableNationality(props: {
       <span className="print:inline">{displayed}</span>
       <button
         type="button"
-        className="ml-2 text-xs font-medium text-brand-700 hover:underline print:hidden"
+        className="ms-2 text-xs font-medium text-brand-700 hover:underline print:hidden"
         onClick={startEdit}
       >{translate("edit")}</button>
     </span>

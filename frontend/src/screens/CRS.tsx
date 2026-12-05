@@ -322,7 +322,7 @@ export default function CRS() {
                     <span className="font-medium">{leg.property_name}</span>
                     <span className="text-zinc-500">{leg.room_type_name} · {leg.check_in_date} → {leg.check_out_date}</span>
                     {q && q.available < 1 && <Badge tone="rose">{t("No room free")}</Badge>}
-                    <span className="ml-auto font-medium">{q ? amt(q.amount_after_tax, moneyOf(q), newTripMixed) : "…"}</span>
+                    <span className="ms-auto font-medium">{q ? amt(q.amount_after_tax, moneyOf(q), newTripMixed) : "…"}</span>
                     <Button variant="ghost" aria-label={t("Remove stay")}
                       onClick={() => setTrip(trip.filter((_, j) => j !== i))}>
                       <X className="size-4" />
@@ -380,7 +380,7 @@ export default function CRS() {
                 <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
                   <div>
                     <span className="text-base font-semibold text-zinc-800">{p.property_name}</span>
-                    <span className="ml-2 inline-flex items-center gap-1 text-xs text-zinc-400">
+                    <span className="ms-2 inline-flex items-center gap-1 text-xs text-zinc-400">
                       <MapPin className="size-3" />{p.city}
                     </span>
                   </div>
@@ -405,7 +405,7 @@ export default function CRS() {
                           })}
                         </div>
                       </div>
-                      <div className="text-right">
+                      <div className="text-end">
                         <div className="text-sm font-semibold">{amt(rt.total, moneyOf(p))}</div>
                         <div className="text-[11px] text-zinc-400">{t("total, taxes in")}</div>
                       </div>
@@ -442,14 +442,14 @@ export default function CRS() {
           <div className="divide-y divide-zinc-100">
             {trips.map((r) => (
               <button key={r.name} onClick={() => setOpenTrip(r.name)}
-                className="flex w-full flex-wrap items-center gap-2 py-2.5 text-left text-sm hover:bg-zinc-50">
+                className="flex w-full flex-wrap items-center gap-2 py-2.5 text-start text-sm hover:bg-zinc-50">
                 <span className="font-mono text-xs text-zinc-500">{r.name}</span>
                 <span className="font-medium text-zinc-800">{r.guest_name}</span>
                 <span className="text-xs text-zinc-500">
                   {r.legs.map((l) => l.property).join(" → ")}
                   {r.legs.length > 0 && ` · ${r.legs[0].check_in_date} → ${r.legs[r.legs.length - 1].check_out_date}`}
                 </span>
-                <Badge className="ml-auto" tone={STATUS_TONE[r.status] ?? "zinc"}>{statusLabel(r.status)}</Badge>
+                <Badge className="ms-auto" tone={STATUS_TONE[r.status] ?? "zinc"}>{statusLabel(r.status)}</Badge>
               </button>
             ))}
           </div>
@@ -612,7 +612,7 @@ function TripSheet({ name, onClose, onChanged }: { name: string; onClose: () => 
                   <span className="flex size-5 items-center justify-center rounded-full bg-zinc-800 text-[11px] font-semibold text-white">{i + 1}</span>
                   <span className="font-semibold">{l.property_name}</span>
                   {l.city && <span className="text-xs text-zinc-400">{l.city}</span>}
-                  <Badge className="ml-auto" tone={STATUS_TONE[l.status] ?? "zinc"}>{statusLabel(l.status)}</Badge>
+                  <Badge className="ms-auto" tone={STATUS_TONE[l.status] ?? "zinc"}>{statusLabel(l.status)}</Badge>
                 </div>
                 <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-zinc-600">
                   <span>{l.check_in_date} → {l.check_out_date}</span>

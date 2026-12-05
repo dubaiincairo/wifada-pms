@@ -42,7 +42,7 @@ export default function AppLauncher() {
           <button
             key={app.id}
             onClick={() => open(app)}
-            className="group flex items-start gap-3 rounded-lg border border-zinc-200 bg-white p-3.5 text-left transition-colors hover:border-zinc-300 hover:bg-zinc-50"
+            className="group flex items-start gap-3 rounded-lg border border-zinc-200 bg-white p-3.5 text-start transition-colors hover:border-zinc-300 hover:bg-zinc-50"
           >
             <span
               className={cn(
@@ -72,7 +72,7 @@ export default function AppLauncher() {
                 href={app.url}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-3 rounded-lg border border-zinc-200 bg-white p-3.5 text-left transition-colors hover:border-zinc-300 hover:bg-zinc-50"
+                className="flex items-center gap-3 rounded-lg border border-zinc-200 bg-white p-3.5 text-start transition-colors hover:border-zinc-300 hover:bg-zinc-50"
               >
                 <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-md", APP_TILE)}>
                   <ConnectedAppIcon src={app.icon} />
@@ -87,7 +87,7 @@ export default function AppLauncher() {
       {canMarket && (
         <button
           onClick={() => navigate("/marketplace")}
-          className="flex w-full items-center gap-3 rounded-lg border border-dashed border-zinc-300 bg-white p-3.5 text-left hover:border-zinc-400 hover:bg-zinc-50"
+          className="flex w-full items-center gap-3 rounded-lg border border-dashed border-zinc-300 bg-white p-3.5 text-start hover:border-zinc-400 hover:bg-zinc-50"
         >
           <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-md", APP_TILE)}>
             <Store className="size-4" strokeWidth={1.75} aria-hidden />

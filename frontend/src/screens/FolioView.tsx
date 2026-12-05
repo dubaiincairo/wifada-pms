@@ -268,7 +268,7 @@ function VerifyTaxId({ taxId, name }: { taxId: string; name: string }) {
         }}>
         {busy ? t("Checking…") : t("Verify")}
       </button>
-      {res && <span className={`ml-1 text-xs ${res.ok ? "text-emerald-700" : "text-red-700"}`}>{translate(res.text)}</span>}
+      {res && <span className={`ms-1 text-xs ${res.ok ? "text-emerald-700" : "text-red-700"}`}>{translate(res.text)}</span>}
     </span>
   )
 }
@@ -502,7 +502,7 @@ export default function FolioView() {
                         title={t("Delete this empty folio")}
                         disabled={busy}
                         onClick={() => removeFolio(s)}
-                        className="pr-1.5 text-zinc-300 hover:text-rose-500"
+                        className="pe-1.5 text-zinc-300 hover:text-rose-500"
                       >
                         <X className="size-3.5" />
                       </button>
@@ -859,7 +859,7 @@ export default function FolioView() {
                 </p>
               </div>
             </div>
-            <div className="text-right">
+            <div className="text-end">
               <p className="font-mono text-lg font-semibold">
                 {doc?.number ?? folio.invoice_number ?? folio.name}
               </p>
@@ -1052,7 +1052,7 @@ export default function FolioView() {
                           </span>
                         )}
                         <button
-                          className="ml-auto text-xs text-zinc-400 hover:text-zinc-700"
+                          className="ms-auto text-xs text-zinc-400 hover:text-zinc-700"
                           onClick={() => {
                             setSelected(new Set())
                             setPartVal("")
@@ -1087,8 +1087,8 @@ export default function FolioView() {
                             <span
                               className={
                                 s.balance > 0
-                                  ? "ml-1.5 text-amber-600"
-                                  : "ml-1.5 text-zinc-400"
+                                  ? "ms-1.5 text-amber-600"
+                                  : "ms-1.5 text-zinc-400"
                               }
                             >
                               {t("owes {cur}{amount}", { cur: cur(), amount: inr(s.balance) })}
@@ -1115,21 +1115,21 @@ export default function FolioView() {
                 })()}
                 <table className="mb-5 w-full text-sm">
                   <thead>
-                    <tr className="border-b border-zinc-200 text-left text-xs font-medium uppercase tracking-wider text-zinc-500">
+                    <tr className="border-b border-zinc-200 text-start text-xs font-medium uppercase tracking-wider text-zinc-500">
                       {open && (
-                        <th className="w-6 py-2 pr-2 print:hidden" aria-label={t("Select")} />
+                        <th className="w-6 py-2 pe-2 print:hidden" aria-label={t("Select")} />
                       )}
-                      <th className="py-2 pr-3">{t("Date")}</th>
-                      <th className="py-2 pr-3">{t("Item")}</th>
-                      <th className="hidden py-2 pr-3 print:table-cell">
+                      <th className="py-2 pe-3">{t("Date")}</th>
+                      <th className="py-2 pe-3">{t("Item")}</th>
+                      <th className="hidden py-2 pe-3 print:table-cell">
                         {doc?.service_code_label ?? t("SAC")}
                       </th>
-                      <th className="py-2 pr-3 text-right">{t("Amount {cur}", { cur: cur() })}</th>
-                      {taxed && <th className="py-2 pr-3 text-right">{taxLabel()} %</th>}
-                      {taxed && <th className="py-2 pr-3 text-right">{taxLabel()} {cur()}</th>}
-                      <th className="py-2 text-right">{t("Total {cur}", { cur: cur() })}</th>
+                      <th className="py-2 pe-3 text-end">{t("Amount {cur}", { cur: cur() })}</th>
+                      {taxed && <th className="py-2 pe-3 text-end">{taxLabel()} %</th>}
+                      {taxed && <th className="py-2 pe-3 text-end">{taxLabel()} {cur()}</th>}
+                      <th className="py-2 text-end">{t("Total {cur}", { cur: cur() })}</th>
                       {editable && (
-                        <th className="py-2 pl-3 print:hidden" aria-label={t("Actions")} />
+                        <th className="py-2 ps-3 print:hidden" aria-label={t("Actions")} />
                       )}
                     </tr>
                   </thead>
@@ -1141,7 +1141,7 @@ export default function FolioView() {
                       <Fragment key={c.name ?? i}>
                         <tr className={voided ? "text-zinc-400" : undefined}>
                           {open && (
-                            <td className="py-2 pr-2 print:hidden">
+                            <td className="py-2 pe-2 print:hidden">
                               {!voided && <input
                                 type="checkbox"
                                 className="size-3.5 accent-brand-600"
@@ -1158,36 +1158,36 @@ export default function FolioView() {
                               />}
                             </td>
                           )}
-                          <td className="py-2 pr-3 text-zinc-500">{c.posting_date}</td>
-                          <td className="py-2 pr-3">
+                          <td className="py-2 pe-3 text-zinc-500">{c.posting_date}</td>
+                          <td className="py-2 pe-3">
                             {/* on the guest's bill an allowance reads as a discount */}
                             <span className="font-medium">{translate(c.charge_type === "Allowance" ? "Discount" : c.charge_type)}</span>
                             {c.description && (
                               <span className="text-zinc-500"> - {c.description}</span>
                             )}
                             {voided && (
-                              <span className="ml-1 rounded bg-zinc-100 px-1 text-xs text-zinc-500">{t("Voided")}</span>
+                              <span className="ms-1 rounded bg-zinc-100 px-1 text-xs text-zinc-500">{t("Voided")}</span>
                             )}
                             {c.allowance_serial && (
                               <Link to={`/allowance-voucher/${encodeURIComponent(c.allowance_serial)}`}
-                                className="ml-1 font-mono text-xs text-brand-700 hover:underline print:text-zinc-500 print:no-underline"
+                                className="ms-1 font-mono text-xs text-brand-700 hover:underline print:text-zinc-500 print:no-underline"
                                 title={t("Print voucher")}>
                                 {c.allowance_serial}
                               </Link>
                             )}
                           </td>
-                          <td className="hidden py-2 pr-3 font-mono text-xs text-zinc-400 print:table-cell">
+                          <td className="hidden py-2 pe-3 font-mono text-xs text-zinc-400 print:table-cell">
                             {lines.find((l) => l.row === c.name)?.service_code ?? ""}
                           </td>
-                          <td className="py-2 pr-3 text-right">{inr(c.amount)}</td>
-                          {taxed && <td className="py-2 pr-3 text-right">{c.gst_rate}%</td>}
-                          {taxed && <td className="py-2 pr-3 text-right">{inr(c.gst_amount)}</td>}
-                          <td className="py-2 text-right font-medium">{inr(c.total)}</td>
+                          <td className="py-2 pe-3 text-end">{inr(c.amount)}</td>
+                          {taxed && <td className="py-2 pe-3 text-end">{c.gst_rate}%</td>}
+                          {taxed && <td className="py-2 pe-3 text-end">{inr(c.gst_amount)}</td>}
+                          <td className="py-2 text-end font-medium">{inr(c.total)}</td>
                           {editable && (
-                            <td className="relative whitespace-nowrap py-2 pl-3 text-right print:hidden">
+                            <td className="relative whitespace-nowrap py-2 ps-3 text-end print:hidden">
                               {c.charge_type !== "Allowance" && !voided &&
                                 (voidFor === c.name ? (
-                                  <span className="mr-1.5 inline-flex items-center gap-1">
+                                  <span className="me-1.5 inline-flex items-center gap-1">
                                     <input
                                       className={`${inputCls} w-52`}
                                       placeholder={t("Reason (required - goes on the record)")}
@@ -1225,7 +1225,7 @@ export default function FolioView() {
                                 ) : (
                                   <button
                                     aria-label={t("Void this charge")}
-                                    className="mr-1.5 inline-flex items-center gap-1 rounded-md border border-zinc-200 px-2 py-1 text-xs text-zinc-500 hover:border-rose-400 hover:text-rose-700"
+                                    className="me-1.5 inline-flex items-center gap-1 rounded-md border border-zinc-200 px-2 py-1 text-xs text-zinc-500 hover:border-rose-400 hover:text-rose-700"
                                     onClick={() => {
                                       setVoidFor(c.name)
                                       setVoidReason("")
@@ -1271,19 +1271,19 @@ export default function FolioView() {
                     <tr key={h.head}>
                       <td className="py-1">
                         {translate(h.head)}
-                        <span className="ml-1.5 text-xs text-zinc-400">
+                        <span className="ms-1.5 text-xs text-zinc-400">
                           {tn(h.lines, "{n} line", "{n} lines")}
                         </span>
                       </td>
-                      <td className="py-1 text-right text-zinc-500">
+                      <td className="py-1 text-end text-zinc-500">
                         {cur()}{inr(h.amount)}
                       </td>
                       {taxed && (
-                        <td className="py-1 text-right text-zinc-400">
+                        <td className="py-1 text-end text-zinc-400">
                           + {cur()}{inr(h.tax)} {taxLabel().toLowerCase()}
                         </td>
                       )}
-                      <td className="py-1 text-right font-medium">
+                      <td className="py-1 text-end font-medium">
                         {cur()}{inr(h.total)}
                       </td>
                     </tr>
@@ -1308,11 +1308,11 @@ export default function FolioView() {
                     ],
                   }))).map((r) => (
                     <tr key={r.rate}>
-                      <td className="py-1.5 pr-3">{r.rate}%</td>
-                      <td className="py-1.5 pr-3 text-right text-zinc-500">
+                      <td className="py-1.5 pe-3">{r.rate}%</td>
+                      <td className="py-1.5 pe-3 text-end text-zinc-500">
                         {t("taxable {cur}{amount}", { cur: cur(), amount: inr(r.taxable) })}
                       </td>
-                      <td className="py-1.5 text-right">
+                      <td className="py-1.5 text-end">
                         {r.parts
                           .map((x) => `${x.label} @ ${x.rate}% ${cur()}${inr(x.amount)}`)
                           .join(" · ")}
@@ -1322,7 +1322,7 @@ export default function FolioView() {
                 </tbody>
               </table>
             </div> : <div />}
-            <div className="space-y-1.5 text-sm sm:text-right">
+            <div className="space-y-1.5 text-sm sm:text-end">
               <p className="text-zinc-500">
                 {t("Charges")}: <span className="text-zinc-900">{cur()}{inr(folio.charges_total)}</span>
               </p>
@@ -1359,7 +1359,7 @@ export default function FolioView() {
               )}
               {data.statutory && (
                 <div className="flex items-center justify-end gap-3 pt-2">
-                  <div className="text-right text-[10px] leading-tight text-zinc-400">
+                  <div className="text-end text-[10px] leading-tight text-zinc-400">
                     <p>{translate("ZATCA · ICV ")}{data.statutory.icv}</p>
                     <p className="font-mono">{data.statutory.uuid}</p>
                   </div>
@@ -1398,7 +1398,7 @@ export default function FolioView() {
                     <span>
                       {p.posting_date} · {translate(p.mode)}
                       {p.payment_kind && p.payment_kind !== "Payment" && (
-                        <span className={"ml-1.5 rounded px-1.5 py-0.5 text-[10px] font-semibold " +
+                        <span className={"ms-1.5 rounded px-1.5 py-0.5 text-[10px] font-semibold " +
                           (p.payment_kind === "Refund" ? "bg-rose-50 text-rose-600"
                             : p.payment_kind === "Security Deposit" ? "bg-violet-50 text-violet-700"
                               : "bg-sky-50 text-sky-700")}>
@@ -1520,7 +1520,7 @@ export default function FolioView() {
                   title={t("Food & beverage is taxed at the property's F&B rate.")}
                 >
                   {t("{tax} {rate}%", { tax: taxLabel(), rate: fixedRate })}
-                  <span className="ml-1 text-xs text-zinc-400">{t("(F&B rate)")}</span>
+                  <span className="ms-1 text-xs text-zinc-400">{t("(F&B rate)")}</span>
                 </span>
               ) : (
                 <select
@@ -1582,7 +1582,7 @@ export default function FolioView() {
               <div className="mt-1 w-full border-t border-zinc-100 pt-3">
                 <div className="mb-2 text-xs font-medium uppercase tracking-wider text-zinc-400">
                   {t("Pass an allowance")}
-                  <span className="ml-1.5 normal-case tracking-normal">
+                  <span className="ms-1.5 normal-case tracking-normal">
                     {t("- write off part of the bill, with a reason")}
                   </span>
                 </div>

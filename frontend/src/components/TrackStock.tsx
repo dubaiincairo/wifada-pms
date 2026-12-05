@@ -63,7 +63,7 @@ export function TrackStockForm({ menuItem, itemName, ingredients, adopt, onDone,
         {translate("New stock item")}
       </label>
       {how === "new" && (
-        <div className="mt-2 grid gap-2 pl-6 sm:grid-cols-2">
+        <div className="mt-2 grid gap-2 ps-6 sm:grid-cols-2">
           <input className={box} value={name} onChange={(e) => setName(e.target.value)}
             aria-label={translate("Name")} placeholder={translate("Name")} />
           <input className={box} value={uom} onChange={(e) => setUom(e.target.value)} maxLength={16}
@@ -83,7 +83,7 @@ export function TrackStockForm({ menuItem, itemName, ingredients, adopt, onDone,
         {translate("Use an existing one")}
       </label>
       {how === "existing" && (
-        <div className="mt-2 pl-6">
+        <div className="mt-2 ps-6">
           <select className={`${box} w-full`} value={existing} disabled={!!adopt}
             aria-label={translate("Use an existing one")} onChange={(e) => setExisting(e.target.value)}>
             <option value="">{translate("Pick…")}</option>

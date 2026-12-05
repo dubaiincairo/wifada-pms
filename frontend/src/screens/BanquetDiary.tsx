@@ -71,9 +71,9 @@ export default function BanquetDiary() {
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-zinc-400" />
+            <Search className="pointer-events-none absolute start-2.5 top-1/2 size-3.5 -translate-y-1/2 text-zinc-400" />
             <input
-              className={inputCls + " !w-44 pl-8"}
+              className={inputCls + " !w-44 ps-8"}
               placeholder={translate("Customer…")}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
@@ -118,7 +118,7 @@ export default function BanquetDiary() {
             <table className="border-separate border-spacing-0 text-sm">
               <thead>
                 <tr>
-                  <th className="sticky left-0 z-10 bg-white p-2 text-left text-xs font-medium uppercase tracking-wider text-zinc-500">{translate("Hall")}</th>
+                  <th className="sticky start-0 z-10 bg-white p-2 text-start text-xs font-medium uppercase tracking-wider text-zinc-500">{translate("Hall")}</th>
                   {data.dates.map((d) => (
                     <th
                       key={d}
@@ -138,7 +138,7 @@ export default function BanquetDiary() {
               <tbody>
                 {data.venues.map((v) => (
                   <tr key={v.name}>
-                    <td className="sticky left-0 z-10 border-b border-zinc-100 bg-white p-2 align-top">
+                    <td className="sticky start-0 z-10 border-b border-zinc-100 bg-white p-2 align-top">
                       <div className="font-medium">{v.venue_name}</div>
                       <div className="text-xs text-zinc-400">
                         {v.capacity ? translate("{v0} pax · ", { v0: String(v.capacity) }) : ""}
@@ -151,7 +151,7 @@ export default function BanquetDiary() {
                         <td
                           key={d}
                           className={
-                            "group border-b border-l border-zinc-100 p-1 align-top " +
+                            "group border-b border-s border-zinc-100 p-1 align-top " +
                             (d === today() ? "bg-brand-50/40" : "")
                           }
                         >
@@ -175,7 +175,7 @@ export default function BanquetDiary() {
                               onClick={() =>
                                 navigate(`/banquet/${encodeURIComponent(b.name)}`)
                               }
-                              className="block w-full text-left"
+                              className="block w-full text-start"
                             >
                               <FunctionChip b={b} />
                             </button>
@@ -347,7 +347,7 @@ function AvailabilitySheet({ onClose }: { onClose: () => void }) {
                 <div>
                   <p className="font-medium">
                     {v.venue_name}
-                    <span className="ml-2 text-xs font-normal text-zinc-500">
+                    <span className="ms-2 text-xs font-normal text-zinc-500">
                       {translate(v.venue_type)}{translate(" · seats ")}{v.capacity}
                       {v.min_capacity ? translate(" (min {v0})", { v0: String(v.min_capacity) }) : ""}
                       {v.area_sqft ? translate(" · {v0} sq ft", { v0: String(v.area_sqft) }) : ""}
@@ -388,7 +388,7 @@ function AvailabilitySheet({ onClose }: { onClose: () => void }) {
                     <p className="mt-1 text-xs text-amber-700">{translate("Below this hall's usual minimum - check the minimum spend.")}</p>
                   )}
                 </div>
-                <div className="shrink-0 text-right text-sm">
+                <div className="shrink-0 text-end text-sm">
                   <p className="tabular-nums">{inr(v.base_price)}</p>
                   {v.hourly_rate > 0 && (
                     <p className="text-xs text-zinc-400">

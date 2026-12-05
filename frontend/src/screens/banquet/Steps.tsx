@@ -155,7 +155,7 @@ export function Steps({
                 onClick={() => onPick(s.id)}
                 aria-current={active ? "step" : undefined}
                 className={
-                  "group flex h-full w-full flex-col gap-1 rounded-xl border px-3 py-2.5 text-left transition-all " +
+                  "group flex h-full w-full flex-col gap-1 rounded-xl border px-3 py-2.5 text-start transition-all " +
                   (active
                     ? "border-brand-600 bg-brand-50/70 ring-1 ring-brand-600/20"
                     : "border-transparent hover:border-zinc-200 hover:bg-zinc-50")
@@ -186,7 +186,7 @@ export function Steps({
                 <span
                   title={translate(s.done ? s.state : s.blocker ?? s.state)}
                   className={
-                    "line-clamp-2 pl-7 text-xs " +
+                    "line-clamp-2 ps-7 text-xs " +
                     (s.done
                       ? "text-zinc-500"
                       : s.blocker

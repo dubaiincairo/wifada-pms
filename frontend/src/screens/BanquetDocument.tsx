@@ -137,7 +137,7 @@ export default function BanquetDocument() {
                     <td className="py-1.5">{translate(r.kind)}</td>
                     <td className="py-1.5 text-zinc-500">{translate(r.mode)}</td>
                     <td className="py-1.5 text-zinc-400">{r.reference}</td>
-                    <td className="py-1.5 text-right tabular-nums">
+                    <td className="py-1.5 text-end tabular-nums">
                       {inrExact(r.amount)}
                     </td>
                   </tr>
@@ -151,11 +151,11 @@ export default function BanquetDocument() {
           <Section title={translate("Payment schedule")}>
             <table className="w-full">
               <thead>
-                <tr className="border-b border-zinc-200 text-left text-xs uppercase tracking-wider text-zinc-400">
+                <tr className="border-b border-zinc-200 text-start text-xs uppercase tracking-wider text-zinc-400">
                   <th className="py-1.5 font-medium">{translate("Milestone")}</th>
                   <th className="py-1.5 font-medium">{translate("Due")}</th>
-                  <th className="py-1.5 text-right font-medium">{translate("Amount")}</th>
-                  <th className="py-1.5 text-right font-medium">{translate("Status")}</th>
+                  <th className="py-1.5 text-end font-medium">{translate("Amount")}</th>
+                  <th className="py-1.5 text-end font-medium">{translate("Status")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -163,7 +163,7 @@ export default function BanquetDocument() {
                   <tr key={i} className="border-b border-zinc-100">
                     <td className="py-1.5">{t.milestone}</td>
                     <td className="py-1.5 text-zinc-500">{t.due_date ?? "-"}</td>
-                    <td className="py-1.5 text-right tabular-nums">
+                    <td className="py-1.5 text-end tabular-nums">
                       {inrExact(t.amount)}
                       {t.percent ? (
                         <span className="text-zinc-400"> ({t.percent}%)</span>
@@ -171,7 +171,7 @@ export default function BanquetDocument() {
                     </td>
                     <td
                       className={
-                        "py-1.5 text-right " +
+                        "py-1.5 text-end " +
                         (t.status === "Received"
                           ? "text-emerald-700"
                           : t.status === "Overdue"
@@ -349,11 +349,11 @@ function Letterhead({ doc }: { doc: Doc }) {
           </div>
         </div>
 
-        <div className="shrink-0 text-right">
+        <div className="shrink-0 text-end">
           <h2 className="text-base font-semibold uppercase tracking-[0.15em]">
             {translate(h.title)}
           </h2>
-          <table className="ml-auto mt-2 text-xs">
+          <table className="ms-auto mt-2 text-xs">
             <tbody>
               <Meta label={translate("No.")} value={h.number} mono />
               {h.issued_on && <Meta label={translate("Dated")} value={h.issued_on} />}
@@ -393,8 +393,8 @@ function Meta({
   useUILanguage()
   return (
     <tr>
-      <td className="pr-3 text-right align-top text-zinc-400">{translate(label)}</td>
-      <td className={"text-left font-medium" + (mono ? " font-mono" : "")}>
+      <td className="pe-3 text-end align-top text-zinc-400">{translate(label)}</td>
+      <td className={"text-start font-medium" + (mono ? " font-mono" : "")}>
         {value}
       </td>
     </tr>
@@ -526,19 +526,19 @@ function Lines({ doc, showsMoney }: { doc: Doc; showsMoney: boolean }) {
     <Section title={(showsMoney ? translate("Charges") : translate("What's included"))}>
       <table className="w-full">
         <thead>
-          <tr className="border-b border-zinc-200 text-left text-xs uppercase tracking-wider text-zinc-400">
+          <tr className="border-b border-zinc-200 text-start text-xs uppercase tracking-wider text-zinc-400">
             <th className="py-1.5 font-medium">{translate("Item")}</th>
             {showsMoney && (
               <th className="py-1.5 font-medium">
                 {doc.header.service_code_label}
               </th>
             )}
-            <th className="py-1.5 text-right font-medium">{translate("Qty")}</th>
+            <th className="py-1.5 text-end font-medium">{translate("Qty")}</th>
             {showsMoney && (
               <>
-                <th className="py-1.5 text-right font-medium">{translate("Rate")}</th>
-                {taxed && <th className="py-1.5 text-right font-medium">{taxLabel()}</th>}
-                <th className="py-1.5 text-right font-medium">{translate("Amount")}</th>
+                <th className="py-1.5 text-end font-medium">{translate("Rate")}</th>
+                {taxed && <th className="py-1.5 text-end font-medium">{taxLabel()}</th>}
+                <th className="py-1.5 text-end font-medium">{translate("Amount")}</th>
               </>
             )}
           </tr>
@@ -551,7 +551,7 @@ function Lines({ doc, showsMoney }: { doc: Doc; showsMoney: boolean }) {
                   {l.item_name}
                 </span>
                 {!l.chargeable && (
-                  <span className="ml-1.5 rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700">{translate("complimentary")}</span>
+                  <span className="ms-1.5 rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700">{translate("complimentary")}</span>
                 )}
                 {l.description && (
                   <p className="text-xs text-zinc-400">{l.description}</p>
@@ -565,21 +565,21 @@ function Lines({ doc, showsMoney }: { doc: Doc; showsMoney: boolean }) {
                   {l.service_code ?? ""}
                 </td>
               )}
-              <td className="py-1.5 text-right tabular-nums">
+              <td className="py-1.5 text-end tabular-nums">
                 {l.qty % 1 === 0 ? l.qty : l.qty.toFixed(2)}{" "}
                 <span className="text-zinc-400">{translate(l.uom)}</span>
               </td>
               {showsMoney && (
                 <>
-                  <td className="py-1.5 text-right tabular-nums">
+                  <td className="py-1.5 text-end tabular-nums">
                     {l.chargeable ? inrExact(l.rate) : "-"}
                   </td>
                   {taxed && (
-                  <td className="py-1.5 text-right tabular-nums text-zinc-500">
+                  <td className="py-1.5 text-end tabular-nums text-zinc-500">
                     {l.chargeable ? `${l.gst_rate}%` : "-"}
                   </td>
                   )}
-                  <td className="py-1.5 text-right tabular-nums">
+                  <td className="py-1.5 text-end tabular-nums">
                     {l.chargeable ? inrExact(l.net_amount) : "-"}
                   </td>
                 </>
@@ -602,7 +602,7 @@ function Menus({ doc }: { doc: Doc }) {
           <div key={i} className="break-inside-avoid">
             <p className="font-medium">
               {m.menu_name}
-              <span className="ml-2 text-xs font-normal text-zinc-400">
+              <span className="ms-2 text-xs font-normal text-zinc-400">
                 {translate(m.meal_period)} · {translate(m.food_type)} · {translate(m.service_style)} · {m.pax}{translate(" pax")}{m.menu_code ? ` · ${m.menu_code}` : ""}
                 {m.chargeable ? "" : translate(" · complimentary")}
               </span>
@@ -613,10 +613,10 @@ function Menus({ doc }: { doc: Doc }) {
                   <span className="w-36 shrink-0 font-medium text-zinc-500">
                     {translate(c.course)}
                     {c.is_live_counter && (
-                      <span className="ml-1 text-amber-700">{translate("live")}</span>
+                      <span className="ms-1 text-amber-700">{translate("live")}</span>
                     )}
                     {c.choice_of ? (
-                      <span className="ml-1 text-zinc-400">{translate("(pick ")}{c.choice_of})
+                      <span className="ms-1 text-zinc-400">{translate("(pick ")}{c.choice_of})
                       </span>
                     ) : null}
                   </span>
@@ -671,7 +671,7 @@ function PackList({ doc }: { doc: Doc }) {
                   <td className="py-1.5">
                     {it.item_name}
                     {!it.chargeable && (
-                      <span className="ml-1.5 text-xs text-emerald-700">{translate("(complimentary)")}</span>
+                      <span className="ms-1.5 text-xs text-emerald-700">{translate("(complimentary)")}</span>
                     )}
                     {it.description && (
                       <p className="text-xs text-zinc-400">{it.description}</p>
@@ -680,7 +680,7 @@ function PackList({ doc }: { doc: Doc }) {
                       <p className="text-xs text-zinc-400">{it.notes}</p>
                     )}
                   </td>
-                  <td className="py-1.5 text-right tabular-nums">
+                  <td className="py-1.5 text-end tabular-nums">
                     {it.qty % 1 === 0 ? it.qty : it.qty.toFixed(2)}{" "}
                     <span className="text-zinc-400">{translate(it.uom)}</span>
                   </td>
@@ -703,31 +703,31 @@ function TaxBreakup({ doc }: { doc: Doc }) {
     <Section title={translate("{v0} breakup", { v0: String(label) })}>
       <table className="w-full">
         <thead>
-          <tr className="border-b border-zinc-200 text-left text-xs uppercase tracking-wider text-zinc-400">
+          <tr className="border-b border-zinc-200 text-start text-xs uppercase tracking-wider text-zinc-400">
             <th className="py-1.5 font-medium">{(lang !== "en") ? t("Tax rate") : translate("Rate")}</th>
-            <th className="py-1.5 text-right font-medium">{translate("Taxable")}</th>
+            <th className="py-1.5 text-end font-medium">{translate("Taxable")}</th>
             {rows[0].parts.map((p) => (
-              <th key={p.label} className="py-1.5 text-right font-medium">
+              <th key={p.label} className="py-1.5 text-end font-medium">
                 {translate(p.label)}
               </th>
             ))}
-            <th className="py-1.5 text-right font-medium">{translate("Total ")}{translate(label)}</th>
+            <th className="py-1.5 text-end font-medium">{translate("Total ")}{translate(label)}</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((r) => (
             <tr key={r.rate} className="border-b border-zinc-100">
               <td className="py-1.5">{r.rate}%</td>
-              <td className="py-1.5 text-right tabular-nums">
+              <td className="py-1.5 text-end tabular-nums">
                 {inrExact(r.taxable)}
               </td>
               {r.parts.map((p) => (
-                <td key={p.label} className="py-1.5 text-right tabular-nums">
+                <td key={p.label} className="py-1.5 text-end tabular-nums">
                   <span className="text-zinc-400">{p.rate}% </span>
                   {inrExact(p.amount)}
                 </td>
               ))}
-              <td className="py-1.5 text-right tabular-nums font-medium">
+              <td className="py-1.5 text-end tabular-nums font-medium">
                 {inrExact(r.total_tax)}
               </td>
             </tr>
@@ -882,7 +882,7 @@ function MenuCardSheet({ name, card }: { name: string; card: MenuCard }) {
                       {translate(c.course)}
                       {c.choice_of ? translate(" - choose {v0}", { v0: String(c.choice_of) }) : ""}
                       {c.is_live_counter && (
-                        <span className="ml-1 text-amber-600">{translate("live")}</span>
+                        <span className="ms-1 text-amber-600">{translate("live")}</span>
                       )}
                     </p>
                     <p className="mt-0.5 text-sm leading-relaxed">{c.dishes}</p>

@@ -252,7 +252,7 @@ export default function StayRates({ reservation, onSaved }: { reservation: strin
       inputMode="decimal"
       disabled={disabled}
       className={cn(
-        "w-28 rounded-md border px-2 py-1 text-right tabular-nums disabled:bg-zinc-50 disabled:text-zinc-500",
+        "w-28 rounded-md border px-2 py-1 text-end tabular-nums disabled:bg-zinc-50 disabled:text-zinc-500",
         drafts[key] !== undefined && parsePrice(drafts[key], digits) === null ? "border-rose-400" : "border-zinc-300",
       )}
       value={value}
@@ -323,7 +323,7 @@ export default function StayRates({ reservation, onSaved }: { reservation: strin
                     aria-label={t("Price for {d}", { d: label })}
                     aria-invalid={bad || problemNight === n.date}
                     className={cn(
-                      "w-28 rounded-md border px-2 py-1 text-right font-medium tabular-nums",
+                      "w-28 rounded-md border px-2 py-1 text-end font-medium tabular-nums",
                       bad || problemNight === n.date ? "border-rose-400" : edited ? "border-brand-600" : "border-zinc-300",
                     )}
                     value={drafts[n.date] ?? plain(priceOf(n))}

@@ -137,26 +137,26 @@ function BudgetVsActual() {
         {data && (
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-zinc-200 text-left text-xs font-medium uppercase tracking-wider text-zinc-500">
-                <th className="py-2 pr-3">{translate("Metric")}</th>
-                <th className="py-2 pr-3 text-right">{translate("Actual (MTD)")}</th>
-                <th className="py-2 pr-3 text-right">{translate("Target")}</th>
-                <th className="py-2 pr-3 text-right">{translate("Variance")}</th>
-                <th className="py-2 text-right">{translate("Attainment")}</th>
+              <tr className="border-b border-zinc-200 text-start text-xs font-medium uppercase tracking-wider text-zinc-500">
+                <th className="py-2 pe-3">{translate("Metric")}</th>
+                <th className="py-2 pe-3 text-end">{translate("Actual (MTD)")}</th>
+                <th className="py-2 pe-3 text-end">{translate("Target")}</th>
+                <th className="py-2 pe-3 text-end">{translate("Variance")}</th>
+                <th className="py-2 text-end">{translate("Attainment")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-100">
               {data.rows.map((r) => (
                 <tr key={r.key}>
-                  <td className="py-2.5 pr-3 font-medium">{translate(r.metric)}</td>
-                  <td className="py-2.5 pr-3 text-right tabular-nums">
+                  <td className="py-2.5 pe-3 font-medium">{translate(r.metric)}</td>
+                  <td className="py-2.5 pe-3 text-end tabular-nums">
                     {fmt(r.key, r.actual)}
                   </td>
-                  <td className="py-2.5 pr-3 text-right tabular-nums">
+                  <td className="py-2.5 pe-3 text-end tabular-nums">
                     {edit ? (
                       <input
                         type="number"
-                        className="w-24 rounded-lg border border-zinc-300 px-2 py-1 text-right text-sm"
+                        className="w-24 rounded-lg border border-zinc-300 px-2 py-1 text-end text-sm"
                         value={draft[r.key] ?? ""}
                         onChange={(e) =>
                           setDraft((d) => ({ ...d, [r.key]: e.target.value }))
@@ -170,7 +170,7 @@ function BudgetVsActual() {
                   </td>
                   <td
                     className={
-                      "py-2.5 pr-3 text-right tabular-nums " +
+                      "py-2.5 pe-3 text-end tabular-nums " +
                       (r.variance >= 0 ? "text-emerald-600" : "text-rose-600")
                     }
                   >
@@ -178,7 +178,7 @@ function BudgetVsActual() {
                       ? (r.variance >= 0 ? "+" : "") + fmt(r.key, r.variance)
                       : "-"}
                   </td>
-                  <td className="py-2.5 text-right">
+                  <td className="py-2.5 text-end">
                     {r.attainment !== null ? (
                       <span
                         className={
@@ -301,24 +301,24 @@ function Contribution() {
         {data && data.rows.length > 0 && (
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-zinc-200 text-left text-xs font-medium uppercase tracking-wider text-zinc-500">
-                <th className="py-2 pr-3">{translate(BY_OPTIONS.find((o) => o.key === by)?.label.replace("By ", ""))}</th>
-                <th className="py-2 pr-3 text-right">{translate("Bookings")}</th>
-                <th className="py-2 pr-3 text-right">{translate("Room nights")}</th>
-                <th className="py-2 pr-3 text-right">{translate("Revenue ")}{cur()}</th>
-                <th className="py-2 pr-3 text-right">{translate("Commission")}</th>
-                <th className="py-2 text-right">{translate("Share")}</th>
+              <tr className="border-b border-zinc-200 text-start text-xs font-medium uppercase tracking-wider text-zinc-500">
+                <th className="py-2 pe-3">{translate(BY_OPTIONS.find((o) => o.key === by)?.label.replace("By ", ""))}</th>
+                <th className="py-2 pe-3 text-end">{translate("Bookings")}</th>
+                <th className="py-2 pe-3 text-end">{translate("Room nights")}</th>
+                <th className="py-2 pe-3 text-end">{translate("Revenue ")}{cur()}</th>
+                <th className="py-2 pe-3 text-end">{translate("Commission")}</th>
+                <th className="py-2 text-end">{translate("Share")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-100">
               {data.rows.map((r) => (
                 <tr key={r.label}>
-                  <td className="py-2.5 pr-3 font-medium">{by === "source" || r.label === "Direct" ? translate(r.label) : r.label}</td>
-                  <td className="py-2.5 pr-3 text-right tabular-nums">{r.bookings}</td>
-                  <td className="py-2.5 pr-3 text-right tabular-nums">{r.room_nights}</td>
-                  <td className="py-2.5 pr-3 text-right tabular-nums">{inr(r.revenue)}</td>
-                  <td className="py-2.5 pr-3 text-right tabular-nums">{r.commission ? inr(r.commission) : "-"}</td>
-                  <td className="py-2.5 text-right">
+                  <td className="py-2.5 pe-3 font-medium">{by === "source" || r.label === "Direct" ? translate(r.label) : r.label}</td>
+                  <td className="py-2.5 pe-3 text-end tabular-nums">{r.bookings}</td>
+                  <td className="py-2.5 pe-3 text-end tabular-nums">{r.room_nights}</td>
+                  <td className="py-2.5 pe-3 text-end tabular-nums">{inr(r.revenue)}</td>
+                  <td className="py-2.5 pe-3 text-end tabular-nums">{r.commission ? inr(r.commission) : "-"}</td>
+                  <td className="py-2.5 text-end">
                     <div className="flex items-center justify-end gap-2">
                       <div className="h-1.5 w-16 overflow-hidden rounded-full bg-zinc-100">
                         <div
@@ -326,7 +326,7 @@ function Contribution() {
                           style={{ width: `${r.share}%` }}
                         />
                       </div>
-                      <span className="w-10 text-right tabular-nums">{r.share}%</span>
+                      <span className="w-10 text-end tabular-nums">{r.share}%</span>
                     </div>
                   </td>
                 </tr>
@@ -334,14 +334,14 @@ function Contribution() {
             </tbody>
             <tfoot>
               <tr className="border-t border-zinc-200 font-semibold">
-                <td className="py-2 pr-3">{translate("Total")}</td>
+                <td className="py-2 pe-3">{translate("Total")}</td>
                 <td />
                 <td />
-                <td className="py-2 pr-3 text-right tabular-nums">{inr(data.total)}</td>
-                <td className="py-2 pr-3 text-right tabular-nums">
+                <td className="py-2 pe-3 text-end tabular-nums">{inr(data.total)}</td>
+                <td className="py-2 pe-3 text-end tabular-nums">
                   {inr(data.rows.reduce((s, r) => s + (r.commission || 0), 0))}
                 </td>
-                <td className="py-2 text-right">100%</td>
+                <td className="py-2 text-end">100%</td>
               </tr>
             </tfoot>
           </table>

@@ -228,7 +228,7 @@ function QuoteCard({ card }: { card: Extract<AgentCard, { type: "quote" }> }) {
             {card.children ? ` · ${t("{n} children", { n: card.children })}` : ""}
           </div>
         </div>
-        <div className="text-right">
+        <div className="text-end">
           <div className="text-sm font-semibold tabular-nums text-zinc-900">{money(card.total ?? 0)}</div>
           {!!card.deposit && (
             <div className="text-[11px] text-zinc-500">

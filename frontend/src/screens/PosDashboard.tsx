@@ -210,7 +210,7 @@ export default function PosDashboard() {
                     <li key={b.name} className="flex items-center justify-between gap-2 py-1.5 text-sm">
                       <span className="min-w-0">
                         <span className="font-medium text-zinc-700">{translate(b.label)}</span>
-                        <span className="ml-1.5 text-xs text-zinc-400">
+                        <span className="ms-1.5 text-xs text-zinc-400">
                           {b.order_type}{b.kot_no ? translate(" · KOT {v0}", { v0: String(b.kot_no) }) : ""} · {translate(b.status)}
                         </span>
                       </span>
@@ -238,7 +238,7 @@ export default function PosDashboard() {
                   {data.top_items.map((t, i) => (
                     <li key={t.item_name} className="flex items-center justify-between gap-2 py-1.5 text-sm">
                       <span className="min-w-0 truncate">
-                        <span className="mr-1.5 inline-block w-5 text-center text-xs font-bold text-zinc-300">{i + 1}</span>
+                        <span className="me-1.5 inline-block w-5 text-center text-xs font-bold text-zinc-300">{i + 1}</span>
                         <span className="font-medium text-zinc-700">{t.item_name}</span>
                       </span>
                       <span className="shrink-0 tabular-nums text-zinc-600">

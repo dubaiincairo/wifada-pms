@@ -40,7 +40,7 @@ export default function PhoneInput(props: {
       <div
         dir="ltr"
         className={
-          "flex items-center gap-1.5 rounded-lg border bg-white pl-3.5 " +
+          "flex items-center gap-1.5 rounded-lg border bg-white ps-3.5 " +
           "focus-within:outline-2 focus-within:outline-offset-1 " +
           (invalid
             ? "border-rose-300 focus-within:outline-rose-500"
@@ -71,14 +71,14 @@ export default function PhoneInput(props: {
           autoComplete="tel-national"
           aria-label={t("Phone")}
           aria-invalid={invalid}
-          className="w-full min-w-0 bg-transparent py-2.5 pr-3.5 text-base focus:outline-none"
+          className="w-full min-w-0 bg-transparent py-2.5 pe-3.5 text-base focus:outline-none"
           value={local}
           // Full international paste/autofill can change the selected code.
           // Keep all digits so an oversized number can be corrected, not truncated.
           onChange={(e) => changeNumber(e.target.value)}
           placeholder={props.placeholder ? t(props.placeholder) : dial === "91" ? "91488 69914" : t("Mobile number")}
         />
-        <span className="shrink-0 pr-3.5 text-xs tabular-nums text-zinc-400">
+        <span className="shrink-0 pe-3.5 text-xs tabular-nums text-zinc-400">
           {local.length}/{max}
         </span>
       </div>

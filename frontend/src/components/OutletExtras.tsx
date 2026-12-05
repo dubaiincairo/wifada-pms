@@ -88,7 +88,7 @@ function DesignCard({ design, bits, selected, onPick }: {
         <span className={cn("size-5 shrink-0 rounded-full border-2", selected ? "border-brand-600 bg-brand-600 ring-2 ring-inset ring-white" : "border-zinc-400")} />
         <span className="text-base font-semibold text-zinc-900">{a ? t("Design A") : t("Design B")}</span>
         <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-xs text-zinc-600">{a ? t("Columns") : t("Stacked")}</span>
-        {selected && <Check className="ml-auto size-5 rounded-full bg-brand-600 p-1 text-white" aria-hidden />}
+        {selected && <Check className="ms-auto size-5 rounded-full bg-brand-600 p-1 text-white" aria-hidden />}
       </div>
       <p className="mt-2 min-h-10 text-sm leading-relaxed text-zinc-600">
         {a ? t("Item, Qty, Rate and Amount in columns. Easy to scan when prices are short.")

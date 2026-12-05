@@ -122,7 +122,7 @@ export function GuestLaundryCard({ token }: Readonly<{ token: string }>) {
                       <td className="px-2 py-1.5 text-zinc-500">
                         {translate(r.service_type)}
                       </td>
-                      <td className="px-3 py-1.5 text-right tabular-nums">
+                      <td className="px-3 py-1.5 text-end tabular-nums">
                         {cur()}{inr(r.rate)}
                       </td>
                     </tr>

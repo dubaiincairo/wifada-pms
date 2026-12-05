@@ -423,7 +423,7 @@ export default function PublicCheckin() {
                     placeholder={o.has_id ? t("ID already given") : t("ID number")}
                     value={o.id_number} onChange={(e) => setOther(i, { id_number: e.target.value })} />
                   {!o.locked && (
-                    <button type="button" className="col-span-2 text-right text-sm text-zinc-400 hover:text-rose-600"
+                    <button type="button" className="col-span-2 text-end text-sm text-zinc-400 hover:text-rose-600"
                       onClick={() => setOthers((os) => os.filter((_, j) => j !== i))}>{t("Remove")}</button>
                   )}
                 </div>

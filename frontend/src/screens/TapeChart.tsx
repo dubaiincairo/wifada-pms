@@ -520,7 +520,7 @@ export default function TapeChart() {
               const weekend = day.getDay() === 0 || day.getDay() === 6
               return (
                 <div key={d} style={{ width: cellW }}
-                  className={cn("shrink-0 border-l border-zinc-100 px-1 py-2 text-center",
+                  className={cn("shrink-0 border-s border-zinc-100 px-1 py-2 text-center",
                     weekend && "bg-brand-50 text-brand-700")}>
                   {day.toLocaleDateString(uiDateLocale(moneyLocale()), { weekday: "short" })}{" "}
                   <span className="font-semibold">{day.getDate()}</span>
@@ -541,7 +541,7 @@ export default function TapeChart() {
                   p.premium_pct ? t("demand premium +{premium}%", { premium: p.premium_pct }) : null,
                   p.min_rate ? t("hurdle {amount}", { amount: `${cur()}${p.min_rate.toLocaleString(moneyLocale())}` }) : null,
                 ].filter(Boolean).join(" · ")}
-                className={cn("shrink-0 border-l border-zinc-100 px-1 py-1 text-center tabular-nums",
+                className={cn("shrink-0 border-s border-zinc-100 px-1 py-1 text-center tabular-nums",
                   p.overbooked ? "bg-rose-50 font-bold text-rose-600"
                     : p.occupancy >= 80 ? "bg-emerald-50 font-semibold text-emerald-700"
                       : p.occupancy >= 50 ? "text-amber-600" : "text-zinc-400")}>
@@ -596,10 +596,10 @@ export default function TapeChart() {
                             aria-label={t("New booking")}
                             onClick={() => newBooking({ room_type: room.room_type, room: room.name,
                               room_number: room.room_number, date: d })}
-                            className="shrink-0 border-l border-zinc-100 hover:bg-brand-50" />
+                            className="shrink-0 border-s border-zinc-100 hover:bg-brand-50" />
                         ) : (
                           <div key={d} style={{ width: cellW }}
-                            className="shrink-0 border-l border-zinc-100" />
+                            className="shrink-0 border-s border-zinc-100" />
                         ))}
                         {/* held-out-of-sale bands (house use, VIP, maintenance) */}
                         {(room.blocks ?? []).map((k) => {
@@ -772,7 +772,7 @@ export default function TapeChart() {
                   </div>
                   <p className="mt-0.5 text-xs text-zinc-500">{translate(p.why)}</p>
                 </div>
-                <div className="text-right">
+                <div className="text-end">
                   <div className="text-sm font-semibold">{t("Room {n}", { n: p.room_number })}</div>
                   {p.needs_review === 1 && (
                     <span className="text-[10px] font-medium uppercase tracking-wide text-amber-600">
@@ -1045,7 +1045,7 @@ function TapeHourly({
             <div
               key={h}
               style={{ width: hourW }}
-              className="shrink-0 border-l border-zinc-100 px-1 py-2 text-center"
+              className="shrink-0 border-s border-zinc-100 px-1 py-2 text-center"
             >
               {String(h).padStart(2, "0")}:00
             </div>
@@ -1060,7 +1060,7 @@ function TapeHourly({
               </span>
             </div>
             {hours.map((h) => (
-              <div key={h} style={{ width: hourW }} className="shrink-0 border-l border-zinc-100" />
+              <div key={h} style={{ width: hourW }} className="shrink-0 border-s border-zinc-100" />
             ))}
             {room.bookings.map((b) => {
               const seg = segment(b)

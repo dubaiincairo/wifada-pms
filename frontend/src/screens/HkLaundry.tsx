@@ -83,7 +83,7 @@ export default function HkLaundry({ rooms }: { rooms: Room[] }) {
           <p className="truncate font-medium">{o.guest_name || o.name}</p>
           <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
             <Badge tone={STATUS_TONE[o.status] || "zinc"}>{translate(o.status)}</Badge>
-            {!!o.express && <Badge tone="amber"><Zap className="mr-0.5 size-3" />{translate("express")}</Badge>}
+            {!!o.express && <Badge tone="amber"><Zap className="me-0.5 size-3" />{translate("express")}</Badge>}
             {o.pieces > 0 && <Badge tone="zinc">{o.pieces}{translate(" pc")}</Badge>}
             {o.pending > 0 && o.status !== "Requested" && (
               <Badge tone="rose">{o.pending}{translate(" pending")}</Badge>
@@ -142,7 +142,7 @@ export default function HkLaundry({ rooms }: { rooms: Room[] }) {
         <button
           className="rounded-xl bg-brand-600 py-3 text-sm font-semibold text-white"
           onClick={() => setCounting({ order: null, room: "", express: false, qty: {} })}>
-          <Shirt className="mr-1 inline size-4" />{translate("Collect now")}</button>
+          <Shirt className="me-1 inline size-4" />{translate("Collect now")}</button>
       </div>
 
       {requested.length > 0 && (
@@ -169,7 +169,7 @@ export default function HkLaundry({ rooms }: { rooms: Room[] }) {
               <li key={o.name} className="flex items-center justify-between rounded-xl bg-white px-3 py-2 text-sm">
                 <span className="text-zinc-600">
                   {o.room_no} · {o.guest_name || o.name}
-                  {o.shortage_note && <span className="ml-1 text-rose-500">!</span>}
+                  {o.shortage_note && <span className="ms-1 text-rose-500">!</span>}
                 </span>
                 <span className="flex items-center gap-2">
                   <Badge tone={STATUS_TONE[o.status] || "zinc"}>{translate(o.status)}</Badge>
@@ -304,7 +304,7 @@ export default function HkLaundry({ rooms }: { rooms: Room[] }) {
             className="w-full rounded-xl bg-brand-600 py-3 text-base font-semibold text-white disabled:opacity-50"
             disabled={busy || (returnPending > 0 && !returning.note.trim())}
             onClick={submitDeliver}>
-            <ChevronRight className="mr-1 inline size-4" />{translate("Deliver & bill ")}{cur()}{inr(returning.order.total)}
+            <ChevronRight className="me-1 inline size-4" />{translate("Deliver & bill ")}{cur()}{inr(returning.order.total)}
             {returnPending > 0 ? translate(" ({v0} short)", { v0: String(returnPending) }) : ""}
           </button>
         </Sheet>

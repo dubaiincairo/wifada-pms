@@ -1124,20 +1124,20 @@ function ItemsTab({
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-zinc-200 text-left text-[11px] uppercase tracking-wider text-zinc-400">
-                    <th className="w-36 py-2 pr-2 font-medium">{translate("Type")}</th>
-                    <th className="min-w-56 py-2 pr-2 font-medium">{translate("Item")}</th>
-                    <th className="w-20 py-2 pr-2 text-right font-medium">{translate("Qty")}</th>
-                    <th className="w-24 py-2 pr-2 font-medium">{translate("Per")}</th>
-                    <th className="w-24 py-2 pr-2 text-right font-medium">{translate("Rack")}</th>
-                    <th className="w-28 py-2 pr-2 text-right font-medium">{translate("Agreed")}</th>
-                    <th className="w-16 py-2 pr-2 text-center font-medium">{translate("Charge")}</th>
+                  <tr className="border-b border-zinc-200 text-start text-[11px] uppercase tracking-wider text-zinc-400">
+                    <th className="w-36 py-2 pe-2 font-medium">{translate("Type")}</th>
+                    <th className="min-w-56 py-2 pe-2 font-medium">{translate("Item")}</th>
+                    <th className="w-20 py-2 pe-2 text-end font-medium">{translate("Qty")}</th>
+                    <th className="w-24 py-2 pe-2 font-medium">{translate("Per")}</th>
+                    <th className="w-24 py-2 pe-2 text-end font-medium">{translate("Rack")}</th>
+                    <th className="w-28 py-2 pe-2 text-end font-medium">{translate("Agreed")}</th>
+                    <th className="w-16 py-2 pe-2 text-center font-medium">{translate("Charge")}</th>
                     {chargesTax() && (
-                    <th className="w-20 py-2 pr-2 text-right font-medium">
+                    <th className="w-20 py-2 pe-2 text-end font-medium">
                       {taxLabel()} %
                     </th>
                     )}
-                    <th className="w-28 py-2 pr-2 text-right font-medium">{translate("Amount")}</th>
+                    <th className="w-28 py-2 pe-2 text-end font-medium">{translate("Amount")}</th>
                     <th className="w-8 py-2" />
                   </tr>
                 </thead>
@@ -1150,7 +1150,7 @@ function ItemsTab({
                         (l.chargeable ? "" : "bg-zinc-50/60")
                       }
                     >
-                      <td className="py-1.5 pr-2">
+                      <td className="py-1.5 pe-2">
                         <select
                           className={inputCls + " !py-1"}
                           value={l.item_type}
@@ -1163,7 +1163,7 @@ function ItemsTab({
                           ))}
                         </select>
                       </td>
-                      <td className="py-1.5 pr-2">
+                      <td className="py-1.5 pe-2">
                         <input
                           className={inputCls + " !py-1"}
                           value={l.item_name}
@@ -1185,17 +1185,17 @@ function ItemsTab({
                           </button>
                         )}
                       </td>
-                      <td className="py-1.5 pr-2">
+                      <td className="py-1.5 pe-2">
                         <input
                           type="number"
-                          className={inputCls + " !py-1 text-right"}
+                          className={inputCls + " !py-1 text-end"}
                           value={l.qty}
                           onChange={(e) =>
                             edit(i, { qty: Number(e.target.value) })
                           }
                         />
                       </td>
-                      <td className="py-1.5 pr-2">
+                      <td className="py-1.5 pe-2">
                         <select
                           className={inputCls + " !py-1"}
                           value={l.uom}
@@ -1206,20 +1206,20 @@ function ItemsTab({
                           ))}
                         </select>
                       </td>
-                      <td className="py-1.5 pr-2 text-right text-xs tabular-nums text-zinc-400">
+                      <td className="py-1.5 pe-2 text-end text-xs tabular-nums text-zinc-400">
                         {l.list_rate ? inr(l.list_rate) : "-"}
                       </td>
-                      <td className="py-1.5 pr-2">
+                      <td className="py-1.5 pe-2">
                         <input
                           type="number"
-                          className={inputCls + " !py-1 text-right"}
+                          className={inputCls + " !py-1 text-end"}
                           value={l.rate}
                           onChange={(e) =>
                             edit(i, { rate: Number(e.target.value) })
                           }
                         />
                       </td>
-                      <td className="py-1.5 pr-2 text-center">
+                      <td className="py-1.5 pe-2 text-center">
                         <input
                           type="checkbox"
                           className="size-4 accent-brand-600"
@@ -1235,11 +1235,11 @@ function ItemsTab({
                         />
                       </td>
                       {chargesTax() && (
-                      <td className="py-1.5 pr-2">
+                      <td className="py-1.5 pe-2">
                         {l.chargeable ? (
                           <input
                             type="number"
-                            className={inputCls + " !py-1 text-right"}
+                            className={inputCls + " !py-1 text-end"}
                             title={
                               (l.tax_exempt
                                 ? translate("Zero-rated on purpose")
@@ -1258,11 +1258,11 @@ function ItemsTab({
                             }}
                           />
                         ) : (
-                          <span className="block text-right text-zinc-400">-</span>
+                          <span className="block text-end text-zinc-400">-</span>
                         )}
                       </td>
                       )}
-                      <td className="py-1.5 pr-2 text-right tabular-nums">
+                      <td className="py-1.5 pe-2 text-end tabular-nums">
                         {l.chargeable ? (
                           inr(l.net_amount || l.amount)
                         ) : (
@@ -1270,7 +1270,7 @@ function ItemsTab({
                             {inr(l.qty * l.rate)}{translate(" free")}</span>
                         )}
                       </td>
-                      <td className="py-1.5 text-right">
+                      <td className="py-1.5 text-end">
                         <button
                           className="text-zinc-300 hover:text-rose-600"
                           onClick={() =>
@@ -1508,7 +1508,7 @@ function CataloguePicker({
                       </p>
                     )}
                   </div>
-                  <div className="shrink-0 text-right">
+                  <div className="shrink-0 text-end">
                     <p className="tabular-nums">{inr(rate)}</p>
                     <div className="mt-1 flex gap-1">
                       <Button
@@ -1607,7 +1607,7 @@ function OpenItemsCard({
                 />
                 <input
                   type="number"
-                  className={inputCls + " sm:!w-28 text-right"}
+                  className={inputCls + " sm:!w-28 text-end"}
                   placeholder={translate("Impact")}
                   value={r.price_impact ?? 0}
                   onChange={(e) =>
@@ -1765,7 +1765,7 @@ function MoneyTab({
                   />
                   <input
                     type="number"
-                    className={inputCls + " sm:!w-20 text-right"}
+                    className={inputCls + " sm:!w-20 text-end"}
                     placeholder="%"
                     value={t.percent ?? ""}
                     onChange={(e) =>
@@ -1774,7 +1774,7 @@ function MoneyTab({
                   />
                   <input
                     type="number"
-                    className={inputCls + " sm:!w-32 text-right"}
+                    className={inputCls + " sm:!w-32 text-end"}
                     placeholder={translate("Amount")}
                     value={t.amount ?? ""}
                     onChange={(e) => edit(i, { amount: Number(e.target.value) })}
@@ -1888,21 +1888,21 @@ function MoneyTab({
                     <td className="py-2">
                       {translate(r.kind)}
                       {r.kind === "Security Deposit" && (
-                        <span className="ml-1.5 rounded bg-violet-50 px-1.5 py-0.5 text-[10px] font-medium text-violet-700">{translate("held")}</span>
+                        <span className="ms-1.5 rounded bg-violet-50 px-1.5 py-0.5 text-[10px] font-medium text-violet-700">{translate("held")}</span>
                       )}
                     </td>
                     <td className="py-2 text-zinc-500">{translate(r.mode)}</td>
                     <td className="py-2 text-zinc-400">{r.reference}</td>
                     <td
                       className={
-                        "py-2 text-right tabular-nums " +
+                        "py-2 text-end tabular-nums " +
                         (r.kind === "Refund" ? "text-rose-700" : "")
                       }
                     >
                       {r.kind === "Refund" ? "-" : ""}
                       {inr(r.amount)}
                     </td>
-                    <td className="w-8 py-2 text-right">
+                    <td className="w-8 py-2 text-end">
                       {/* every advance a banquet office takes needs a piece
                           of paper against it */}
                       <button
@@ -2469,7 +2469,7 @@ function ChecklistPanel({
       <CardHeader>
         <CardTitle>
           <span className="inline-flex items-center gap-1.5">
-            <CheckSquare className="size-4" />{translate("Department checklist")}<span className="ml-2 font-mono text-xs font-normal text-zinc-400">
+            <CheckSquare className="size-4" />{translate("Department checklist")}<span className="ms-2 font-mono text-xs font-normal text-zinc-400">
               {board.done}/{board.total}{translate(" done · ")}{board.open}{translate(" open")}</span>
           </span>
         </CardTitle>

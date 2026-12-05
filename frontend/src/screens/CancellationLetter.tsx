@@ -75,7 +75,7 @@ export default function CancellationLetter() {
               {d.property.email && <> · {d.property.email}</>}
             </p>
           </div>
-          <div className="text-right">
+          <div className="text-end">
             <p className="text-sm font-semibold">{translate("CANCELLATION CONFIRMATION")}</p>
             <p className="text-lg font-bold text-brand-700">
               {r.cancellation_number}

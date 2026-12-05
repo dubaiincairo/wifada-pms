@@ -146,7 +146,7 @@ export default function OpenBillsPopup({
                       type="button"
                       onClick={() => onSelect(o.name)}
                       className={cn(
-                        "flex w-full flex-col rounded-xl border-2 px-3 py-2.5 text-left transition",
+                        "flex w-full flex-col rounded-xl border-2 px-3 py-2.5 text-start transition",
                         tone,
                         selected === o.name && "ring-2 ring-brand-600 ring-offset-1",
                       )}
@@ -185,7 +185,7 @@ export default function OpenBillsPopup({
                       {detailNc ? ` · ${t("Complimentary")}` : ""}
                     </p>
                   </div>
-                  <div className="text-right">
+                  <div className="text-end">
                     <div className="text-2xl font-semibold tabular-nums text-zinc-900">
                       {cur()}
                       {fmtAmount(grand)}

@@ -443,7 +443,7 @@ export default function PublicListing() {
             <ArrowLeft className="size-4" aria-hidden />
             {isSite ? t("All properties") : t("Back to property")}
           </Link>
-          <span className="ml-auto truncate text-sm font-medium text-zinc-500">
+          <span className="ms-auto truncate text-sm font-medium text-zinc-500">
             {p.property_name}
           </span>
           <LanguageSwitcher />
@@ -581,7 +581,7 @@ export default function PublicListing() {
                                 <p className="font-semibold text-zinc-900">
                                   {cur()}
                                   {inr(r.quote.amount_after_tax)}
-                                  <span className="ml-1 font-normal text-zinc-500">
+                                  <span className="ms-1 font-normal text-zinc-500">
                                     {t("total")}
                                   </span>
                                 </p>

@@ -47,7 +47,7 @@ export default function TripConfirmation() {
             <p className="text-sm font-semibold">{t("TRIP CONFIRMATION")}</p>
             <p className="text-xs text-zinc-500">{d.guest_name}{d.phone && <> · {d.phone}</>}</p>
           </div>
-          <div className="text-right">
+          <div className="text-end">
             <p className="text-xs text-zinc-500">{t("Your reference")}</p>
             <p className="text-lg font-bold text-brand-700">{d.name}</p>
           </div>

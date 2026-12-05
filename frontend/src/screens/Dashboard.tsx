@@ -260,28 +260,28 @@ export default function Dashboard() {
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-zinc-200 text-left text-xs font-medium uppercase tracking-wider text-zinc-500">
-                      <th className="py-2 pr-3">{t("Property")}</th>
-                      <th className="py-2 pr-3 text-right">{t("Occ %")}</th>
-                      <th className="py-2 pr-3 text-right">{t("Arr")}</th>
-                      <th className="py-2 pr-3 text-right">{t("Dep")}</th>
-                      <th className="py-2 pr-3 text-right">{t("In-house")}</th>
-                      <th className="py-2 pr-3 text-right">{t("Revenue")}</th>
-                      <th className="py-2 pr-3 text-right">{t("Collected")}</th>
-                      <th className="py-2 text-right">{t("Outstanding")}</th>
+                    <tr className="border-b border-zinc-200 text-start text-xs font-medium uppercase tracking-wider text-zinc-500">
+                      <th className="py-2 pe-3">{t("Property")}</th>
+                      <th className="py-2 pe-3 text-end">{t("Occ %")}</th>
+                      <th className="py-2 pe-3 text-end">{t("Arr")}</th>
+                      <th className="py-2 pe-3 text-end">{t("Dep")}</th>
+                      <th className="py-2 pe-3 text-end">{t("In-house")}</th>
+                      <th className="py-2 pe-3 text-end">{t("Revenue")}</th>
+                      <th className="py-2 pe-3 text-end">{t("Collected")}</th>
+                      <th className="py-2 text-end">{t("Outstanding")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-zinc-100">
                     {port.properties.map((p) => (
                       <tr key={p.property}>
-                        <td className="py-2 pr-3 font-medium">{p.property_name}</td>
-                        <td className="py-2 pr-3 text-right tabular-nums">{p.occupancy_pct}%</td>
-                        <td className="py-2 pr-3 text-right tabular-nums">{p.arrivals}</td>
-                        <td className="py-2 pr-3 text-right tabular-nums">{p.departures}</td>
-                        <td className="py-2 pr-3 text-right tabular-nums">{p.in_house}</td>
-                        <td className="py-2 pr-3 text-right tabular-nums">{cur()}{inr(p.revenue_today)}</td>
-                        <td className="py-2 pr-3 text-right tabular-nums">{cur()}{inr(p.collections_today)}</td>
-                        <td className="py-2 text-right tabular-nums">{cur()}{inr(p.outstanding)}</td>
+                        <td className="py-2 pe-3 font-medium">{p.property_name}</td>
+                        <td className="py-2 pe-3 text-end tabular-nums">{p.occupancy_pct}%</td>
+                        <td className="py-2 pe-3 text-end tabular-nums">{p.arrivals}</td>
+                        <td className="py-2 pe-3 text-end tabular-nums">{p.departures}</td>
+                        <td className="py-2 pe-3 text-end tabular-nums">{p.in_house}</td>
+                        <td className="py-2 pe-3 text-end tabular-nums">{cur()}{inr(p.revenue_today)}</td>
+                        <td className="py-2 pe-3 text-end tabular-nums">{cur()}{inr(p.collections_today)}</td>
+                        <td className="py-2 text-end tabular-nums">{cur()}{inr(p.outstanding)}</td>
                       </tr>
                     ))}
                   </tbody>

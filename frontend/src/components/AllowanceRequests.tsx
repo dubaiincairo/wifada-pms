@@ -118,7 +118,7 @@ export default function AllowanceRequests({ property, folio, cityLedgerAccount, 
             <span className="font-medium tabular-nums">{money(r.amount)}</span>
             <span className="min-w-0 flex-1 text-zinc-700">
               {r.kind === "Write Off" && (
-                <span className="mr-1.5 rounded bg-rose-100 px-1.5 py-0.5 text-xs font-medium text-rose-800">{t("Bad debt write-off")}</span>
+                <span className="me-1.5 rounded bg-rose-100 px-1.5 py-0.5 text-xs font-medium text-rose-800">{t("Bad debt write-off")}</span>
               )}
               {r.reason}
             </span>

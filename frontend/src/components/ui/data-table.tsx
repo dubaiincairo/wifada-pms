@@ -99,7 +99,7 @@ export function DataTable<R>({ id, columns, rows, rowKey, onRowClick, exportName
     downloadCsv(exportName || id, cols.map((c) => c.label), sorted.map((r) => cols.map((c) => raw(c, r))))
   }
   const alignCls = (c: Column<R>) =>
-    c.align === "right" ? "text-right tabular-nums" : c.align === "center" ? "text-center" : "text-left"
+    c.align === "right" ? "text-end tabular-nums" : c.align === "center" ? "text-center" : "text-start"
 
   return (
     <div className="space-y-2">

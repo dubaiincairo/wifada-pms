@@ -46,7 +46,7 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   return (
     <div className="flex justify-between gap-4 py-1">
       <span className="text-zinc-500">{label}</span>
-      <span className="text-right">{children}</span>
+      <span className="text-end">{children}</span>
     </div>
   )
 }
@@ -85,7 +85,7 @@ export default function AllowanceVoucher() {
             <p className="text-xs text-zinc-500">{v.property.address}</p>
             {v.property.phone && <p className="text-xs text-zinc-500">{v.property.phone}</p>}
           </div>
-          <div className="text-right">
+          <div className="text-end">
             <p className="text-sm font-semibold">{t("ALLOWANCE VOUCHER")}</p>
             <p className="font-mono text-lg font-bold text-brand-700">{v.serial}</p>
             <p className="text-xs text-zinc-500">{v.posted_on.slice(0, 16)}</p>

@@ -157,11 +157,11 @@ export default function RefundDialog({ order, onClose, onDone }: {
                   placeholder={t("Up to {amount}", { amount: money(opts.remaining) })} aria-label={t("An amount")} />
               ) : (
                 <table className="w-full">
-                  <thead className="text-left text-xs uppercase text-zinc-400">
+                  <thead className="text-start text-xs uppercase text-zinc-400">
                     <tr>
-                      <th className="pb-1">{t("Item")}</th><th className="pb-1 pr-3 text-right">{t("Left")}</th>
+                      <th className="pb-1">{t("Item")}</th><th className="pb-1 pe-3 text-end">{t("Left")}</th>
                       {kind === "items" && <th className="pb-1">{t("Refund")}</th>}
-                      <th className="pb-1 pr-3 text-right">{t("Amount")}</th><th className="pb-1">{t("Back to stock")}</th>
+                      <th className="pb-1 pe-3 text-end">{t("Amount")}</th><th className="pb-1">{t("Back to stock")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-zinc-100">
@@ -175,7 +175,7 @@ export default function RefundDialog({ order, onClose, onDone }: {
                             {l.item_name}
                             {l.choices.length > 0 && <span className="block text-xs text-zinc-500">{l.choices.join(", ")}</span>}
                           </td>
-                          <td className="py-1.5 pr-3 text-right tabular-nums">{left}</td>
+                          <td className="py-1.5 pe-3 text-end tabular-nums">{left}</td>
                           {kind === "items" && (
                             <td className="py-1.5">
                               <input className={cn(box, "w-20")} type="number" min="0" max={left} step="any" disabled={left <= 0}
@@ -183,7 +183,7 @@ export default function RefundDialog({ order, onClose, onDone }: {
                                 aria-label={`${label} · ${t("Refund")}`} />
                             </td>
                           )}
-                          <td className="py-1.5 pr-3 text-right tabular-nums">{share === undefined ? "-" : money(share)}</td>
+                          <td className="py-1.5 pe-3 text-end tabular-nums">{share === undefined ? "-" : money(share)}</td>
                           <td className="py-1.5">
                             {l.can_restock && left > 0 && (
                               <input type="checkbox" checked={!!back[l.row]} aria-label={`${label} · ${t("Back to stock")}`}
@@ -264,7 +264,7 @@ export default function RefundDialog({ order, onClose, onDone }: {
             <span role="alert" className="text-sm font-semibold text-amber-900">
               {t("Give back {amount} by {mode}?", { amount: money(current.amount), mode: translate(mode) })}
             </span>
-            <div className="ml-auto flex gap-2">
+            <div className="ms-auto flex gap-2">
               <Button className="h-11 px-6" disabled={busy || !ready} onClick={press}>
                 {t("Yes, refund {amount}", { amount: money(current.amount) })}
               </Button>

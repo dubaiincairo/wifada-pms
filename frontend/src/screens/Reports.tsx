@@ -575,12 +575,12 @@ export default function Reports({ initialTab = "saved" }: { initialTab?: Tab }) 
             <div className="overflow-x-auto rounded-xl border border-zinc-200 bg-white">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-zinc-200 text-left text-xs uppercase tracking-wider text-zinc-500">
+                  <tr className="border-b border-zinc-200 text-start text-xs uppercase tracking-wider text-zinc-500">
                     <th className="px-3 py-2">{t("Title")}</th>
                     <th className="px-3 py-2">{t("Dataset")}</th>
                     <th className="px-3 py-2">{t("Schedule")}</th>
                     <th className="px-3 py-2">{t("Shared")}</th>
-                    <th className="px-3 py-2 text-right">{t("Actions")}</th>
+                    <th className="px-3 py-2 text-end">{t("Actions")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-100">
@@ -638,7 +638,7 @@ export default function Reports({ initialTab = "saved" }: { initialTab?: Tab }) 
       {tab === "packs" && (
         <div>
           <div className="mb-3 flex flex-wrap items-end gap-2">
-            <p className="mr-auto text-sm text-zinc-500">
+            <p className="me-auto text-sm text-zinc-500">
               {t("One page per department. You see the parts your role can open.")}
             </p>
             <label className="text-xs text-zinc-500">
@@ -971,7 +971,7 @@ export default function Reports({ initialTab = "saved" }: { initialTab?: Tab }) 
               {preview && (
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-zinc-200 text-left text-xs uppercase tracking-wider text-zinc-500">
+                    <tr className="border-b border-zinc-200 text-start text-xs uppercase tracking-wider text-zinc-500">
                       {preview.columns.map((c) => (
                         <th key={c.id} className="px-2 py-1.5 whitespace-nowrap">
                           {translate(c.label)}
@@ -1099,22 +1099,22 @@ function FlashPanel(props: {
           <CardContent className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-zinc-200 text-left text-xs uppercase tracking-wider text-zinc-500">
-                  <th className="py-1.5 pr-3">{t("Date")}</th>
-                  <th className="py-1.5 pr-3 text-right">{t("Occ %")}</th>
-                  <th className="py-1.5 pr-3 text-right">{t("ADR {cur}", { cur: cur() })}</th>
-                  <th className="py-1.5 pr-3 text-right">{t("RevPAR {cur}", { cur: cur() })}</th>
-                  <th className="py-1.5 text-right">{t("Revenue {cur}", { cur: cur() })}</th>
+                <tr className="border-b border-zinc-200 text-start text-xs uppercase tracking-wider text-zinc-500">
+                  <th className="py-1.5 pe-3">{t("Date")}</th>
+                  <th className="py-1.5 pe-3 text-end">{t("Occ %")}</th>
+                  <th className="py-1.5 pe-3 text-end">{t("ADR {cur}", { cur: cur() })}</th>
+                  <th className="py-1.5 pe-3 text-end">{t("RevPAR {cur}", { cur: cur() })}</th>
+                  <th className="py-1.5 text-end">{t("Revenue {cur}", { cur: cur() })}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-100">
                 {d.trend.map((r) => (
                   <tr key={r.date}>
-                    <td className="py-1.5 pr-3 text-zinc-500">{r.date}</td>
-                    <td className="py-1.5 pr-3 text-right">{r.occupancy_pct}</td>
-                    <td className="py-1.5 pr-3 text-right">{inr(r.adr)}</td>
-                    <td className="py-1.5 pr-3 text-right">{inr(r.revpar)}</td>
-                    <td className="py-1.5 text-right">
+                    <td className="py-1.5 pe-3 text-zinc-500">{r.date}</td>
+                    <td className="py-1.5 pe-3 text-end">{r.occupancy_pct}</td>
+                    <td className="py-1.5 pe-3 text-end">{inr(r.adr)}</td>
+                    <td className="py-1.5 pe-3 text-end">{inr(r.revpar)}</td>
+                    <td className="py-1.5 text-end">
                       {inr(r.total_revenue)}
                     </td>
                   </tr>

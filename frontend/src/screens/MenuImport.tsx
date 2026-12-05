@@ -259,10 +259,10 @@ export default function MenuImport({
                 <div className="overflow-x-auto rounded-lg border border-zinc-200">
                   <table className="w-full text-sm">
                     <thead className="bg-zinc-50">
-                      <tr className="text-left text-xs text-zinc-500">
+                      <tr className="text-start text-xs text-zinc-500">
                         <th className="px-2 py-1.5">{translate("Item")}</th>
                         <th className="px-2">{translate("Category")}</th>
-                        <th className="px-2 text-right">{translate("Price")}</th>
+                        <th className="px-2 text-end">{translate("Price")}</th>
                         <th className="px-2">{translate("Type")}</th>
                         <th className="px-2">{translate("Station")}</th>
                         <th className="px-2" />
@@ -277,7 +277,7 @@ export default function MenuImport({
                           <td className="px-2 text-zinc-500">
                             {translate(s.category) || "-"}
                           </td>
-                          <td className="px-2 text-right tabular-nums">
+                          <td className="px-2 text-end tabular-nums">
                             {cur()}{s.price}
                           </td>
                           <td className="px-2">
@@ -342,9 +342,9 @@ export default function MenuImport({
 
             <div className="flex flex-wrap gap-2">
               <Button variant="outline" onClick={downloadTemplate}>
-                <Download className="mr-1 size-4" aria-hidden />{translate("Download template")}</Button>
+                <Download className="me-1 size-4" aria-hidden />{translate("Download template")}</Button>
               <Button variant="outline" onClick={() => fileRef.current?.click()}>
-                <Upload className="mr-1 size-4" aria-hidden />{translate("Upload .csv")}</Button>
+                <Upload className="me-1 size-4" aria-hidden />{translate("Upload .csv")}</Button>
               <input
                 ref={fileRef}
                 type="file"

@@ -214,34 +214,34 @@ export default function Economics({
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-zinc-200 text-left text-xs uppercase tracking-wider text-zinc-400">
-                  <th className="py-2 pr-3 font-medium">{translate("Item")}</th>
-                  <th className="py-2 pr-3 text-right font-medium">{translate("Quoted")}</th>
-                  <th className="py-2 pr-3 text-right font-medium">{translate("Served")}</th>
-                  <th className="py-2 pr-3 text-right font-medium">{translate("Revenue")}</th>
-                  <th className="py-2 pr-3 text-right font-medium">{translate("Cost")}</th>
-                  <th className="py-2 text-right font-medium">{translate("Margin")}</th>
+                <tr className="border-b border-zinc-200 text-start text-xs uppercase tracking-wider text-zinc-400">
+                  <th className="py-2 pe-3 font-medium">{translate("Item")}</th>
+                  <th className="py-2 pe-3 text-end font-medium">{translate("Quoted")}</th>
+                  <th className="py-2 pe-3 text-end font-medium">{translate("Served")}</th>
+                  <th className="py-2 pe-3 text-end font-medium">{translate("Revenue")}</th>
+                  <th className="py-2 pe-3 text-end font-medium">{translate("Cost")}</th>
+                  <th className="py-2 text-end font-medium">{translate("Margin")}</th>
                 </tr>
               </thead>
               <tbody>
                 {data.lines.map((l) => (
                   <tr key={l.row} className="border-b border-zinc-100">
-                    <td className="py-1.5 pr-3">
+                    <td className="py-1.5 pe-3">
                       {l.item_name}
                       {l.is_supplementary && (
-                        <span className="ml-1.5 rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-700">{translate("on the night")}</span>
+                        <span className="ms-1.5 rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-700">{translate("on the night")}</span>
                       )}
                       {!l.chargeable && (
-                        <span className="ml-1.5 rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700">{translate("free")}</span>
+                        <span className="ms-1.5 rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700">{translate("free")}</span>
                       )}
                     </td>
-                    <td className="py-1.5 pr-3 text-right tabular-nums text-zinc-400">
+                    <td className="py-1.5 pe-3 text-end tabular-nums text-zinc-400">
                       {l.quoted_qty % 1 === 0
                         ? l.quoted_qty
                         : l.quoted_qty.toFixed(2)}{" "}
                       {l.uom}
                     </td>
-                    <td className="py-1.5 pr-3 text-right tabular-nums">
+                    <td className="py-1.5 pe-3 text-end tabular-nums">
                       {l.actual_qty === null ? (
                         <span className="text-zinc-300"> - </span>
                       ) : (
@@ -251,8 +251,8 @@ export default function Economics({
                             <span
                               className={
                                 l.variance > 0
-                                  ? "ml-1 text-emerald-600"
-                                  : "ml-1 text-rose-600"
+                                  ? "ms-1 text-emerald-600"
+                                  : "ms-1 text-rose-600"
                               }
                             >
                               {l.variance > 0 ? "+" : ""}
@@ -262,15 +262,15 @@ export default function Economics({
                         </>
                       )}
                     </td>
-                    <td className="py-1.5 pr-3 text-right tabular-nums">
+                    <td className="py-1.5 pe-3 text-end tabular-nums">
                       {inr(l.net_amount)}
                     </td>
-                    <td className="py-1.5 pr-3 text-right tabular-nums text-zinc-500">
+                    <td className="py-1.5 pe-3 text-end tabular-nums text-zinc-500">
                       {l.cost_amount ? inr(l.cost_amount) : "-"}
                     </td>
                     <td
                       className={
-                        "py-1.5 text-right tabular-nums " +
+                        "py-1.5 text-end tabular-nums " +
                         (l.margin < 0 ? "text-rose-700" : "")
                       }
                     >
@@ -510,54 +510,54 @@ function IndentSheet({
 
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-zinc-200 text-left text-xs uppercase tracking-wider text-zinc-400">
-            <th className="py-2 pr-3 font-medium">{translate("Ingredient")}</th>
-            <th className="py-2 pr-3 text-right font-medium">{translate("Need")}</th>
+          <tr className="border-b border-zinc-200 text-start text-xs uppercase tracking-wider text-zinc-400">
+            <th className="py-2 pe-3 font-medium">{translate("Ingredient")}</th>
+            <th className="py-2 pe-3 text-end font-medium">{translate("Need")}</th>
             {issuedAny && (
               <>
-                <th className="py-2 pr-3 text-right font-medium">{translate("Issued")}</th>
-                <th className="py-2 pr-3 text-right font-medium">{translate("To issue")}</th>
+                <th className="py-2 pe-3 text-end font-medium">{translate("Issued")}</th>
+                <th className="py-2 pe-3 text-end font-medium">{translate("To issue")}</th>
               </>
             )}
-            <th className="py-2 pr-3 text-right font-medium">{translate("On hand")}</th>
-            <th className="py-2 pr-3 text-right font-medium">{translate("Short")}</th>
-            <th className="py-2 text-right font-medium">{translate("Cost")}</th>
+            <th className="py-2 pe-3 text-end font-medium">{translate("On hand")}</th>
+            <th className="py-2 pe-3 text-end font-medium">{translate("Short")}</th>
+            <th className="py-2 text-end font-medium">{translate("Cost")}</th>
           </tr>
         </thead>
         <tbody>
           {view.ingredients.map((r) => (
             <tr key={r.ingredient} className="border-b border-zinc-100">
-              <td className="py-1.5 pr-3">
+              <td className="py-1.5 pe-3">
                 {r.ingredient_name}
                 <p className="text-xs text-zinc-400">
                   {r.for_dishes.join(", ")}
                 </p>
               </td>
-              <td className="py-1.5 pr-3 text-right tabular-nums font-medium">
+              <td className="py-1.5 pe-3 text-end tabular-nums font-medium">
                 {r.required} {r.uom}
               </td>
               {issuedAny && (
                 <>
-                  <td className="py-1.5 pr-3 text-right tabular-nums text-zinc-500">
+                  <td className="py-1.5 pe-3 text-end tabular-nums text-zinc-500">
                     {r.issued > 0 ? r.issued : "-"}
                   </td>
-                  <td className="py-1.5 pr-3 text-right tabular-nums font-medium">
+                  <td className="py-1.5 pe-3 text-end tabular-nums font-medium">
                     {r.to_issue > 0 ? r.to_issue : "-"}
                   </td>
                 </>
               )}
-              <td className="py-1.5 pr-3 text-right tabular-nums text-zinc-500">
+              <td className="py-1.5 pe-3 text-end tabular-nums text-zinc-500">
                 {shelf ? r.on_hand : "…"}
               </td>
               <td
                 className={
-                  "py-1.5 pr-3 text-right tabular-nums " +
+                  "py-1.5 pe-3 text-end tabular-nums " +
                   (shelf && r.short_by > 0 ? "font-medium text-rose-700" : "text-zinc-300")
                 }
               >
                 {!shelf ? "…" : r.short_by > 0 ? r.short_by : "-"}
               </td>
-              <td className="py-1.5 text-right tabular-nums">{inr(r.cost)}</td>
+              <td className="py-1.5 text-end tabular-nums">{inr(r.cost)}</td>
             </tr>
           ))}
         </tbody>
@@ -654,23 +654,23 @@ function CountSheet({
       </Field>
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-zinc-200 text-left text-xs uppercase tracking-wider text-zinc-400">
-            <th className="py-2 pr-3 font-medium">{translate("Item")}</th>
-            <th className="py-2 pr-3 text-right font-medium">{translate("Quoted")}</th>
-            <th className="py-2 text-right font-medium">{translate("Served")}</th>
+          <tr className="border-b border-zinc-200 text-start text-xs uppercase tracking-wider text-zinc-400">
+            <th className="py-2 pe-3 font-medium">{translate("Item")}</th>
+            <th className="py-2 pe-3 text-end font-medium">{translate("Quoted")}</th>
+            <th className="py-2 text-end font-medium">{translate("Served")}</th>
           </tr>
         </thead>
         <tbody>
           {data.lines.map((l) => (
             <tr key={l.row} className="border-b border-zinc-100">
-              <td className="py-1.5 pr-3">{l.item_name}</td>
-              <td className="py-1.5 pr-3 text-right tabular-nums text-zinc-400">
+              <td className="py-1.5 pe-3">{l.item_name}</td>
+              <td className="py-1.5 pe-3 text-end tabular-nums text-zinc-400">
                 {l.quoted_qty} {l.uom}
               </td>
-              <td className="py-1.5 text-right">
+              <td className="py-1.5 text-end">
                 <input
                   type="number"
-                  className={inputCls + " !w-24 !py-1 text-right"}
+                  className={inputCls + " !w-24 !py-1 text-end"}
                   value={rows[l.row] ?? ""}
                   onChange={(e) =>
                     setRows((p) => ({ ...p, [l.row]: e.target.value }))

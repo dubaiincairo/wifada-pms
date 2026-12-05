@@ -141,8 +141,8 @@ export default function BanquetMonth() {
                 <table className="w-full table-fixed border-separate border-spacing-0 text-sm">
                   <thead>
                     <tr>
-                      <th className="sticky left-0 z-20 w-28 bg-white p-2 text-left text-[11px] font-medium uppercase tracking-wider text-zinc-500">{translate("Hall")}</th>
-                      <th className="sticky left-28 z-20 w-20 bg-white p-2 text-left text-[11px] font-medium uppercase tracking-wider text-zinc-500">{translate("Session")}</th>
+                      <th className="sticky start-0 z-20 w-28 bg-white p-2 text-start text-[11px] font-medium uppercase tracking-wider text-zinc-500">{translate("Hall")}</th>
+                      <th className="sticky start-28 z-20 w-20 bg-white p-2 text-start text-[11px] font-medium uppercase tracking-wider text-zinc-500">{translate("Session")}</th>
                       {data.dates.map((d) => (
                         <th
                           key={d}
@@ -173,7 +173,7 @@ export default function BanquetMonth() {
                           {firstOfVenue ? (
                             <td
                               rowSpan={SESSIONS.length}
-                              className="sticky left-0 z-10 w-28 border-b border-zinc-100 bg-white p-2 align-top"
+                              className="sticky start-0 z-10 w-28 border-b border-zinc-100 bg-white p-2 align-top"
                             >
                               <div className="truncate font-medium" title={translate(r.venue_name)}>
                                 {r.venue_name}
@@ -186,7 +186,7 @@ export default function BanquetMonth() {
                           ) : null}
                           <td
                             className={
-                              "sticky left-28 z-10 w-20 whitespace-nowrap bg-white px-2 py-1 text-xs text-zinc-500 " +
+                              "sticky start-28 z-10 w-20 whitespace-nowrap bg-white px-2 py-1 text-xs text-zinc-500 " +
                               (r.session === "Evening"
                                 ? "border-b border-zinc-100"
                                 : "")
@@ -296,7 +296,7 @@ function Slot({
         )}
       </button>
       {showing && cell && (
-        <div className="pointer-events-none absolute bottom-full left-1/2 z-30 mb-1 w-52 -translate-x-1/2 rounded-lg bg-zinc-900 px-2.5 py-2 text-left text-xs text-white shadow-lg">
+        <div className="pointer-events-none absolute bottom-full left-1/2 z-30 mb-1 w-52 -translate-x-1/2 rounded-lg bg-zinc-900 px-2.5 py-2 text-start text-xs text-white shadow-lg">
           <div className="flex items-center justify-between gap-2">
             <span className="font-semibold">{cell.customer_name}</span>
             <StatusPill status={cell.status} className="!bg-white/15 !text-white !ring-0" />

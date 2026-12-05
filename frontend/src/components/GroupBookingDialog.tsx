@@ -390,7 +390,7 @@ export default function GroupBookingDialog(props: {
       onKeyDown={(e) => e.key === "Escape" && props.onClose()}
     >
       <div className="absolute inset-0 bg-black/40 animate-fade-in" onClick={props.onClose} aria-hidden />
-      <div className="absolute inset-y-0 right-0 flex h-full w-full flex-col bg-white shadow-2xl animate-sheet-in md:w-2/3 lg:w-1/2">
+      <div className="absolute inset-y-0 end-0 flex h-full w-full flex-col bg-white shadow-2xl animate-sheet-in md:w-2/3 lg:w-1/2">
         <header className="flex shrink-0 items-center justify-between gap-4 border-b border-zinc-200 px-6 py-4">
           <div className="min-w-0">
             <h2 className="text-xl font-semibold tracking-tight text-zinc-900">{t("New group booking")}</h2>
@@ -435,14 +435,14 @@ export default function GroupBookingDialog(props: {
                 </p>
               )}
               {result.skipped.length > 0 && (
-                <ul className="list-disc space-y-1 pl-5 text-amber-700">
+                <ul className="list-disc space-y-1 ps-5 text-amber-700">
                   {result.skipped.map((s, i) => (
                     <li key={i}>{s.guest_name} ({typeName(s.room_type)}): {s.reason}</li>
                   ))}
                 </ul>
               )}
               {(result.warnings ?? []).length > 0 && (
-                <ul className="list-disc space-y-1 pl-5 text-amber-700">
+                <ul className="list-disc space-y-1 ps-5 text-amber-700">
                   {result.warnings.map((w) => (
                     <li key={w.reservation}>
                       {t("{v0} is booked, but the others staying were not saved: {v1}", { v0: w.guest_name, v1: w.reason })}
@@ -641,20 +641,20 @@ export default function GroupBookingDialog(props: {
               </label>
               <table className="w-full">
                 <thead>
-                  <tr className="text-left text-xs text-zinc-500">
-                    <th className="py-1 pr-2 font-medium">#</th>
-                    <th className="py-1 pr-2 font-medium">{t("Room type")}</th>
-                    <th className="py-1 pr-2 font-medium">{t("Guest")}</th>
-                    <th className="py-1 pr-2 font-medium">{t("Phone")}</th>
+                  <tr className="text-start text-xs text-zinc-500">
+                    <th className="py-1 pe-2 font-medium">#</th>
+                    <th className="py-1 pe-2 font-medium">{t("Room type")}</th>
+                    <th className="py-1 pe-2 font-medium">{t("Guest")}</th>
+                    <th className="py-1 pe-2 font-medium">{t("Phone")}</th>
                     {byMain && <th className="py-1 font-medium">{t("Main room")}</th>}
                   </tr>
                 </thead>
                 <tbody>
                   {slots.map((s, i) => (
                     <tr key={s.key} className="border-t border-zinc-100">
-                      <td className="py-1 pr-2 text-zinc-400">{i + 1}</td>
-                      <td className="py-1 pr-2 whitespace-nowrap">{typeName(s.room_type)}</td>
-                      <td className="py-1 pr-2">
+                      <td className="py-1 pe-2 text-zinc-400">{i + 1}</td>
+                      <td className="py-1 pe-2 whitespace-nowrap">{typeName(s.room_type)}</td>
+                      <td className="py-1 pe-2">
                         <input className={`${inputCls} py-1`} aria-label={t("Guest for room {n}", { n: String(i + 1) })}
                           placeholder={t("Empty = name later")}
                           value={rooming[s.key]?.guest_name ?? ""}
@@ -677,7 +677,7 @@ export default function GroupBookingDialog(props: {
                           </div>
                         )}
                       </td>
-                      <td className="py-1 pr-2">
+                      <td className="py-1 pe-2">
                         <input className={`${inputCls} w-36 py-1`} aria-label={t("Phone for room {n}", { n: String(i + 1) })}
                           value={rooming[s.key]?.phone ?? ""}
                           onChange={(e) => setGuest(s.key, { phone: e.target.value })} />
@@ -708,25 +708,25 @@ export default function GroupBookingDialog(props: {
               {prices && (
                 <table className="w-full">
                   <thead>
-                    <tr className="text-left text-xs text-zinc-500">
-                      <th className="py-1 pr-2 font-medium">{t("Room type")}</th>
-                      <th className="py-1 pr-2 text-right font-medium">{t("Room-nights")}</th>
-                      <th className="py-1 pr-2 text-right font-medium">{t("Rate / night")}</th>
-                      <th className="py-1 text-right font-medium">{t("Amount")}</th>
+                    <tr className="text-start text-xs text-zinc-500">
+                      <th className="py-1 pe-2 font-medium">{t("Room type")}</th>
+                      <th className="py-1 pe-2 text-end font-medium">{t("Room-nights")}</th>
+                      <th className="py-1 pe-2 text-end font-medium">{t("Rate / night")}</th>
+                      <th className="py-1 text-end font-medium">{t("Amount")}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {prices.rows.map((r) => (
                       <tr key={r.room_type} className="border-t border-zinc-100">
-                        <td className="py-1 pr-2">{r.room_type_name}{r.group_rate && <span className="ml-1 text-xs text-brand-700">{t("group rate")}</span>}</td>
-                        <td className="py-1 pr-2 text-right">{r.room_nights}</td>
-                        <td className="py-1 pr-2 text-right">{money(r.rate)}</td>
-                        <td className="py-1 text-right">{money(r.total)}</td>
+                        <td className="py-1 pe-2">{r.room_type_name}{r.group_rate && <span className="ms-1 text-xs text-brand-700">{t("group rate")}</span>}</td>
+                        <td className="py-1 pe-2 text-end">{r.room_nights}</td>
+                        <td className="py-1 pe-2 text-end">{money(r.rate)}</td>
+                        <td className="py-1 text-end">{money(r.total)}</td>
                       </tr>
                     ))}
                     <tr className="border-t border-zinc-200 font-semibold">
-                      <td colSpan={3} className="py-1 pr-2 text-right">{t("Rooms total (with tax)")}</td>
-                      <td className="py-1 text-right">{money(prices.total)}</td>
+                      <td colSpan={3} className="py-1 pe-2 text-end">{t("Rooms total (with tax)")}</td>
+                      <td className="py-1 text-end">{money(prices.total)}</td>
                     </tr>
                   </tbody>
                 </table>

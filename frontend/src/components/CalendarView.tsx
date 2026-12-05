@@ -111,7 +111,7 @@ export function CalendarView(props: {
           <table className="w-full border-separate border-spacing-0 text-sm">
             <thead>
               <tr>
-                <th className="sticky left-0 bg-white pr-3 text-left text-xs font-medium text-zinc-500">{translate("Room type")}</th>
+                <th className="sticky start-0 bg-white pe-3 text-start text-xs font-medium text-zinc-500">{translate("Room type")}</th>
                 {data.dates.map((d) => {
                   const l = dayLabel(d)
                   const isToday = d === iso(new Date())
@@ -134,9 +134,9 @@ export function CalendarView(props: {
             <tbody>
               {data.room_types.map((rt) => (
                 <tr key={rt.room_type}>
-                  <td className="sticky left-0 whitespace-nowrap bg-white py-1 pr-3 font-medium">
+                  <td className="sticky start-0 whitespace-nowrap bg-white py-1 pe-3 font-medium">
                     {rt.room_type_name}
-                    <span className="ml-1 text-xs font-normal text-zinc-400">
+                    <span className="ms-1 text-xs font-normal text-zinc-400">
                       ×{rt.total_rooms}
                     </span>
                   </td>

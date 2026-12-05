@@ -44,7 +44,7 @@ export default function MoveRoomBill({ order, currentRoom, rooms, onMoved }: {
     return (
       <button type="button" onClick={() => setOpen(true)} title={t("Wrong room? Move this bill")}
         className="rounded-md border border-zinc-200 px-1.5 py-0.5 text-[10px] font-medium text-zinc-600 hover:border-brand-400 hover:text-brand-700">
-        <BedDouble className="mr-0.5 inline size-3" aria-hidden />{t("Move to room")}
+        <BedDouble className="me-0.5 inline size-3" aria-hidden />{t("Move to room")}
       </button>
     )
   }

@@ -468,7 +468,7 @@ export default function BookingEngine() {
 
                   <div className="border-t border-zinc-100 pt-4">
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm font-semibold text-zinc-700">{translate("Photo & Video Gallery")}<span className="ml-2 text-xs font-normal text-zinc-400">{translate("Images 1600×900px (16:9) JPG/WebP, or a video (MP4, up to ~10 MB)")}</span>
+                      <span className="text-sm font-semibold text-zinc-700">{translate("Photo & Video Gallery")}<span className="ms-2 text-xs font-normal text-zinc-400">{translate("Images 1600×900px (16:9) JPG/WebP, or a video (MP4, up to ~10 MB)")}</span>
                       </span>
                       <Button
                         variant="outline"
@@ -731,12 +731,12 @@ export default function BookingEngine() {
                             const faqs = (doc.faqs || []).filter((_: any, idx: number) => idx !== index)
                             updateField("faqs", faqs)
                           }}
-                          className="absolute top-2 right-2 rounded-lg p-1.5 text-rose-500 hover:bg-rose-50"
+                          className="absolute top-2 end-2 rounded-lg p-1.5 text-rose-500 hover:bg-rose-50"
                           aria-label={translate("Delete FAQ")}
                         >
                           <Trash2 className="size-4" />
                         </button>
-                        <label className="block pr-8">
+                        <label className="block pe-8">
                           <span className="mb-1 block text-xs font-semibold text-zinc-500 uppercase tracking-wider">{translate("Question")}</span>
                           <input
                             className={inputCls}

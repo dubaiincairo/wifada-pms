@@ -28,12 +28,16 @@ import ImageField from "./ImageField"
 import ChoiceGroupsField from "./ChoiceGroupsField"
 import TagPills from "./TagPills"
 import MadeRecipe from "./MadeRecipe"
-import { fmtAmount } from "../lib/money"
+import { cur as currencySign, fmtAmount } from "../lib/money"
 import { fmtUnitCost } from "../lib/stockCost"
 import { formPayload, isLocked } from "../lib/formPayload"
 import { useT, t as translate, useUILanguage } from "../lib/i18n"
 import { useAuth } from "../lib/auth"
 import { downloadCsv } from "../lib/csv"
+
+/** A config label may name the currency as {cur} ("Total {cur}"): the
+ * dictionary keys it that way, and the sign is filled in when shown. */
+const labelVars = () => ({ cur: currencySign() })
 
 const BACKDATE_ROLES = ["Finance", "Hotel Admin", "System Manager", "Administrator"]
 
@@ -628,7 +632,7 @@ export function ResourceScreen({
     const cols = visibleCols
     downloadCsv(
       `${config.doctype.toLowerCase().replace(/ /g, "-")}-${new Date().toISOString().slice(0, 10)}`,
-      cols.map((c) => c.label),
+      cols.map((c) => t(c.label, labelVars())),
       all.map((r) => cols.map((c) => r[c.field] as string | number | null)),
     )
   }
@@ -760,12 +764,12 @@ export function ResourceScreen({
         <div className="mb-4 flex flex-wrap items-center gap-2">
             {config.searchFields?.length ? (
               <div className="relative">
-                <Search className="pointer-events-none absolute left-2.5 top-2 size-4 text-zinc-400" />
+                <Search className="pointer-events-none absolute start-2.5 top-2 size-4 text-zinc-400" />
                 <input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder={t("Search…")}
-                  className="w-56 rounded-lg border border-zinc-300 bg-white py-1.5 pl-8 pr-3 text-sm focus:outline-2 focus:outline-offset-1 focus:outline-brand-600"
+                  className="w-56 rounded-lg border border-zinc-300 bg-white py-1.5 ps-8 pe-3 text-sm focus:outline-2 focus:outline-offset-1 focus:outline-brand-600"
                 />
               </div>
             ) : null}
@@ -778,7 +782,7 @@ export function ResourceScreen({
                 }
                 className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm focus:outline-2 focus:outline-offset-1 focus:outline-brand-600"
               >
-                <option value="">{t("{label}: all", { label: t(f.label) })}</option>
+                <option value="">{t("{label}: all", { label: t(f.label, labelVars()) })}</option>
                 {f.options
                   ? f.options.map((o) => (
                       <option key={o} value={o}>
@@ -794,10 +798,10 @@ export function ResourceScreen({
             ))}
             {config.dateFilter && (
               <div className="flex items-center gap-1.5 text-sm text-zinc-500">
-                <span className="text-xs">{t(config.dateFilter.label)}</span>
+                <span className="text-xs">{t(config.dateFilter.label, labelVars())}</span>
                 <input
                   type="date"
-                  aria-label={(`${t(config.dateFilter.label)} ${t("from")}`)}
+                  aria-label={(`${t(config.dateFilter.label, labelVars())} ${t("from")}`)}
                   className="rounded-lg border border-zinc-300 bg-white px-2 py-1.5 text-sm"
                   value={dateFrom}
                   onChange={(e) => setDateFrom(e.target.value)}
@@ -805,7 +809,7 @@ export function ResourceScreen({
                 <span className="text-xs">{t("to")}</span>
                 <input
                   type="date"
-                  aria-label={(`${t(config.dateFilter.label)} ${t("to")}`)}
+                  aria-label={(`${t(config.dateFilter.label, labelVars())} ${t("to")}`)}
                   className="rounded-lg border border-zinc-300 bg-white px-2 py-1.5 text-sm"
                   value={dateTo}
                   onChange={(e) => setDateTo(e.target.value)}
@@ -823,7 +827,7 @@ export function ResourceScreen({
                 )}
               </div>
             )}
-            <div className="relative ml-auto flex items-center gap-2">
+            <div className="relative ms-auto flex items-center gap-2">
               <button
                 onClick={exportCsv}
                 title={t("Download the current view as CSV (Excel-ready)")}
@@ -843,7 +847,7 @@ export function ResourceScreen({
                 {t("Columns")}
               </button>
               {colsOpen && (
-                <div className="absolute right-0 z-30 mt-1 w-56 rounded-xl border border-zinc-200 bg-white p-2 shadow-xl">
+                <div className="absolute end-0 z-30 mt-1 w-56 rounded-xl border border-zinc-200 bg-white p-2 shadow-xl">
                   {config.columns.map((c) => (
                     <label
                       key={c.field}
@@ -855,11 +859,11 @@ export function ResourceScreen({
                         checked={!hiddenCols.has(c.field)}
                         onChange={() => toggleCol(c.field)}
                       />
-                      {t(c.label)}
+                      {t(c.label, labelVars())}
                     </label>
                   ))}
                   <button
-                    className="mt-1 w-full rounded-lg px-2 py-1 text-left text-xs text-zinc-400 hover:text-zinc-600"
+                    className="mt-1 w-full rounded-lg px-2 py-1 text-start text-xs text-zinc-400 hover:text-zinc-600"
                     onClick={() => setColsOpen(false)}
                   >
                     {t("Done")}
@@ -871,15 +875,15 @@ export function ResourceScreen({
         <div className="overflow-x-auto">
           <table className="w-full table-fixed text-sm">
             <thead>
-              <tr className="border-b border-zinc-200 text-left text-xs font-medium uppercase tracking-wider text-zinc-500">
+              <tr className="border-b border-zinc-200 text-start text-xs font-medium uppercase tracking-wider text-zinc-500">
                 {visibleCols.map((c, i) => (
                   <th
                     key={c.field}
                     className={
-                      "py-2 pr-4" + (i === 0 ? " w-[22%]" : "")
+                      "py-2 pe-4" + (i === 0 ? " w-[22%]" : "")
                     }
                   >
-                    {t(c.label)}
+                    {t(c.label, labelVars())}
                   </th>
                 ))}
               </tr>
@@ -895,9 +899,9 @@ export function ResourceScreen({
                     <td
                       key={c.field}
                       className={
-                        "truncate py-2.5 pr-4" +
+                        "truncate py-2.5 pe-4" +
                         (typeof row[c.field] === "number"
-                          ? " text-right tabular-nums"
+                          ? " text-end tabular-nums"
                           : "")
                       }
                     >
@@ -1013,7 +1017,7 @@ export function ResourceScreen({
                   const node = spec.type === "choice_groups" ? (
                     // a row of ticks, not one input: no <label> around it, or a click on any pill would hit the first
                     <div className="block sm:col-span-2">
-                      <span className="mb-1.5 block text-sm font-medium text-zinc-600">{t(spec.label)}</span>
+                      <span className="mb-1.5 block text-sm font-medium text-zinc-600">{t(spec.label, labelVars())}</span>
                       <ChoiceGroupsField
                         outlet={typeof draft.outlet === "string" ? draft.outlet : undefined}
                         value={draft[spec.field]}
@@ -1026,7 +1030,7 @@ export function ResourceScreen({
                   ) : spec.type === "switch" ? (
                     <div className="block">
                       <div className="flex items-center justify-between gap-4 border-y border-zinc-100 py-3">
-                        <span className="text-sm text-zinc-800">{t(spec.label)}</span>
+                        <span className="text-sm text-zinc-800">{t(spec.label, labelVars())}</span>
                         <FieldInput
                           spec={spec}
                           value={draft[spec.field]}
@@ -1055,7 +1059,7 @@ export function ResourceScreen({
                       }
                     >
                       <span className="mb-1.5 block text-sm font-medium text-zinc-600">
-                        {t(spec.label)}
+                        {t(spec.label, labelVars())}
                         {spec.required && <span className="text-rose-500"> *</span>}
                       </span>
                       <FieldInput

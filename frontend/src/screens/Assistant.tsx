@@ -129,7 +129,7 @@ function ChoiceButtons(props: {
       disabled={!props.live || props.busy}
       onClick={() => props.onPick(c)}
       className={cn(
-        "rounded-xl border px-3 py-1.5 text-left text-sm transition disabled:cursor-default",
+        "rounded-xl border px-3 py-1.5 text-start text-sm transition disabled:cursor-default",
         c.goto === "menu"
           ? "border-transparent text-zinc-500 hover:text-zinc-800"
           : "border-brand-200 bg-white text-zinc-800 shadow-sm hover:border-brand-400 hover:bg-brand-50",
@@ -689,7 +689,7 @@ export default function Assistant() {
                   <button
                     key={tl.id}
                     onClick={() => startFlow(tl.id, tl.label)}
-                    className="flex items-start gap-2.5 rounded-xl border border-zinc-200 bg-white px-3 py-3 text-left shadow-sm transition hover:border-brand-400 hover:bg-brand-50/40"
+                    className="flex items-start gap-2.5 rounded-xl border border-zinc-200 bg-white px-3 py-3 text-start shadow-sm transition hover:border-brand-400 hover:bg-brand-50/40"
                   >
                     <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand-50 ring-1 ring-brand-100">
                       <tl.icon className="size-4 text-brand-600" aria-hidden />
@@ -709,7 +709,7 @@ export default function Assistant() {
                       <button
                         key={s}
                         onClick={() => send(translate(s))}
-                        className="rounded-lg border border-zinc-200 px-3 py-2 text-left text-sm text-zinc-600 hover:border-brand-400 hover:bg-zinc-50"
+                        className="rounded-lg border border-zinc-200 px-3 py-2 text-start text-sm text-zinc-600 hover:border-brand-400 hover:bg-zinc-50"
                       >
                         {translate(s)}
                       </button>
@@ -742,8 +742,8 @@ export default function Assistant() {
                 className={cn(
                   "max-w-[75%] rounded-2xl px-4 py-2.5 text-sm shadow-sm",
                   m.role === "user"
-                    ? "whitespace-pre-wrap rounded-br-md bg-brand-600 text-white"
-                    : "space-y-2 rounded-bl-md border border-zinc-100 bg-white text-zinc-800",
+                    ? "whitespace-pre-wrap rounded-ee-md bg-brand-600 text-white"
+                    : "space-y-2 rounded-es-md border border-zinc-100 bg-white text-zinc-800",
                 )}
               >
                 {m.role === "assistant" ? (
