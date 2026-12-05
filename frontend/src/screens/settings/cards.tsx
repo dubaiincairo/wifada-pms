@@ -272,13 +272,13 @@ export function ZatcaCard({ property }: { property: string }) {
       >
         {info.missing.length
           ? t("ZATCA: still needed for valid e-invoices - {fields}.", {
-              fields: info.missing.join(", "),
+              fields: info.missing.map((m) => t(m)).join(t(", ")),
             })
           : t("ZATCA Phase 1 ready - QR and XML on every invoice.")}{" "}
         {t("{n} documents issued · last ICV {icv} · Phase 2: {status}.", {
           n: info.issued,
           icv: info.last_icv,
-          status: info.onboarding_status,
+          status: t(info.onboarding_status),
         })}
       </div>
       <SettingsCard

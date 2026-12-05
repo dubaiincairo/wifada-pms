@@ -19,7 +19,7 @@ function Copyable({ label, value }: { label: string; value: string }) {
     <div>
       <div className="mb-1 text-xs font-medium text-zinc-500">{translate(label)}</div>
       <div className="flex items-stretch gap-2">
-        <code className="flex-1 overflow-x-auto rounded-lg bg-zinc-100 px-3 py-2 font-mono text-xs text-zinc-800">
+        <code dir="ltr" tabIndex={0} className="flex-1 overflow-x-auto rounded-lg bg-zinc-100 px-3 py-2 font-mono text-xs text-zinc-800">
           {value}
         </code>
         <button
@@ -62,7 +62,7 @@ const ENDPOINTS: { group: string; rows: [string, string][] }[] = [
     rows: [
       ["get_folio / reservation_folios", "Folios for a stay"],
       ["add_folio_charge / add_folio_payment", "Post charges & payments"],
-      ["folio_invoice / close_folio", "GST invoice + number assignment"],
+      ["folio_invoice / close_folio", "Tax invoice + number assignment"],
       ["record_advance / folio_payment_link", "Deposits & payment links"],
     ],
   },
@@ -133,7 +133,7 @@ export default function Developers() {
           <div>
             <CardTitle className="flex items-center gap-2">
               <KeyRound className="size-4 text-zinc-400" />{translate(" Your API key")}</CardTitle>
-            <p className="mt-0.5 text-xs text-zinc-400">{translate("Signed in as ")}<code className="text-zinc-500">{info?.user}</code>{translate(". The secret is shown once - copy it now.")}</p>
+            <p className="mt-0.5 text-xs text-zinc-400">{translate("Signed in as ")}<code dir="ltr" className="text-zinc-500">{info?.user}</code>{translate(". The secret is shown once - copy it now.")}</p>
           </div>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -167,14 +167,14 @@ export default function Developers() {
           <div>
             <CardTitle className="flex items-center gap-2">
               <Terminal className="size-4 text-zinc-400" />{translate(" REST API")}</CardTitle>
-            <p className="mt-0.5 text-xs text-zinc-400">{translate("Base URL ")}<code className="text-zinc-500">{base}</code>{translate(". Authenticate with the token header on every request.")}</p>
+            <p className="mt-0.5 text-xs text-zinc-400">{translate("Base URL ")}<code dir="ltr" className="text-zinc-500">{base}</code>{translate(". Authenticate with the token header on every request.")}</p>
           </div>
         </CardHeader>
         <CardContent className="space-y-3 text-sm">
           <Copyable label={translate("Authorization header")} value={`Authorization: ${authHeader}`} />
           <div>
             <div className="mb-1 text-xs font-medium text-zinc-500">{translate("Example - today's front desk")}</div>
-            <pre className="overflow-x-auto rounded-lg bg-zinc-900 p-3 text-xs leading-relaxed text-zinc-100">
+            <pre dir="ltr" tabIndex={0} className="overflow-x-auto rounded-lg bg-zinc-900 p-3 text-xs leading-relaxed text-zinc-100">
 {`curl -X POST ${base}/api/method/kamra.api.front_desk_snapshot \\
   -H "Authorization: ${authHeader}" \\
   -H "Content-Type: application/json" \\
@@ -196,7 +196,7 @@ export default function Developers() {
       <Card>
         <CardHeader>
           <CardTitle>{translate("Key endpoints")}</CardTitle>
-          <p className="mt-0.5 text-xs text-zinc-400">{translate("All under ")}<code className="text-zinc-500">/api/method/kamra.api.&lt;name&gt;</code>{" "}{translate("(POST, JSON). Role-gated the same as the UI.")}</p>
+          <p className="mt-0.5 text-xs text-zinc-400">{translate("All under ")}<code dir="ltr" className="text-zinc-500">/api/method/kamra.api.&lt;name&gt;</code>{" "}{translate("(POST, JSON). Role-gated the same as the UI.")}</p>
         </CardHeader>
         <CardContent className="space-y-4">
           {ENDPOINTS.map((sec) => (
@@ -210,7 +210,7 @@ export default function Developers() {
                     key={name}
                     className="flex flex-col gap-0.5 px-3 py-2 sm:flex-row sm:items-center sm:justify-between"
                   >
-                    <code className="font-mono text-xs text-zinc-800">{name}</code>
+                    <code dir="ltr" className="font-mono text-xs text-zinc-800">{name}</code>
                     <span className="text-xs text-zinc-500">{translate(desc)}</span>
                   </div>
                 ))}
@@ -228,16 +228,16 @@ export default function Developers() {
           <p className="mt-0.5 text-xs text-zinc-400">{translate("Push events out instead of polling, and let a third-party POS post to guest folios.")}</p>
         </CardHeader>
         <CardContent className="space-y-2 text-sm text-zinc-600">
-          <p>{translate("Subscribe endpoints to ")}<code className="text-xs">reservation.*</code>,{" "}
-            <code className="text-xs">guest.checked_in/out</code>,{" "}
-            <code className="text-xs">folio.posted</code>{translate(" and")}{" "}
-            <code className="text-xs">night_audit.closed</code>{translate(" under")}{" "}
+          <p>{translate("Subscribe endpoints to ")}<code dir="ltr" className="text-xs">reservation.*</code>,{" "}
+            <code dir="ltr" className="text-xs">guest.checked_in/out</code>,{" "}
+            <code dir="ltr" className="text-xs">folio.posted</code>{translate(" and")}{" "}
+            <code dir="ltr" className="text-xs">night_audit.closed</code>{translate(" under")}{" "}
             <Link to="/settings/webhooks" className="font-medium text-brand-700 hover:underline">{translate("Settings → Webhooks")}</Link>
             .
           </p>
-          <p>{translate("A POS service user (role ")}<code className="text-xs">POS Integrator</code>{translate(", limited to this property) calls")}{" "}
-            <code className="text-xs">kamra.pos_interface.pos_room_lookup</code>{translate(" and")}{" "}
-            <code className="text-xs">pos_post_room_charge</code>{translate(" with its API key.")}{" "}
+          <p>{translate("A POS service user (role ")}<code dir="ltr" className="text-xs">POS Integrator</code>{translate(", limited to this property) calls")}{" "}
+            <code dir="ltr" className="text-xs">kamra.pos_interface.pos_room_lookup</code>{translate(" and")}{" "}
+            <code dir="ltr" className="text-xs">pos_post_room_charge</code>{translate(" with its API key.")}{" "}
             <a
               href="https://kamrapms.com/docs/integrations"
               target="_blank"
@@ -256,7 +256,7 @@ export default function Developers() {
             <a href="/pms/assistant" className="font-medium text-brand-700 hover:underline">{translate("Wifada Agent → AI Provider")}</a>{translate(". The key above is for unattended / service integrations.")}</p>
         </CardHeader>
         <CardContent>
-          <pre className="overflow-x-auto rounded-lg bg-zinc-100 p-3 text-xs leading-relaxed text-zinc-700">
+          <pre dir="ltr" tabIndex={0} className="overflow-x-auto rounded-lg bg-zinc-100 p-3 text-xs leading-relaxed text-zinc-700">
 {`claude mcp add --transport http kamra ${base}/mcp`}
           </pre>
         </CardContent>
