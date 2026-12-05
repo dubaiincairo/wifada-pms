@@ -30,6 +30,9 @@ from kamra.authz import require_roles
 BASE = "https://kamrapms.com/api"
 TIMEOUT = 5  # seconds; never hold a worker longer
 OFF_VALUES = ("0", "false", "no", "off")
+# Wifada (Gulfotel fork): the heartbeat to kamrapms.com is always off.
+# Settings > Usage reporting shows it as turned off by the server.
+WIFADA_OFF = True
 
 ID_KEY = "kamra_install_id"
 OFF_KEY = "kamra_telemetry_off"
@@ -45,6 +48,8 @@ def _url(kind: str) -> str:
 
 def disabled_by_config() -> bool:
 	"""Off from the environment or site config, whatever the Settings switch says."""
+	if WIFADA_OFF:
+		return True
 	if os.environ.get("KAMRA_TELEMETRY", "").strip().lower() in OFF_VALUES:
 		return True
 	if os.environ.get("DO_NOT_TRACK", "").strip().lower() not in ("", *OFF_VALUES):

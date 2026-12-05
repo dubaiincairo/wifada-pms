@@ -26,16 +26,27 @@ class TestTelemetry(AuditTestCase):
 		frappe.db.set_default(tm.OFF_KEY, "0")
 		frappe.db.set_default(tm.REG_KEY, "")
 		self._conf = frappe.conf.pop("kamra_telemetry", None)
+		self._wifada_off, tm.WIFADA_OFF = tm.WIFADA_OFF, False
 		self._env = patch.dict(os.environ, {"KAMRA_TELEMETRY": "", "DO_NOT_TRACK": ""})
 		self._env.start()
 
 	def tearDown(self):
 		self._env.stop()
+		tm.WIFADA_OFF = self._wifada_off
 		if self._conf is not None:
 			frappe.conf["kamra_telemetry"] = self._conf
 		super().tearDown()
 
 	# heartbeat --------------------------------------------------------------
+
+	def test_wifada_build_never_sends_the_heartbeat(self):
+		tm.WIFADA_OFF = True
+		tm.set_telemetry(1)  # even with the Settings switch on
+		self.assertTrue(tm.disabled_by_config())
+		self.assertFalse(tm.enabled())
+		with patch("requests.post") as post:
+			self.assertFalse(tm.send_heartbeat())
+		post.assert_not_called()
 
 	def test_payload_is_exactly_the_documented_fields(self):
 		p = tm.payload()
