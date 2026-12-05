@@ -40,6 +40,14 @@ function registerServiceWorker() {
 }
 registerServiceWorker()
 
+// The site root (and any address outside the app's base) is the hotel's
+// public front door: the server already titles it "Book direct". Without
+// this the router matches nothing under its basename and the page is blank.
+if (import.meta.env.PROD && ROUTER_BASENAME !== "/" && !location.pathname.startsWith(ROUTER_BASENAME)) {
+  const rest = location.pathname === "/" ? "/book" : location.pathname
+  history.replaceState(history.state, "", ROUTER_BASENAME + rest + location.search + location.hash)
+}
+
 function mount() {
   createRoot(document.getElementById("root")!).render(
     <StrictMode>

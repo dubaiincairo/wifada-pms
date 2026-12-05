@@ -71,7 +71,64 @@ function pluralForm(n: number, one: string, other: string): string {
 /** Translate a counted phrase: the English singular form for 1, the
  * plural otherwise ("1 child", "2 children"); {n} is the count. */
 export function tn(n: number, one: string, other: string, vars?: Vars): string {
-  return t(pluralForm(n, one, other), { n, ...vars })
+  const out = t(pluralForm(n, one, other), { n, ...vars }) as string
+  return getLang() === "ar" ? arabicCount(out, n) : out
+}
+
+// Arabic counts nouns three ways: 1 "ليلة واحدة", 2 the dual "ليلتان",
+// 3-10 the plural "3 ليالٍ", 11+ the singular "11 ليلة". The dictionary
+// holds the 3-10 plural; fix the other counts for the nouns we count.
+// plural -> [dual, dual after a preposition, singular for 11+]
+const AR_COUNTED: Record<string, [string, string, string]> = {
+  "ليالٍ": ["ليلتان", "ليلتين", "ليلة"],
+  "ليال": ["ليلتان", "ليلتين", "ليلة"],
+  "ضيوف": ["ضيفان", "ضيفين", "ضيفًا"],
+  "نزلاء": ["نزيلان", "نزيلين", "نزيلًا"],
+  "غرف": ["غرفتان", "غرفتين", "غرفة"],
+  "أيام": ["يومان", "يومين", "يومًا"],
+  "أطفال": ["طفلان", "طفلين", "طفلًا"],
+  "بالغين": ["بالغان", "بالغين", "بالغًا"],
+  "حجوزات": ["حجزان", "حجزين", "حجزًا"],
+  "ساعات": ["ساعتان", "ساعتين", "ساعة"],
+  "دقائق": ["دقيقتان", "دقيقتين", "دقيقة"],
+  "أشهر": ["شهران", "شهرين", "شهرًا"],
+  "أسابيع": ["أسبوعان", "أسبوعين", "أسبوعًا"],
+}
+// singular -> feminine? for "واحد" / "واحدة"
+const AR_ONE: Record<string, boolean> = {
+  "ليلة": true, "غرفة": true, "ساعة": true, "دقيقة": true,
+  "ضيف": false, "نزيل": false, "يوم": false, "طفل": false, "بالغ": false,
+  "حجز": false, "شهر": false, "أسبوع": false,
+}
+const AR_DIGITS = "0123456789٠١٢٣٤٥٦٧٨٩"
+
+function arabicCount(text: string, n: number): string {
+  if (!Number.isInteger(n) || n < 1) return text
+  const end = "(?=$|[\\s،,.·:)])"
+  if (n === 1) {
+    const one = Object.keys(AR_ONE).join("|")
+    const say = (word: string) => `${word} ${AR_ONE[word] ? "واحدة" : "واحد"}`
+    return text
+      .replace(new RegExp(`(^|\\s)(ل|ب)?(${one}) (?:1|١)${end}`, "u"), (_m, pre, prep, word) => pre + (prep ?? "") + say(word))
+      .replace(new RegExp(`(^|\\s)(?:1|١) (${one})${end}`, "u"), (_m, pre, word) => pre + say(word))
+  }
+  const words = Object.keys(AR_COUNTED).join("|")
+  if (n === 2) {
+    // "لـ 2 ليالٍ" -> "لليلتين"; "في 2 غرف" -> "في غرفتين"; "2 ضيوف" -> "ضيفان"
+    return text.replace(
+      new RegExp(`(^|\\s)(?:(لـ ?|ل|بـ ?|ب)|(في|من|إلى|حتى|لمدة|خلال|بعد|قبل) )?(?:2|٢) (${words})${end}`, "u"),
+      (_m, pre, joined, word_prep, word) => {
+        if (joined) return `${pre}${joined.trim().replace("ـ", "")}${AR_COUNTED[word][1]}`
+        if (word_prep) return `${pre}${word_prep} ${AR_COUNTED[word][1]}`
+        return `${pre}${AR_COUNTED[word][0]}`
+      })
+  }
+  const r = n % 100
+  if (n > 10 && !(r >= 3 && r <= 10)) {
+    return text.replace(new RegExp(`([${AR_DIGITS},٬]+) (${words})${end}`, "u"),
+      (_m, digits, word) => `${digits} ${AR_COUNTED[word][2]}`)
+  }
+  return text
 }
 
 const subscribe = (onChange: () => void) => {

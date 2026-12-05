@@ -361,11 +361,19 @@ def showcase(property: str, listing_slug: str | None = None,
 		"locations": locations,
 		"meal_plans": meal_plans,
 		"experiences": experiences,
+		# the hotel's own Arabic names, for the page in Arabic
+		"arabic_names": _arabic_names(property),
 		"scope": {
 			"listing_slug": listing_slug,
 			"location_slug": location_slug,
 		},
 	}
+
+
+def _arabic_names(property: str) -> dict:
+	from kamra.data_names import names_for_properties
+
+	return names_for_properties([property])
 
 
 @frappe.whitelist(allow_guest=True)

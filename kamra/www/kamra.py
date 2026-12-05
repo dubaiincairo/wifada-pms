@@ -99,7 +99,14 @@ def _guest_meta(slug: str | None) -> dict | None:
 		frappe.clear_last_message()
 		return None
 	prop = frappe.get_cached_doc("Property", name)
-	place = ", ".join(x for x in (prop.city, prop.state) if x)
+	# "Jeddah, Jeddah" (city = state) or a hotel already named after its city
+	# reads as a typo in a search result: name each place once.
+	parts: list[str] = []
+	for x in (prop.city, prop.state):
+		x = (x or "").strip()
+		if x and x.lower() not in (p.lower() for p in parts) and x.lower() not in (prop.property_name or "").lower():
+			parts.append(x)
+	place = ", ".join(parts)
 	title = prop.get("meta_title") or (
 		f"{prop.property_name}{', ' + place if place else ''} · Book direct")
 	if listing:

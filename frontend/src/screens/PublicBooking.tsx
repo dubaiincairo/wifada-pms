@@ -34,7 +34,7 @@ import { Sheet } from "../components/ui/sheet"
 import { cur, locale, adoptUiLocale, fmtAmount } from "../lib/money"
 import { formatPhoneDisplay, formatPhoneTel } from "../lib/phone"
 import { petChargeBasis } from "../lib/pets"
-import { useT, t as translate } from "../lib/i18n"
+import { useT, t as translate, localName, setHotelNames } from "../lib/i18n"
 import { adoptGuestLanguage } from "../lib/dir"
 import { LanguageSwitcher } from "../components/LanguageSwitcher"
 import { addDays, nightsBetween, parseDate, stayFromParams, todayPlus } from "../lib/stay"
@@ -181,6 +181,21 @@ const inputCls =
 const initials = (name: string) =>
   name.split(" ").map((w) => w[0]).slice(0, 2).join("")
 
+
+/** "Jeddah, Jeddah": city and region are often the same, and the hotel's
+ *  name may already say where it is. Name each place once, translated. */
+function placeLine(_name: string, ...parts: (string | null | undefined)[]): string {
+  const seen: string[] = []
+  for (const raw of parts) {
+    const x = (raw || "").trim()
+    if (!x) continue
+    const low = x.toLowerCase()
+    if (seen.some((s) => s.toLowerCase() === low)) continue
+    seen.push(x)
+  }
+  return seen.map((x) => translate(x)).join(", ")
+}
+
 function setMetaTag(name: string, content: string) {
   let el = document.querySelector<HTMLMetaElement>(`meta[name="${name}"]`)
   if (!el) {
@@ -280,11 +295,11 @@ function PropertyChooser({
                 )}
               </div>
               <div className="p-5">
-                <h2 className="text-lg font-semibold text-zinc-900">{p.property_name}</h2>
+                <h2 className="text-lg font-semibold text-zinc-900">{localName(p.property_name)}</h2>
                 {(p.city || p.state) && (
                   <p className="mt-1 inline-flex items-center gap-1.5 text-sm text-zinc-500">
                     <MapPin className="size-3.5 shrink-0" aria-hidden />
-                    {[p.city, p.state].filter(Boolean).join(", ")}
+                    {placeLine(p.property_name, p.city, p.state)}
                   </p>
                 )}
                 {p.description && (
@@ -599,6 +614,7 @@ export default function PublicBooking() {
         if (!d) return
         adoptUiLocale((d as unknown as { ui_locale?: { currency_symbol?: string; locale?: string } }).ui_locale)
         setPrivacyTerms((d as unknown as { ui_locale?: { privacy_authority?: string } }).ui_locale)
+        setHotelNames((d as unknown as { arabic_names?: Record<string, string> }).arabic_names ?? {})
         setData(d)
       })
       .catch(() => setLoadFailed(true))
@@ -918,7 +934,7 @@ export default function PublicBooking() {
             <img src={imagesOf(sel.media)[0].url} alt="" className="size-16 shrink-0 rounded-lg object-cover" />
           )}
           <div className="min-w-0">
-            <p className="font-semibold text-zinc-900">{sel.room_type_name}</p>
+            <p className="font-semibold text-zinc-900">{localName(sel.room_type_name)}</p>
             <p className="text-sm text-zinc-500">{mealLabel(selPlan.meal_plan)}</p>
           </div>
         </div>
@@ -936,7 +952,7 @@ export default function PublicBooking() {
       <div className={compact ? "" : "mt-4 border-t border-zinc-100 pt-4"}>
         <div className="flex items-baseline justify-between gap-3">
           <span className={compact ? "truncate text-sm font-medium text-zinc-700" : "text-sm text-zinc-500"}>
-            {compact ? sel.room_type_name : tn(nights, "Total for {n} night", "Total for {n} nights")}
+            {compact ? localName(sel.room_type_name) : tn(nights, "Total for {n} night", "Total for {n} nights")}
           </span>
           <span className="text-xl font-semibold tabular-nums text-zinc-900">{money(selPlan.amount_after_tax)}</span>
         </div>
@@ -960,7 +976,7 @@ export default function PublicBooking() {
                 ? <img src={p.logo_url} alt={t("{property} logo", { property: p.property_name })} className="size-full object-cover" />
                 : initials(p.property_name)}
             </div>
-            <span className="hidden truncate font-semibold text-zinc-900 sm:block">{p.property_name}</span>
+            <span className="hidden truncate font-semibold text-zinc-900 sm:block">{localName(p.property_name)}</span>
           </div>
           <button
             type="button"
@@ -1161,11 +1177,11 @@ export default function PublicBooking() {
               )}
               <span className="inline-flex items-center gap-1">
                 <MapPin className="size-3.5" aria-hidden />
-                {[p.address_line, p.city, translate(p.state)].filter(Boolean).join(", ")}
+                {placeLine(p.property_name, p.address_line, p.city, p.state)}
               </span>
             </div>
             <h1 className="mt-1.5 text-3xl font-semibold tracking-tight text-zinc-900 sm:text-4xl">
-              {p.property_name}
+              {localName(p.property_name)}
             </h1>
             {p.description && (
               <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-zinc-600">{p.description}</p>
@@ -1178,7 +1194,7 @@ export default function PublicBooking() {
                 <a href={`tel:${formatPhoneTel(p.phone, p.country)}`}
                   className="inline-flex items-center gap-1 text-zinc-600 underline-offset-2 hover:underline">
                   <Phone className="size-3.5" aria-hidden />
-                  {formatPhoneDisplay(p.phone, p.country)}
+                  <bdi dir="ltr">{formatPhoneDisplay(p.phone, p.country)}</bdi>
                 </a>
               )}
               {p.google_reviews_url && (
@@ -1246,7 +1262,7 @@ export default function PublicBooking() {
                           {(site.address || site.city) && (
                             <p className="mt-1 inline-flex items-start gap-1.5 text-sm text-zinc-500">
                               <MapPin className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-                              <span>{site.address || [site.city, site.state].filter(Boolean).join(", ")}</span>
+                              <span>{site.address || placeLine("", site.city, site.state)}</span>
                             </p>
                           )}
                           <div className="mt-4 flex items-end justify-between gap-2 border-t border-zinc-100 pt-4">
@@ -1337,7 +1353,7 @@ export default function PublicBooking() {
                           <PhotoStrip photos={photos} name={rt.room_type_name}
                             onOpen={(i) => setLightbox({ photos, start: i, title: rt.room_type_name })} />
                           <div className="p-5">
-                            <h3 className="text-lg font-semibold text-zinc-900">{rt.room_type_name}</h3>
+                            <h3 className="text-lg font-semibold text-zinc-900">{localName(rt.room_type_name)}</h3>
                             {locations.length > 1 && rt.location_name && (
                               <p className="mt-0.5 inline-flex items-center gap-1 text-xs font-medium text-brand-700">
                                 <MapPin className="size-3.5" aria-hidden />
@@ -1771,7 +1787,7 @@ export default function PublicBooking() {
                     <img src={imagesOf(sel.media)[0].url} alt="" className="size-14 shrink-0 rounded-lg object-cover" />
                   )}
                   <div className="min-w-0 text-sm">
-                    <p className="font-semibold text-zinc-900">{sel.room_type_name}</p>
+                    <p className="font-semibold text-zinc-900">{localName(sel.room_type_name)}</p>
                     <p className="text-zinc-500">
                       {fmtDay(search.check_in_date)} {t("to")} {fmtDay(checkOut)}, {guestsLabel}
                     </p>
