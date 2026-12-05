@@ -16,6 +16,8 @@ const ReservationDetail = lazy(() => import("./ReservationDetail"))
 import { locale, sellsAlcohol } from "../lib/money"
 
 /** Day codes the server reads ("fri, sat"); staff pick them, shown in their language. */
+// "Found"/"Missing" alone translate as present/short; these keys carry the lost-property sense
+const LF_KIND = { Found: "lostfound|Found", Missing: "lostfound|Missing", Damaged: "lostfound|Damaged" }
 const WEEK_DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"]
 
 export const floorsConfig: ScreenConfig = {
@@ -575,19 +577,19 @@ export const lostFoundConfig: ScreenConfig = {
   orderBy: "found_on desc",
   searchFields: ["item_description", "found_by"],
   filters: [
-    { field: "condition", label: "Kind", options: ["Found", "Missing", "Damaged"] },
+    { field: "condition", label: "Kind", options: ["Found", "Missing", "Damaged"], optionLabels: LF_KIND },
     { field: "status", label: "Status", options: ["In Storage", "Returned", "Disposed"] },
   ],
   columns: [
     { field: "name", label: "Ref" },
-    { field: "condition", label: "Kind", badge: true },
+    { field: "condition", label: "Kind", badge: true, optionLabels: LF_KIND },
     { field: "item_description", label: "Item" },
     { field: "found_in_room", label: "Room" },
     { field: "found_on", label: "Logged on" },
     { field: "status", label: "Status", badge: true },
   ],
   form: [
-    { field: "condition", label: "Kind", type: "select", options: ["Found", "Missing", "Damaged"], required: true },
+    { field: "condition", label: "Kind", type: "select", options: ["Found", "Missing", "Damaged"], optionLabels: LF_KIND, required: true },
     { field: "item_description", label: "Item", type: "data", required: true },
     { field: "found_in_room", label: "Room", type: "link", linkDoctype: "Room", linkPropertyScoped: true },
     { field: "found_on", label: "Logged on", type: "date", required: true },

@@ -106,7 +106,7 @@ export default function Marketplace() {
       {cats.map((cat) => (
         <section key={cat.category} className="space-y-3">
           <div>
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-500">
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-500 rtl:tracking-normal">
               {translate(cat.category)}
             </h2>
             <p className="mt-0.5 text-xs text-zinc-400">{translate(cat.blurb)}</p>
@@ -124,7 +124,7 @@ export default function Marketplace() {
                     </span>
                     <span
                       className={
-                        "rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider " +
+                        "rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider rtl:text-[11px] rtl:tracking-normal " +
                         (STATUS_STYLE[c.status] ?? STATUS_STYLE.planned)
                       }
                     >
@@ -141,8 +141,8 @@ export default function Marketplace() {
 
                   {/* actions */}
                   {c.kind === "bench_app" && c.command && (
-                    <div className="mt-3 flex items-center gap-2 rounded-lg bg-zinc-900 px-3 py-2 font-mono text-xs text-zinc-100">
-                      <Terminal className="size-3.5 shrink-0 text-zinc-400" />
+                    <div dir="ltr" className="mt-3 flex items-center gap-2 rounded-lg bg-zinc-900 px-3 py-2 font-mono text-xs text-zinc-100">
+                      <Terminal className="size-3.5 shrink-0 text-zinc-400" aria-hidden />
                       <span className="truncate">{c.command}</span>
                       <span className="ms-auto">
                         <Copyable value={c.command} />

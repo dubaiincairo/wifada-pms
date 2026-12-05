@@ -18,7 +18,7 @@ import { serverError } from "../../lib/resource"
 import { Button } from "../../components/ui/button"
 import { Sheet } from "../../components/ui/sheet"
 import { Empty, ErrorNote, inr } from "./shared"
-import { t as translate, useUILanguage } from "../../lib/i18n"
+import { t as translate, tn, useUILanguage } from "../../lib/i18n"
 
 type Pick = {
   course: string
@@ -151,7 +151,7 @@ export default function MenuComposer({
               </span>
             ) : (
               <span className="text-zinc-500">
-                {picks.length}{translate(" dish")}{picks.length === 1 ? "" : translate("es")} ·{" "}
+                {tn(picks.length, "{n} dish", "{n} dishes")} ·{" "}
                 {inr(totals.cost)}{translate("/pax to make")}{totals.supplement > 0 && (
                   <span className="text-amber-700">
                     {" "}

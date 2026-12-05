@@ -329,7 +329,11 @@ export default function Dashboard() {
                         <td className="py-2 pe-3 text-end tabular-nums">{p.in_house}</td>
                         <td className="py-2 pe-3 text-end tabular-nums">{cur()}{inr(p.revenue_today)}</td>
                         <td className="py-2 pe-3 text-end tabular-nums">{cur()}{inr(p.collections_today)}</td>
-                        <td className="py-2 text-end tabular-nums"><bdi>{cur()}{inr(p.outstanding)}</bdi></td>
+                        <td className="py-2 text-end tabular-nums">
+                          {p.outstanding < 0
+                            ? <span className="text-emerald-700">{t("{v} credit", { v: `${cur()}${inr(-p.outstanding)}` })}</span>
+                            : <bdi>{cur()}{inr(p.outstanding)}</bdi>}
+                        </td>
                       </tr>
                     ))}
                   </tbody>

@@ -6,7 +6,7 @@ import ImageField from "../../components/ImageField"
 import { Card } from "../../components/ui/card"
 import { Switch } from "../../components/ui/switch"
 import { setCurrentProperty } from "../../lib/api"
-import { useT, t as translate } from "../../lib/i18n"
+import { useT, t as translate, uiDateLocale } from "../../lib/i18n"
 import { cur } from "../../lib/money"
 import { serverError } from "../../lib/resource"
 import { cn } from "../../lib/utils"
@@ -36,6 +36,25 @@ const same = (a: unknown, b: unknown) =>
 // moved to components/ui/switch so the outlet form can use it too; kept exported here for its other users
 export { Switch }
 
+/** "Asia/Riyadh" means nothing to a reader of Arabic: say the city and the
+ *  zone in the screen's language, with its offset ("الرياض - التوقيت العربي
+ *  الرسمي (غرينتش+3)"). English keeps the IANA name staff already know. */
+function zoneLabel(zone: string, lang: string): string {
+  if (lang !== "ar" || !zone.includes("/")) return zone
+  const city = translate(`city|${zone.split("/").pop()!.replace(/_/g, " ")}`)
+  const part = (style: "longGeneric" | "shortOffset") => {
+    try {
+      return new Intl.DateTimeFormat(uiDateLocale(), { timeZone: zone, timeZoneName: style })
+        .formatToParts(new Date()).find((p) => p.type === "timeZoneName")?.value
+    } catch {
+      return undefined
+    }
+  }
+  const name = part("longGeneric")
+  const offset = part("shortOffset")
+  return [city, name && offset ? `${name} (${offset})` : name ?? offset].filter(Boolean).join(" - ")
+}
+
 function Control({
   spec, value, disabled, onChange, sources,
 }: {
@@ -45,7 +64,7 @@ function Control({
   onChange: (v: unknown) => void
   sources: OptionSources
 }) {
-  const { t } = useT()
+  const { t, lang } = useT()
   const id = `setting-${spec.key}`
   if (spec.type === "check")
     return (
@@ -74,7 +93,7 @@ function Control({
         {!v && <option value="">-</option>}
         {options.map((o) => (
           <option key={o} value={o}>
-            {o ? t(o) : "-"}
+            {!o ? "-" : spec.options_source === "timezones" ? zoneLabel(o, lang) : t(o)}
           </option>
         ))}
       </select>
@@ -84,6 +103,7 @@ function Control({
     return (
       <textarea
         id={id}
+        dir="auto"
         className={`${inputCls} min-h-24`}
         value={String(value ?? "")}
         disabled={disabled}
@@ -114,6 +134,7 @@ function Control({
     <input
       id={id}
       type={spec.type === "time" ? "time" : spec.type === "email" ? "email" : "text"}
+      dir={spec.type === "email" ? "ltr" : "auto"}
       className={cn(inputCls, spec.type === "time" && "max-w-36")}
       value={String(value ?? "")}
       disabled={disabled}

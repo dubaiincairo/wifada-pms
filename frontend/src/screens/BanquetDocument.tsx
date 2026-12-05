@@ -21,7 +21,7 @@ import {
 import { serverError } from "../lib/resource"
 import { Button } from "../components/ui/button"
 import { taxLabel } from "../lib/money"
-import { useT, t as translate, useUILanguage, localName } from "../lib/i18n"
+import { useT, tn, t as translate, useUILanguage, localName } from "../lib/i18n"
 import { Empty, ErrorNote, inrExact,
   banquetWord,
 } from "./banquet/shared"
@@ -658,7 +658,7 @@ function PackList({ doc }: { doc: Doc }) {
               </span>
             </>
           )}
-          . {p.total_items}{translate(" item")}{p.total_items === 1 ? "" : translate("s")}.
+          . {tn(p.total_items, "{n} item", "{n} items")}.
         </p>
       </Section>
       {p.groups.map((g) => (

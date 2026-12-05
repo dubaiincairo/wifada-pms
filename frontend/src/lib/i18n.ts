@@ -172,9 +172,11 @@ export function useT() {
     [lang, names],
   )
   const tnBound = useCallback(
-    (n: number, one: string, other: string, vars?: Vars) =>
-      t(pluralForm(n, one, other), { n, ...vars }),
-    [t],
+    (n: number, one: string, other: string, vars?: Vars) => {
+      const out = t(pluralForm(n, one, other), { n, ...vars })
+      return lang === "ar" ? arabicCount(out, n) : out
+    },
+    [t, lang],
   )
   return { lang, t, tn: tnBound }
 }

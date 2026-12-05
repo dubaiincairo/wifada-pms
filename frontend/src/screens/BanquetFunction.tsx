@@ -162,7 +162,7 @@ export default function BanquetFunction() {
               : ""}
             {away >= 0 && fn.status !== "Completed" && (
               <span className="text-zinc-400">
-                {" "}{translate("· in ")}{away}{translate(" day")}{away === 1 ? "" : translate("s")}
+                {" · "}{tn(away, "in {n} day", "in {n} days")}
               </span>
             )}
           </p>
@@ -936,7 +936,7 @@ function DetailTab({
       {dirty && (
         <div className="sticky bottom-4 flex items-center justify-between gap-3 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3">
           <span className="text-sm text-brand-900">
-            {Object.keys(draft).length}{translate(" unsaved change")}{Object.keys(draft).length === 1 ? "" : translate("s")}
+            {tn(Object.keys(draft).length, "{n} unsaved change", "{n} unsaved changes")}
           </span>
           <div className="flex gap-2">
             <Button variant="outline" onClick={() => setDraft({})}>{translate("Discard")}</Button>

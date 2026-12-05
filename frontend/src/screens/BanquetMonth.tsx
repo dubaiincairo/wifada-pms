@@ -29,7 +29,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card"
 import { Empty, ErrorNote, inr, StatusPill, today,
   banquetWord,
 } from "./banquet/shared"
-import { t as translate, useUILanguage, uiDateLocale } from "../lib/i18n"
+import { t as translate, tn, useUILanguage, uiDateLocale } from "../lib/i18n"
 
 const SESSIONS = ["Morning", "Afternoon", "Evening"] as const
 
@@ -131,7 +131,7 @@ export default function BanquetMonth() {
                     <Sparkles className="size-4 text-amber-500" />
                     <span>
                       <span className="font-medium text-zinc-800">
-                        {openPrime.length}{translate(" weekend evening")}{openPrime.length === 1 ? "" : translate("s")}
+                        {tn(openPrime.length, "{n} weekend evening", "{n} weekend evenings")}
                       </span>{" "}{translate("still open - the slots worth selling first.")}</span>
                   </p>
                 )}

@@ -144,6 +144,10 @@ export default function ConnectApp() {
         <div className="flex flex-col gap-2 sm:flex-row">
           <input
             id="app-url"
+            type="url"
+            inputMode="url"
+            dir="ltr"
+            autoComplete="url"
             className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm"
             placeholder="https://"
             value={url}
@@ -174,7 +178,7 @@ export default function ConnectApp() {
               </span>
               <div className="min-w-0">
                 <div className="font-semibold text-zinc-800">{preview.name}</div>
-                <div className="truncate text-xs text-zinc-500">{preview.url}</div>
+                <div className="truncate text-xs text-zinc-500" dir="ltr">{preview.url}</div>
               </div>
             </div>
             {preview.signed ? (
@@ -200,7 +204,7 @@ export default function ConnectApp() {
                     onChange={() => setScopes((x) => toggle(x, s.scope))}
                   />
                   <span>
-                    {translate(s.label)} <span className="font-mono text-xs text-zinc-400">{s.scope}</span>
+                    {translate(s.label)} <bdi className="font-mono text-xs text-zinc-400" dir="ltr">{s.scope}</bdi>
                   </span>
                 </label>
               ))}

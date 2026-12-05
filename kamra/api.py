@@ -3862,7 +3862,10 @@ def guests_with_stats(search: str | None = None):
 			g.name, g.full_name, g.phone, g.email, g.vip,
 			COUNT(r.name) AS bookings,
 			SUM(CASE WHEN r.status IN ('Checked In','Checked Out') THEN 1 ELSE 0 END) AS stays,
-			COALESCE(SUM(CASE WHEN r.status != 'Cancelled' THEN r.nights ELSE 0 END), 0) AS nights,
+			-- imported bookings carry nights = 0: count them from the dates
+			COALESCE(SUM(CASE WHEN r.status != 'Cancelled'
+				THEN GREATEST(COALESCE(NULLIF(r.nights, 0), DATEDIFF(r.check_out_date, r.check_in_date)), 0)
+				ELSE 0 END), 0) AS nights,
 			COALESCE(SUM(CASE WHEN r.status != 'Cancelled' THEN r.amount_after_tax ELSE 0 END), 0) AS lifetime_value,
 			MAX(r.check_in_date) AS last_stay
 		FROM `tabGuest` g

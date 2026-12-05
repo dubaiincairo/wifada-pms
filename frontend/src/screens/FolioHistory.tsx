@@ -8,6 +8,8 @@ import { fmtAmount } from "../lib/money"
 import { t as translate, useUILanguage } from "../lib/i18n"
 import { fmtDay } from "../components/financeDates"
 
+const BATCH_PRINT = false
+
 const inr = (n: unknown) =>
   fmtAmount(n ?? 0)
 
@@ -125,12 +127,16 @@ export default function FolioHistory() {
               onChange={(e) => setToDate(e.target.value)}
             />
           </label>
-          <Button
-            variant="outline"
-            disabled={!selected.length || busy}
-            onClick={() => void batchPrint()}
-          >{translate("Batch print ({n})", { n: selected.length })}
-          </Button>
+          {/* Batch print only logged reprints - nothing was printed. Hidden
+              until a real multi-folio print exists; open a folio to print it. */}
+          {BATCH_PRINT && (
+            <Button
+              variant="outline"
+              disabled={!selected.length || busy}
+              onClick={() => void batchPrint()}
+            >{translate("Batch print ({n})", { n: selected.length })}
+            </Button>
+          )}
         </div>
       </div>
       {err ? <p className="text-sm text-rose-600">{translate(err)}</p> : null}

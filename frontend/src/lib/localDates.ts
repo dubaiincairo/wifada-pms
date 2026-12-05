@@ -11,7 +11,8 @@
 const DAY_FIRST = new Set(["es", "pt"])
 const STAMP = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/
 
-const kamraLocale = (lang: string, locale?: string) => (lang === "ar" ? "ar" : locale)
+// Gregorian calendar and Latin digits, as uiDateLocale() gives the rest of the app
+const kamraLocale = (lang: string, locale?: string) => (lang === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : locale)
 
 /** A server moment as {date, time} for "{date} at {time}" sentences; null when it is not a date. */
 export function momentParts(

@@ -562,7 +562,9 @@ export function ResourceScreen({
   const [masterOptions, setMasterOptions] = useState<
     Partial<Record<MenuMasterKey, string[]>>
   >({})
-  const [search, setSearch] = useState("")
+  // ?q=<text> - the command palette and End of Day link here with a search
+  const [searchParams, setSearchParams] = useSearchParams()
+  const [search, setSearch] = useState(() => searchParams.get("q") ?? "")
   // Frappe-style list settings: choose which columns this table shows,
   // remembered per user per doctype.
   const colsKey = `kamra:cols:${config.doctype}`
@@ -652,7 +654,6 @@ export function ResourceScreen({
   useEffect(load, [load])
 
   // ?open=<name> - a link from another record opens that row's panel
-  const [searchParams, setSearchParams] = useSearchParams()
   const openParam = searchParams.get("open")
   useEffect(() => {
     if (!openParam) return
@@ -979,7 +980,7 @@ export function ResourceScreen({
                       )
                     ) : c.badge && v ? (
                       <Badge tone={BADGE_TONES[String(v)] ?? "zinc"}>
-                        {t(recordLabel(String(v)))}
+                        {t(c.optionLabels?.[String(v)] ?? recordLabel(String(v)))}
                       </Badge>
                     ) : c.format === "unitCost" && typeof v === "number" ? (
                       fmtUnitCost(v)
