@@ -70,20 +70,20 @@ export default function Billing() {
   return (
     <div className="space-y-4">
       <Card>
-        <CardHeader>
-          <div>
+        <CardHeader className={auditRuns.length > 0 ? "gap-4" : "gap-4 pb-4"}>
+          <div className="min-w-0">
             <CardTitle>{t("Night Audit")}</CardTitle>
             <p className="mt-0.5 text-xs text-zinc-400">
               {t("Clear what is open, post room and tax, roll the business date and print the audit pack. Runs automatically every night at the time set in Settings.")}
             </p>
           </div>
-          <Button onClick={() => navigate(`/end-of-day/${encodeURIComponent(getCurrentProperty())}`)}>
+          <Button className="shrink-0" onClick={() => navigate(`/end-of-day/${encodeURIComponent(getCurrentProperty())}`)}>
             <MoonStar className="size-4" aria-hidden />
             {t("Open Night Audit")}
           </Button>
         </CardHeader>
         {auditRuns.length > 0 && (
-          <CardContent className="pt-0">
+          <CardContent className="mt-4 border-t border-zinc-100 pt-3">
             <div className="mb-1.5 flex items-center justify-between">
               <span className="text-xs font-medium uppercase tracking-wider text-zinc-400">
                 {t("Recent runs")}
@@ -134,14 +134,14 @@ export default function Billing() {
       </Card>
 
       <Card>
-        <CardHeader>
-          <div>
+        <CardHeader className="gap-4 pb-4">
+          <div className="min-w-0">
             <CardTitle>{t("Cashier till")}</CardTitle>
             <p className="mt-0.5 text-xs text-zinc-400">
               {t("Open your till, reconcile cash and close the session under Finance → Cashier. Collections live there now.")}
             </p>
           </div>
-          <Button variant="outline" onClick={() => navigate("/cashier")}>
+          <Button variant="outline" className="shrink-0" onClick={() => navigate("/cashier")}>
             {t("Open My Till")}
           </Button>
         </CardHeader>
