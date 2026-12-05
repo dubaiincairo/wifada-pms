@@ -26,6 +26,7 @@ from frappe import _
 from frappe.utils import cint, flt
 
 from kamra.authz import assert_property_access, require_perm, require_roles
+from kamra.localization import RIYAL_SIGN, display_symbol, riyal_font_css
 
 # (stage, days past the due date it starts), latest stage first
 STAGES = (("late", 15), ("due", 0), ("pre", -3))
@@ -75,7 +76,7 @@ def _bills_paid(p: dict, lang: str) -> str:
 
 def statement_html(st: dict, lang: str = "en") -> str:
 	from kamra.custom_reports import _kpi_html, _page_html, _table_html, _tr
-	sym = st.get("currency_symbol") or ""
+	sym = display_symbol(st.get("currency_symbol"), lang=lang)  # Gulfotel: riyal sign in Arabic
 	kpis = [{"label": label, "value": f"{sym}{_money(st[f])}"} for f, label in (
 		("balance", "Balance due"), ("overdue", "Overdue"),
 		("not_due", "Not due"), ("unapplied_credit", "Unapplied credit"))]
@@ -127,6 +128,14 @@ def statement_html(st: dict, lang: str = "en") -> str:
 	return _page_html(_tr("Statement of account", lang), meta, body, lang)
 
 
+def _with_riyal_font(html: str) -> str:
+	"""Gulfotel: an email that shows the riyal sign carries a font for it,
+	for mail apps that take one (others use the reader's own fonts)."""
+	if RIYAL_SIGN not in html:
+		return html
+	return f'<style>{riyal_font_css()}</style><div style="font-family:\'Saudi Riyal\',sans-serif">{html}</div>'
+
+
 def _filename(st: dict) -> str:
 	safe = "".join(c if c.isalnum() or c in "-_" else "_" for c in st["company"])[:40]
 	return f"Statement_{safe}_{st['as_of']}.html"
@@ -141,7 +150,7 @@ def _send(st: dict, recipients: list[str], subject: str, lines: list[str],
 		_tr("Your statement of account is attached.", lang), st["property_name"]])
 	frappe.sendmail(
 		recipients=recipients, subject=subject,
-		message=f'<div dir="{"rtl" if lang == "ar" else "ltr"}">{paras}</div>',
+		message=_with_riyal_font(f'<div dir="{"rtl" if lang == "ar" else "ltr"}">{paras}</div>'),
 		attachments=[{"fname": _filename(st),
 		              "fcontent": statement_html(st, lang).encode("utf-8")}])
 
@@ -177,7 +186,7 @@ def email_company_statement(account: str, recipients: str | None = None,
 	lang = lang or "en"
 	_send(st, emails, _tr("Statement of account from {0}", lang).format(
 		st["property_name"]), [_tr("Balance due: {0}", lang).format(
-			f"{st['currency_symbol']}{_money(st['balance'])}")], lang)
+			f"{display_symbol(st['currency_symbol'], lang=lang)}{_money(st['balance'])}")], lang)
 	from kamra.savings import log_action
 	log_action("company_statement_emailed", "City Ledger Account", account,
 	           st["property"], rationale=f"{st['company']}: statement to {', '.join(emails)}")
@@ -325,7 +334,7 @@ def monthly_bill(account: str, month: str) -> dict:
 
 def monthly_bill_html(mb: dict, lang: str = "en") -> str:
 	from kamra.custom_reports import _kpi_html, _page_html, _table_html, _tr
-	sym = mb.get("currency_symbol") or ""
+	sym = display_symbol(mb.get("currency_symbol"), lang=lang)  # Gulfotel: riyal sign in Arabic
 	kpis = [{"label": label, "value": f"{sym}{_money(mb[f])}"} for f, label in (
 		("opening", "Brought forward"), ("billed", "Billed this month"),
 		("paid", "Paid this month"), ("closing", "Balance due"))]
@@ -394,7 +403,7 @@ def email_monthly_bill(account: str, month: str, recipients: str | None = None,
 		frappe.throw(_("{0} has no billing contact email. Add one on the corporate account or type an address.").format(mb["company"]))
 	lang = lang or "en"
 	esc = frappe.utils.escape_html
-	sym = mb["currency_symbol"]
+	sym = display_symbol(mb["currency_symbol"], lang=lang)  # Gulfotel: riyal sign in Arabic
 	paras = "".join(f"<p>{esc(x)}</p>" for x in [
 		_tr("Dear {0},", lang).format(mb["company"]),
 		_tr("Your bill for {0} is attached: {1} billed, {2} due.", lang).format(
@@ -403,7 +412,7 @@ def email_monthly_bill(account: str, month: str, recipients: str | None = None,
 	frappe.sendmail(
 		recipients=emails,
 		subject=_tr("{0} bill from {1}", lang).format(mb["month"], mb["property_name"]),
-		message=f'<div dir="{"rtl" if lang == "ar" else "ltr"}">{paras}</div>',
+		message=_with_riyal_font(f'<div dir="{"rtl" if lang == "ar" else "ltr"}">{paras}</div>'),
 		attachments=[{"fname": f"{mb['number']}.html",
 		              "fcontent": monthly_bill_html(mb, lang).encode("utf-8")}])
 	from kamra.savings import log_action
@@ -422,7 +431,7 @@ def _reminded(folio: str, stage: str, company: str) -> bool:
 
 
 def _line(r: dict, amount: float, stage: str, late: int, sym: str) -> str:
-	inv, amt = r.get("invoice_number") or r["folio"], f"{sym}{_money(amount)}"
+	inv, amt = r.get("invoice_number") or r["folio"], f"{display_symbol(sym)}{_money(amount)}"
 	if stage == "pre":
 		return _("Invoice {0} for {1} is due on {2}.").format(inv, amt, r["due_date"])
 	if stage == "due":

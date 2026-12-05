@@ -15,9 +15,11 @@ frontend/src/i18n/locales/ar.json plus Gulfotel's own frontend/src/i18n/gulfotel
 
 Add a missing translation to frontend/src/i18n/gulfotel/ar.json (it wins over the
 upstream file and survives the sync and gulfotel/rebrand.py).
-It is a search, not a proof: a hit can be a name the server never shows, and
-server messages built with .format() are not covered (they are translated on the
-server, see kamra/translations/ar.csv).
+It also checks the server's own messages - every _("...") in kamra/ - against
+kamra/translations/ar.csv: the server answers in the screen's language
+(kamra/ui_lang.py), so a message missing there reaches an Arabic screen in English.
+Add those to ar.csv.
+It is a search, not a proof: a hit can be a name the server never shows.
 """
 from __future__ import annotations
 
@@ -144,6 +146,35 @@ def catalog_missing() -> dict[str, str]:
 	return out
 
 
+# Server messages that read the same in Arabic.
+SERVER_SAME = {"OTA", "{0}: {1}"}
+
+
+def server_messages_missing() -> dict[str, str]:
+	"""_("...") messages in kamra/ with no row in kamra/translations/ar.csv."""
+	import csv
+	path = ROOT / "kamra" / "translations" / "ar.csv"
+	with path.open(encoding="utf-8", newline="") as fh:
+		have = {row[0] for row in csv.reader(fh) if row}
+	out: dict[str, str] = {}
+	for py in sorted((ROOT / "kamra").rglob("*.py")):
+		rel = py.relative_to(ROOT)
+		if "tests" in rel.parts or "scripts" in rel.parts or "patches" in rel.parts:
+			continue
+		for n in ast.walk(ast.parse(py.read_text(encoding="utf-8"))):
+			if not (isinstance(n, ast.Call) and n.args):
+				continue
+			f = n.func
+			name = f.id if isinstance(f, ast.Name) else (
+				f.attr if isinstance(f, ast.Attribute) and getattr(f.value, "id", "") == "frappe" else "")
+			arg = n.args[0]
+			if name == "_" and isinstance(arg, ast.Constant) and isinstance(arg.value, str):
+				msg = arg.value
+				if msg.strip() and msg not in have and msg not in SERVER_SAME:
+					out.setdefault(msg, f"server message ({rel}) - add to kamra/translations/ar.csv")
+	return out
+
+
 def main() -> None:
 	ar = dictionary()
 	found: dict[str, str] = {}
@@ -155,14 +186,16 @@ def main() -> None:
 	        if v == k and re.search(r"[a-z]{3}", k) and k not in KEEP_ENGLISH}
 	latin_brand = {k: "Arabic text says Wifada/Kamra in Latin letters" for k, v in ar.items()
 	               if re.search(r"(?<![\w-])(Wifada|Kamra)(?![\w-])", v)}
-	report = {**found, **same, **latin_brand}
+	server = server_messages_missing()
+	report = {**found, **same, **latin_brand, **server}
 	if "--json" in sys.argv:
 		print(json.dumps(report, ensure_ascii=False, indent=1))
 		return
 	for k, where in sorted(report.items(), key=lambda kv: kv[1]):
 		print(f"{where}: {k}")
 	print(f"\n{len(found)} without Arabic, {len(same)} left in English, "
-	      f"{len(latin_brand)} with the brand in Latin letters")
+	      f"{len(latin_brand)} with the brand in Latin letters, "
+	      f"{len(server)} server messages without Arabic")
 	sys.exit(1 if report else 0)
 
 

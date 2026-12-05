@@ -257,9 +257,11 @@ def send_room_charge_alert(folio: str, reservation: str, amount: float,
 	conn = _conn(f.property)
 	if not (conn and conn.get("tpl_room_charge")):
 		return {"sent": False, "reason": "no_template_configured"}
-	from kamra.localization import pack_for
+	from kamra.localization import display_symbol, pack_for
 	symbol = pack_for(f.property).locale(
 		frappe.get_cached_doc("Property", f.property)).get("currency_symbol", "")
+	# Gulfotel: the riyal sign when the template is Arabic, SAR otherwise
+	symbol = display_symbol(symbol, lang=conn.get("meta_language") or "en")
 	return send_template(
 		f.property, phone, conn.tpl_room_charge,
 		[res.guest_name or "Guest", f"{symbol}{float(amount):,.2f}",

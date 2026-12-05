@@ -1545,11 +1545,17 @@ def _page_html(title: str, meta: str, body: str, lang: str = "en") -> str:
 	rtl = lang == "ar"
 	align = "right" if rtl else "left"
 	esc = frappe.utils.escape_html
+	# Gulfotel: Arabic pages may show the riyal sign; bring a font that has it
+	from kamra.localization import RIYAL_SIGN, riyal_font_css
+	riyal = RIYAL_SIGN in f"{title}{meta}{body}"
 	return (
 		f'<!DOCTYPE html>\n<html lang="{lang}" dir="{"rtl" if rtl else "ltr"}">\n'
 		f'<head><meta charset="utf-8"><title>{esc(title)}</title>\n'
 		"<style>\n"
-		"body{font-family:system-ui,sans-serif;font-size:12px;color:#18181b;margin:24px}\n"
+		+ (riyal_font_css() if riyal else "")
+		+ ("body{font-family:" + ('"Saudi Riyal",' if riyal else "")
+		   + "system-ui,sans-serif;font-size:12px;color:#18181b;margin:24px}\n")
+		+
 		"h1{font-size:18px;margin:0 0 4px}\n"
 		"h2{font-size:14px;margin:24px 0 6px}\n"
 		"h3{font-size:12px;margin:12px 0 4px;color:#52525b}\n"

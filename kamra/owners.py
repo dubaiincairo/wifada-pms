@@ -607,7 +607,8 @@ def block_unit(property: str, room: str, from_date: str, to_date: str,
 		return {"name": doc.name}
 	except frappe.ValidationError as exc:
 		# the desk's clash message names the guest; an owner does not get that
-		if "booked" in str(exc).lower():
+		# Gulfotel: an Arabic screen gets the clash in Arabic (محجوز = booked)
+		if "booked" in str(exc).lower() or "محجوز" in str(exc):
 			frappe.throw(_("That unit is already booked for those dates."),
 			             frappe.ValidationError)
 		raise
@@ -666,7 +667,8 @@ def book_unit(property: str, room: str, check_in_date: str, check_out_date: str,
 				booker_relation="Other")
 	except frappe.ValidationError as exc:
 		# the desk's clash message can name another guest
-		if "booked" in str(exc).lower() or "available" in str(exc).lower():
+		# Gulfotel: an Arabic screen gets the clash in Arabic (booked / available)
+		if any(w in str(exc).lower() for w in ("booked", "available", "محجوز", "متاح")):
 			frappe.throw(_("That unit is not free for those dates."), frappe.ValidationError)
 		raise
 	from kamra.savings import log_action

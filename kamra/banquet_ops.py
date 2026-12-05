@@ -14,6 +14,7 @@ from frappe import _
 from frappe.utils import add_days, getdate, now_datetime, nowdate
 
 from kamra.authz import require_perm, require_roles
+from kamra.ui_lang import outbound, use_base_language
 
 BANQUET_ROLES = ("Front Desk", "Revenue Manager", "Kamra Agent")
 READ_ROLES = BANQUET_ROLES + ("Finance", "Housekeeping")
@@ -287,6 +288,8 @@ def send_quotation(function: str, channels: str | list | None = None):
 	if not isinstance(channels, (list, tuple)):
 		channels = ["email"]
 
+	# Gulfotel: the guest reads what follows - the hotel's language (kamra.ui_lang)
+	use_base_language()
 	payload = banquet_document(function, "quote")
 	html = _quote_html(doc, payload)
 	pdf = _quote_pdf(doc, html)
@@ -482,6 +485,7 @@ def quote_no_response_alert(doc) -> dict | None:
 	}
 
 
+@outbound  # Gulfotel: the guest's email, the hotel's language (kamra.ui_lang)
 def maybe_email_guest_quote_chase(doc, alert: dict) -> None:
 	"""Best-effort guest email when quote_no_response fires."""
 	email = (doc.customer_email or "").strip()
@@ -573,6 +577,8 @@ def schedule_tasting(function: str, tasting_on: str, pax: int | None = None,
 		doc.tasting_notes = (notes or "").strip()[:1000] or None
 	emailed = False
 	email = (doc.customer_email or "").strip()
+	# Gulfotel: the guest reads what follows - the hotel's language (kamra.ui_lang)
+	use_base_language()
 	if int(email_guest or 0) and email:
 		menu = _menu_lines(doc)
 		frappe.sendmail(
@@ -688,6 +694,7 @@ def create_term_link(doc, row) -> dict:
 	        "test_mode": bool(settings.test_mode)}
 
 
+@outbound  # Gulfotel: the guest's email, the hotel's language (kamra.ui_lang)
 def _email_term(doc, row, url: str | None, reminder: bool) -> bool:
 	email = (doc.customer_email or "").strip()
 	if not email:
@@ -728,6 +735,8 @@ def send_payment_link(function: str, term: str, channels: str | list | None = No
 		except ValueError:
 			channels = [c.strip() for c in channels.split(",") if c.strip()]
 	channels = channels or ["email"]
+	# Gulfotel: the guest reads what follows - the hotel's language (kamra.ui_lang)
+	use_base_language()
 	link = create_term_link(doc, row)
 	sent = []
 	if "email" in channels and _email_term(doc, row, link["url"], reminder=False):

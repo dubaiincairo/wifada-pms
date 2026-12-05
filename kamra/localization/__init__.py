@@ -110,9 +110,63 @@ def default_nationality(pack) -> str:
 	return getattr(pack, "DEFAULT_NATIONALITY", "") or ""
 
 
-def money_text(property: str | None, amount) -> str:
+# Gulfotel: the Saudi Riyal sign, U+20C1 (SAMA, 2025). In Arabic it replaces
+# "SAR"; English and every other language keep the pack's symbol. A
+# left-to-right mark keeps the sign left of the number (and of a minus sign)
+# inside right-to-left text, as SAMA asks; the space between does not break.
+# frontend/src/lib/money.ts displaySymbol() is the same rule for the screens.
+RIYAL_SIGN = "\u20c1"
+RIYAL_PREFIX = "\u200e" + RIYAL_SIGN + "\u00a0"
+
+
+def display_symbol(symbol: str | None, currency: str | None = None,
+                   lang: str | None = None) -> str:
+	"""The currency symbol for text in `lang` (default: the request's
+	language): the riyal sign for Saudi riyals in Arabic, else as given."""
+	symbol = symbol or ""
+	if lang is None:
+		lang = getattr(frappe.local, "lang", None) or "en"
+	if not str(lang).lower().startswith("ar"):
+		return symbol
+	s = symbol.strip()
+	if s in ("SAR", "ر.س", "\ufdfc") or (s and (currency or "").upper() == "SAR"):
+		return RIYAL_PREFIX
+	return symbol
+
+
+def riyal_font_css() -> str:
+	"""@font-face rules for server-written HTML (statements, reports, their
+	PDFs, emails) that may hold the riyal sign: fonts made before Unicode 17
+	lack it. The fonts are inline, used for that one character only, and add
+	about 8 KB. SIL Open Font License, see fonts/OFL-saudi-riyal.txt."""
+	global _RIYAL_CSS
+	if _RIYAL_CSS is None:
+		import base64
+		from pathlib import Path
+		rules = []
+		for weight, name in (("100 599", "regular"), ("600 900", "bold")):
+			path = Path(__file__).with_name("fonts") / f"saudi-riyal-{name}.ttf"
+			data = base64.b64encode(path.read_bytes()).decode()
+			rules.append(
+				'@font-face{font-family:"Saudi Riyal";font-style:normal;'
+				f"font-weight:{weight};unicode-range:U+20C1;"
+				f'src:url(data:font/ttf;base64,{data}) format("truetype")}}')
+		_RIYAL_CSS = "\n".join(rules) + "\n"
+	return _RIYAL_CSS
+
+
+_RIYAL_CSS: str | None = None
+
+
+def english_symbols(text: str) -> str:
+	"""Text kept in English (the activity log) says SAR, not the sign."""
+	return (text or "").replace(RIYAL_PREFIX, "SAR ")
+
+
+def money_text(property: str | None, amount, lang: str | None = None) -> str:
 	"""An amount in the property's currency for server-written text (the
-	activity log, alerts) - never a hardcoded rupee sign."""
+	activity log, alerts) - never a hardcoded rupee sign. In Arabic the
+	riyal sign stands for SAR (display_symbol)."""
 	symbol, currency = "", ""
 	try:
 		if property:
@@ -121,11 +175,15 @@ def money_text(property: str | None, amount) -> str:
 			symbol, currency = loc.get("currency_symbol") or "", loc.get("currency") or ""
 	except Exception:
 		symbol = ""
+	symbol = display_symbol(symbol, currency, lang)
 	try:
 		value = float(amount or 0)
 	except (TypeError, ValueError):
 		return f"{symbol}{amount}"
-	return f"{'-' if value < 0 else ''}{symbol}{group_digits(abs(value), currency == 'INR')}"
+	digits = group_digits(abs(value), currency == 'INR')
+	if symbol == RIYAL_PREFIX:  # Gulfotel: SAMA puts the sign left of the minus
+		return f"{symbol}{'-' if value < 0 else ''}{digits}"
+	return f"{'-' if value < 0 else ''}{symbol}{digits}"
 
 
 def group_digits(value: float, lakh: bool = False) -> str:

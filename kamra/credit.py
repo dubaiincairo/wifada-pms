@@ -190,7 +190,8 @@ def check_company_credit(account_or_company: str, property: str,
 	exposure = round(ar + in_house + amount, 2)
 	out.update(credit_limit=limit, ar_balance=ar, in_house=in_house,
 	           exposure=exposure)
-	sym = _symbol(property)
+	from kamra.localization import display_symbol
+	sym = display_symbol(_symbol(property))  # Gulfotel: riyal sign on an Arabic screen
 	if limit > 0 and exposure > limit + 0.005:
 		out["over_limit_by"] = round(exposure - limit, 2)
 		out["reasons"].append(_(

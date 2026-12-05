@@ -1,0 +1,118 @@
+"""Gulfotel: Arabic answers for an Arabic screen, and the Saudi Riyal sign.
+
+- the screen's language (X-Kamra-Lang) becomes the request's language
+- text for guests keeps the hotel's language (kamra.ui_lang.outbound)
+- Arabic text shows the riyal sign (U+20C1) for SAR, English keeps "SAR "
+- the activity log is English, so it says SAR
+"""
+
+from __future__ import annotations
+
+from types import SimpleNamespace
+
+import frappe
+from frappe.tests import UnitTestCase
+
+from kamra import ui_lang
+from kamra.localization import (
+	RIYAL_PREFIX,
+	RIYAL_SIGN,
+	display_symbol,
+	english_symbols,
+	riyal_font_css,
+)
+
+
+class RiyalSignTest(UnitTestCase):
+	def setUp(self):
+		super().setUp()
+		self._lang = getattr(frappe.local, "lang", None)
+
+	def tearDown(self):
+		frappe.local.lang = self._lang
+		super().tearDown()
+
+	def test_arabic_gets_the_sign_english_keeps_sar(self):
+		self.assertEqual(display_symbol("SAR ", "SAR", "ar"), RIYAL_PREFIX)
+		self.assertEqual(display_symbol("SAR ", "SAR", "en"), "SAR ")
+		self.assertEqual(display_symbol("ر.س", None, "ar"), RIYAL_PREFIX)
+		# other currencies and an empty symbol are left alone
+		self.assertEqual(display_symbol("AED ", "AED", "ar"), "AED ")
+		self.assertEqual(display_symbol("", "SAR", "ar"), "")
+
+	def test_money_text_puts_the_sign_left_of_the_minus(self):
+		from unittest.mock import patch
+
+		from kamra import localization
+		pack = SimpleNamespace(locale=lambda prop: {"currency_symbol": "SAR ", "currency": "SAR"})
+		with patch.object(localization, "pack_for", return_value=pack), \
+				patch.object(frappe, "get_cached_doc", return_value={}):
+			self.assertEqual(localization.money_text("P", -250, lang="ar"), RIYAL_PREFIX + "-250")
+			self.assertEqual(localization.money_text("P", -250, lang="en"), "-SAR 250")
+
+	def test_defaults_to_the_request_language(self):
+		frappe.local.lang = "ar"
+		self.assertEqual(display_symbol("SAR "), RIYAL_PREFIX)
+		frappe.local.lang = "en"
+		self.assertEqual(display_symbol("SAR "), "SAR ")
+
+	def test_sign_sits_left_of_the_number(self):
+		# left-to-right mark, the sign, a no-break space (SAMA's placement)
+		self.assertEqual(RIYAL_PREFIX, "\u200e\u20c1\u00a0")
+		self.assertEqual(display_symbol(RIYAL_PREFIX, "SAR", "ar"), RIYAL_PREFIX)
+
+	def test_activity_log_says_sar(self):
+		self.assertEqual(english_symbols(f"Refunded {RIYAL_PREFIX}100"), "Refunded SAR 100")
+
+	def test_font_for_server_pages(self):
+		css = riyal_font_css()
+		self.assertIn("U+20C1", css)
+		self.assertEqual(css.count("@font-face"), 2)
+		self.assertNotIn(RIYAL_SIGN, css)
+
+
+class RequestLanguageTest(UnitTestCase):
+	def setUp(self):
+		super().setUp()
+		self._lang = getattr(frappe.local, "lang", None)
+		self._request = getattr(frappe.local, "request", None)
+		self._base = getattr(frappe.local, "kamra_base_lang", None)
+
+	def tearDown(self):
+		frappe.local.lang = self._lang
+		frappe.local.request = self._request
+		frappe.local.kamra_base_lang = self._base
+		super().tearDown()
+
+	def _request_with(self, code):
+		frappe.local.request = SimpleNamespace(headers={ui_lang.HEADER: code} if code else {})
+
+	def test_known_codes_only(self):
+		self.assertEqual(ui_lang.server_code("ar"), "ar")
+		self.assertEqual(ui_lang.server_code("AR"), "ar")
+		self.assertEqual(ui_lang.server_code("zh-CN"), "zh")
+		self.assertIsNone(ui_lang.server_code("xx"))
+		self.assertIsNone(ui_lang.server_code(""))
+
+	def test_header_sets_the_language_and_guest_text_keeps_the_hotels(self):
+		frappe.local.lang = "en"
+		self._request_with("ar")
+		ui_lang.adopt_request_language()
+		self.assertEqual(frappe.local.lang, "ar")
+
+		@ui_lang.outbound
+		def guest_text():
+			return frappe.local.lang
+
+		self.assertEqual(guest_text(), "en")
+		self.assertEqual(frappe.local.lang, "ar")
+
+	def test_no_header_changes_nothing(self):
+		frappe.local.lang = "en"
+		frappe.local.kamra_base_lang = None
+		self._request_with(None)
+		ui_lang.adopt_request_language()
+		self.assertEqual(frappe.local.lang, "en")
+		self._request_with("not-a-language")
+		ui_lang.adopt_request_language()
+		self.assertEqual(frappe.local.lang, "en")

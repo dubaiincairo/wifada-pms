@@ -478,6 +478,8 @@ before_request = [
 	"kamra.channels.aiosell.preserve_webhook_auth",
 	# the public demo shows the maintenance page while it rebuilds
 	"kamra.demo_guard.block_while_rebuilding",
+	# Gulfotel: messages in the language of the screen that called (kamra.ui_lang)
+	"kamra.ui_lang.adopt_request_language",
 ]
 after_request = [
 	"kamra.mcp_http.after_request",

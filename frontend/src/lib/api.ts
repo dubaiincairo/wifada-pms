@@ -6,7 +6,7 @@
 // (see kamra/www/kamra.py). Frappe enforces it on POSTs from a logged-in
 // session; guests and the dev server (ignore_csrf) don't need it.
 import { htmlToText } from "./utils"
-import { t as translate } from "./i18n"
+import { serverLang, t as translate } from "./i18n"
 import type { NightPrice } from "./nightPrices"
 import * as offline from "./offline"
 
@@ -48,6 +48,10 @@ export function isNetworkError(err: unknown): boolean {
   return Boolean((err as { network?: boolean }).network)
 }
 
+/** The screen's language, so the server answers in it: its error and
+ *  confirmation messages and the documents it writes (kamra.ui_lang). */
+const langHeader = (): Record<string, string> => ({ "X-Kamra-Lang": serverLang() })
+
 async function doFetch(path: string, init?: RequestInit, retried = false): Promise<any> { // eslint-disable-line @typescript-eslint/no-explicit-any -- whatever the method returns
   const token = csrfToken()
   const request = () =>
@@ -55,6 +59,7 @@ async function doFetch(path: string, init?: RequestInit, retried = false): Promi
       ...init,
       headers: {
         "Content-Type": "application/json",
+        ...langHeader(),
         ...(token ? { "X-Frappe-CSRF-Token": token } : {}),
         ...(init?.headers as Record<string, string> | undefined),
       },
@@ -205,6 +210,7 @@ export async function postRaw(url: string, body: FormData | object): Promise<Res
       method: "POST",
       headers: {
         ...(form ? {} : { "Content-Type": "application/json" }),
+        ...langHeader(),
         ...(token ? { "X-Frappe-CSRF-Token": token } : {}),
       },
       body: form ? body : JSON.stringify(body),
@@ -353,7 +359,7 @@ export async function callGuest<T = unknown>(
     // no auto-retry here: guest calls include book/pay, which must not repeat
     res = await fetch(path, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...langHeader() },
       body: JSON.stringify(params),
       credentials: "omit",
     })

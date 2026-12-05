@@ -17,6 +17,11 @@ import traceback
 import frappe
 
 
+def _english_symbols(text: str) -> str:
+	from kamra.localization import english_symbols
+	return english_symbols(text)
+
+
 def log_action(
 	action_type: str,
 	reference_doctype: str | None = None,
@@ -61,7 +66,8 @@ def log_action(
 		"reference_name": reference_name,
 		"property": property,
 		"minutes_saved": minutes_saved,
-		"rationale": str(rationale or "") + note,
+		# Gulfotel: the log is English - SAR, not the Arabic screen's riyal sign
+		"rationale": _english_symbols(str(rationale or "")) + note,
 		"approver": approver,
 		"before_snapshot": _serialise_snapshot(before_snapshot),
 		"after_snapshot": _serialise_snapshot(after_snapshot),

@@ -357,6 +357,9 @@ def _checkout_context(reservation: str) -> dict:
 	assert_property_access(res.property)
 	prop = frappe.get_cached_doc("Property", res.property)
 	symbol = pack_for(res.property).locale(prop).get("currency_symbol", "")
+	# Gulfotel: the riyal sign on an Arabic screen, SAR on an English one
+	from kamra.localization import display_symbol
+	symbol = display_symbol(symbol)
 	modes = _modes(res.property)
 	in_house = res.status == "Checked In"
 	blockers: list[dict] = []

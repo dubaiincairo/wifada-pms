@@ -468,7 +468,9 @@ def group_for_charge(charge_type: str, description: str = "") -> str:
 
 
 def format_money(symbol: str, amount: float) -> str:
-	return f"{symbol}{flt(amount):,.2f}"
+	# Gulfotel: the riyal sign on an Arabic screen, SAR on an English one
+	from kamra.localization import display_symbol
+	return f"{display_symbol(symbol)}{flt(amount):,.2f}"
 
 
 def evaluate_checkout_step(step: dict, context: dict) -> dict:
