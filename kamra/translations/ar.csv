@@ -1528,3 +1528,76 @@ this bill,هذه الفاتورة
 "{0}{1:,.2f} is owed back on folio {2}, which is already invoiced ({3}). A refund needs the invoice cancelled first: open the folio.","يُستحق ردّ {0}{1:,.2f} على الفاتورة {2}، وقد صدرت لها فاتورة ضريبية بالفعل ({3}). يتطلب الاسترداد إلغاء الفاتورة الضريبية أولاً: افتح الفاتورة."
 "{0}{1:,.2f} overdue (oldest due {2}).","{0}{1:,.2f} متأخر السداد (أقدم استحقاق {2})."
 "{0}{1:,.2f} overdue by more than {2} days (oldest due {3}).","{0}{1:,.2f} متأخر السداد لأكثر من {2} يوماً (أقدم استحقاق {3})."
+New booking,حجز جديد
+"{0}, {1} to {2}",{0}، من {1} إلى {2}
+Booking cancelled,تم إلغاء الحجز
+Checked in,تم تسجيل الوصول
+Checked out,تم تسجيل المغادرة
+Room {0} is empty,الغرفة {0} أصبحت شاغرة
+needs cleaning,تحتاج إلى تنظيف
+New task: {0},مهمة جديدة: {0}
+Laundry to collect,غسيل بانتظار الاستلام
+Table {0},طاولة {0}
+New dine in order,طلب جديد في المطعم
+New room service order,طلب خدمة غرف جديد
+New takeaway order,طلب سفري جديد
+New delivery order,طلب توصيل جديد
+New food order,طلب طعام جديد
+"{0}, {1}",{0}، {1}
+New banquet enquiry,استفسار جديد عن قاعة
+New banquet tentative,حجز قاعة مبدئي جديد
+New banquet confirmed,حجز قاعة مؤكد جديد
+New banquet completed,حجز قاعة مكتمل جديد
+New banquet cancelled,حجز قاعة ملغى جديد
+New banquet lost,حجز قاعة خاسر جديد
+Banquet confirmed,تم تأكيد حجز القاعة
+Banquet cancelled,تم إلغاء حجز القاعة
+New request: {0},طلب جديد: {0}
+Request resolved: {0},تمت معالجة الطلب: {0}
+{0} done,تم {0}
+{0} checked,تم فحص {0}
+{0} {1},{0} {1}
+Payment received,تم استلام دفعة
+Advance received,تم استلام دفعة مقدمة
+Security Deposit received,تم استلام مبلغ التأمين
+Charge posted,تم ترحيل رسوم
+Charge,رسوم
+Order ready,الطلب جاهز
+Order ready (KOT {0}),الطلب جاهز (طلب مطبخ {0})
+Low stock,مخزون منخفض
+{0}: {1} left (minimum {2}),{0}: المتبقي {1} (الحد الأدنى {2})
+Price changed,تم تغيير السعر
+{0} {1}: {2} to {3},{0} {1}: من {2} إلى {3}
+Rate added,تمت إضافة سعر
+Rate changed,تم تغيير السعر
+Rate plan changed,تم تغيير خطة الأسعار
+Room {0} marked out of order,الغرفة {0} خارج الخدمة
+No-show,عدم حضور
+Day-use past checkout ({0}),تجاوز وقت مغادرة الاستخدام النهاري ({0})
+Night audit held,تم تعليق التدقيق الليلي
+Night audit failed,فشل التدقيق الليلي
+Night audit behind,التدقيق الليلي متأخر
+Cash,نقداً
+Foreign Cash,نقد أجنبي
+Card,بطاقة
+UPI,UPI
+QRIS,QRIS
+Bank Transfer,تحويل بنكي
+OTA Prepaid,مدفوع مسبقاً عبر وكالة السفر
+Company Credit,ائتمان الشركة
+Payment Link,رابط الدفع
+Checkout Clean,تنظيف بعد المغادرة
+Stayover Clean,تنظيف أثناء الإقامة
+Deep Clean,تنظيف عميق
+Inspection,فحص
+Maintenance,صيانة
+Dine In,تناول في المطعم
+Room Service,خدمة الغرف
+Takeaway,سفري
+Delivery,توصيل
+Event,الفعالية
+Base Price,السعر الأساسي
+Single Occupancy Price,سعر الإشغال الفردي
+Extra Adult Price,سعر البالغ الإضافي
+Extra Bed Price,سعر السرير الإضافي
+Child Price,سعر الطفل

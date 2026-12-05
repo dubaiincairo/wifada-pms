@@ -14,7 +14,7 @@ from decimal import Decimal
 import frappe
 from frappe.utils import flt, get_datetime, getdate, now_datetime
 
-from kamra.notifications import record, room_no
+from kamra.notifications import T, record, room_part
 from kamra.settings import get_setting
 
 OVERSTAY_NEXT_HOUR = "Next hour"
@@ -268,9 +268,8 @@ def alert_overdue_day_use(property: str | None = None) -> list[str]:
 		if _already_alerted(res.name):
 			continue
 		etd = hhmm(res.planned_check_out_time) or ""
-		subject = (f"Day-use past checkout ({etd}) - {res.guest_name}"
-		           + (f" · Room {room_no(res.room)}" if res.room else ""))
-		record(res.property, "front-desk", subject,
+		record(res.property, "front-desk", T("Day-use past checkout ({0})", etd),
+		       res.guest_name, room_part(res.room),
 		       doctype="Reservation", name=res.name,
 		       route=f"/reservations?open={res.name}")
 		alerted.append(res.name)

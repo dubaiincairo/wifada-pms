@@ -12,6 +12,9 @@ or ticket that caused it."""
 
 from __future__ import annotations
 
+import json
+import re
+
 import frappe
 from frappe.utils import add_days, cint, get_datetime, now_datetime
 
@@ -34,18 +37,56 @@ STAFF = ("Front Desk", "Night Auditor", "Housekeeping", "Housekeeping Supervisor
          "Finance", "F&B Manager", "Revenue Manager")
 
 
-def record(property: str | None, module: str, subject: str, *,
-           doctype: str | None = None, name: str | None = None,
-           route: str | None = None) -> None:
-	"""Add one line to the bell of everyone working in `module`."""
+def T(template: str, *args) -> dict:
+	"""A piece of a notification that is read in each reader's language:
+	`template` is the English message (its translation key in
+	translations/<lang>.csv) and `args` fill its {0}, {1}... An arg may itself
+	be a T() - a payment mode, a task type - or plain data (a name, an amount),
+	which is never translated."""
+	return {"t": template, "a": list(args)}
+
+
+def _fill(part, translate: bool) -> str:
+	if not isinstance(part, dict):
+		return "" if part is None else str(part)
+	args = [_fill(a, translate) for a in part.get("a") or []]
+	template = part.get("t") or ""
+	if translate:
+		template = frappe._(template)  # nosemgrep -- the key is one of the T() literals in this module
+	try:
+		return template.format(*args)
+	except (IndexError, KeyError, ValueError):  # a broken translation: English
+		try:
+			return (part.get("t") or "").format(*args)
+		except (IndexError, KeyError, ValueError):
+			return part.get("t") or ""
+
+
+def render(parts: list, translate: bool = True) -> str:
+	"""The line in the request's language (translate) or in English."""
+	return " - ".join(s for s in (_fill(p, translate) for p in parts) if s)
+
+
+def record(property: str | None, module: str, *parts, doctype: str | None = None,
+           name: str | None = None, route: str | None = None) -> None:
+	"""Add one line to the bell of everyone working in `module`.
+
+	The line is a few parts joined with " - ": a T() for words staff read in
+	their own language, a plain string for data (a guest, an amount). It is
+	stored in parts and put together when the bell is opened, so the same
+	notification reads in Arabic on an Arabic screen and in English on an
+	English one. `subject` keeps the English line for the desk and search."""
 	if not property or module not in MODULE_ROLES:
 		return
+	parts = [p for p in parts if p not in (None, "")]
+	subject = render(parts, translate=False)
 	try:
 		# the reference is plain text, not a link: a notification must never
 		# stop its booking or task from being deleted
 		frappe.get_doc({
 			"doctype": "Kamra Notification", "property": property,
 			"module": module, "subject": subject[:240],
+			"subject_parts": frappe.as_json(parts, indent=None),
 			"reference_doctype": doctype, "reference_name": name,
 			"route": route,
 		}).insert(ignore_permissions=True)
@@ -60,8 +101,12 @@ def room_no(room: str | None) -> str:
 	return frappe.db.get_value("Room", room, "room_number") or room
 
 
-def _room(doc) -> str:
-	return f" - Room {room_no(doc.room)}" if doc.get("room") else ""
+def room_part(room: str | None) -> dict | None:
+	return T("Room {0}", room_no(room)) if room else None
+
+
+def _room(doc) -> dict | None:
+	return room_part(doc.get("room"))
 
 
 # --- what makes a notification ---------------------------------------------
@@ -73,8 +118,8 @@ _NOT_BOOKED = {"Waitlist", "Inquiry", "Quoted"}
 def on_reservation_insert(doc, method=None):
 	if doc.status in _NOT_BOOKED:
 		return
-	record(doc.property, "front-desk",
-	       f"New booking - {doc.guest_name}, {doc.check_in_date} to {doc.check_out_date}",
+	record(doc.property, "front-desk", T("New booking"),
+	       T("{0}, {1} to {2}", doc.guest_name, doc.check_in_date, doc.check_out_date),
 	       doctype=doc.doctype, name=doc.name, route=f"/reservations?open={doc.name}")
 
 
@@ -84,30 +129,45 @@ def on_reservation_update(doc, method=None):
 		return
 	route = f"/reservations?open={doc.name}"
 	if doc.status == "Cancelled":
-		record(doc.property, "front-desk", f"Booking cancelled - {doc.guest_name}",
+		record(doc.property, "front-desk", T("Booking cancelled"), doc.guest_name,
 		       doctype=doc.doctype, name=doc.name, route=route)
 	elif doc.status == "Checked In":
-		record(doc.property, "front-desk", f"Checked in - {doc.guest_name}{_room(doc)}",
+		record(doc.property, "front-desk", T("Checked in"), doc.guest_name, _room(doc),
 		       doctype=doc.doctype, name=doc.name, route=route)
 	elif doc.status == "Checked Out":
-		record(doc.property, "front-desk", f"Checked out - {doc.guest_name}{_room(doc)}",
+		record(doc.property, "front-desk", T("Checked out"), doc.guest_name, _room(doc),
 		       doctype=doc.doctype, name=doc.name, route=route)
 		if doc.get("room"):
 			record(doc.property, "housekeeping",
-			       f"Room {room_no(doc.room)} is empty - needs cleaning",
+			       T("Room {0} is empty", room_no(doc.room)), T("needs cleaning"),
 			       doctype="Room", name=doc.room, route="/room-board")
 
 
 def on_housekeeping_task_insert(doc, method=None):
-	record(doc.property, "housekeeping", f"New task: {doc.task_type}{_room(doc)}",
+	record(doc.property, "housekeeping", T("New task: {0}", T(doc.task_type)), _room(doc),
 	       doctype=doc.doctype, name=doc.name, route="/housekeeping")
 
 
 def on_laundry_order_insert(doc, method=None):
 	who = doc.get("guest_name") or doc.get("house_label") or ""
-	record(doc.property, "housekeeping",
-	       f"Laundry to collect{_room(doc)}" + (f" ({who})" if who else ""),
+	record(doc.property, "housekeeping", T("Laundry to collect"), _room(doc), who,
 	       doctype=doc.doctype, name=doc.name, route="/laundry")
+
+
+# "New room service order": one phrase per order type, so each language can
+# put the words in its own order
+_NEW_ORDER = {
+	"Dine In": "New dine in order", "Room Service": "New room service order",
+	"Takeaway": "New takeaway order", "Delivery": "New delivery order",
+}
+
+
+def _where(doc, fallback=None):
+	if doc.get("room"):
+		return room_part(doc.room)
+	if doc.get("table_no"):
+		return T("Table {0}", doc.table_no)
+	return fallback
 
 
 def on_pos_order_insert(doc, method=None):
@@ -117,17 +177,28 @@ def on_pos_order_insert(doc, method=None):
 	if doc.get("source") in (None, "", "Manual") and \
 			doc.get("order_type") not in ("Room Service", "Delivery"):
 		return
-	where = (f"Room {room_no(doc.room)}" if doc.get("room")
-	         else f"Table {doc.table_no}" if doc.get("table_no")
-	         else doc.get("order_type") or "")
-	record(doc.property, "fnb", f"New {(doc.order_type or 'food').lower()} order"
-	       + (f" - {where}" if where else ""),
+	what = _NEW_ORDER.get(doc.get("order_type") or "", "New food order")
+	record(doc.property, "fnb", T(what),
+	       _where(doc, T(doc.order_type) if doc.get("order_type") else None),
 	       doctype=doc.doctype, name=doc.name, route="/kitchen")
 
 
+def _event(doc):
+	what = (doc.get("event_name") or (T(doc.event_type) if doc.get("event_type") else None)
+	        or T("Event"))
+	return T("{0}, {1}", what, doc.event_date)
+
+
+_NEW_BANQUET = {
+	"Enquiry": "New banquet enquiry", "Tentative": "New banquet tentative",
+	"Confirmed": "New banquet confirmed", "Completed": "New banquet completed",
+	"Cancelled": "New banquet cancelled", "Lost": "New banquet lost",
+}
+
+
 def on_venue_booking_insert(doc, method=None):
-	what = doc.get("event_name") or doc.get("event_type") or "Event"
-	record(doc.property, "events", f"New banquet {doc.status.lower()} - {what}, {doc.event_date}",
+	head = _NEW_BANQUET.get(doc.status) or f"New banquet {(doc.status or '').lower()}"
+	record(doc.property, "events", T(head), _event(doc),
 	       doctype=doc.doctype, name=doc.name, route=f"/banquet/{doc.name}")
 
 
@@ -135,13 +206,13 @@ def on_venue_booking_update(doc, method=None):
 	before = doc.get_doc_before_save()
 	if not before or before.status == doc.status or doc.status not in ("Confirmed", "Cancelled"):
 		return
-	what = doc.get("event_name") or doc.get("event_type") or "Event"
-	record(doc.property, "events", f"Banquet {doc.status.lower()} - {what}, {doc.event_date}",
+	head = "Banquet confirmed" if doc.status == "Confirmed" else "Banquet cancelled"
+	record(doc.property, "events", T(head), _event(doc),
 	       doctype=doc.doctype, name=doc.name, route=f"/banquet/{doc.name}")
 
 
 def on_service_ticket_insert(doc, method=None):
-	record(doc.property, "operations", f"New request: {doc.subject}{_room(doc)}",
+	record(doc.property, "operations", T("New request: {0}", doc.subject), _room(doc),
 	       doctype=doc.doctype, name=doc.name, route="/tickets")
 
 
@@ -149,7 +220,7 @@ def on_service_ticket_update(doc, method=None):
 	before = doc.get_doc_before_save()
 	if not before or before.status == doc.status or doc.status != "Resolved":
 		return
-	record(doc.property, "operations", f"Request resolved: {doc.subject}{_room(doc)}",
+	record(doc.property, "operations", T("Request resolved: {0}", doc.subject), _room(doc),
 	       doctype=doc.doctype, name=doc.name, route="/tickets")
 
 
@@ -157,14 +228,22 @@ def on_housekeeping_task_update(doc, method=None):
 	before = doc.get_doc_before_save()
 	if not before or before.status == doc.status or doc.status not in ("Done", "Verified"):
 		return
-	done = "checked" if doc.status == "Verified" else "done"
-	record(doc.property, "housekeeping", f"{doc.task_type} {done}{_room(doc)}",
+	done = "{0} checked" if doc.status == "Verified" else "{0} done"
+	record(doc.property, "housekeeping", T(done, T(doc.task_type)), _room(doc),
 	       doctype=doc.doctype, name=doc.name, route="/housekeeping")
 
 
 def _money(amount) -> str:
 	from frappe.utils import fmt_money
 	return fmt_money(abs(amount or 0), precision=0)
+
+
+def _amount_by(amount, mode) -> dict | str:
+	return T("{0} {1}", _money(amount), T(mode)) if mode else _money(amount)
+
+
+_RECEIVED = {"Payment": "Payment received", "Advance": "Advance received",
+             "Security Deposit": "Security Deposit received"}
 
 
 def on_folio_update(doc, method=None):
@@ -181,17 +260,17 @@ def on_folio_update(doc, method=None):
 		if p.name in old_pay:
 			continue
 		kind = p.get("payment_kind") or "Payment"
-		mode = f" {p.mode}" if p.get("mode") else ""
-		text = (f"Refund - {_money(p.amount)}{mode} - {who}" if kind == "Refund"
-		        else f"{kind} received - {_money(p.amount)}{mode} - {who}")
-		record(doc.property, "finance", text, doctype=doc.doctype, name=doc.name, route=route)
+		head = "Refund" if kind == "Refund" else _RECEIVED.get(kind, f"{kind} received")
+		record(doc.property, "finance", T(head), _amount_by(p.amount, p.get("mode")), who,
+		       doctype=doc.doctype, name=doc.name, route=route)
 	old_charge = {r.name for r in before.get("charges") or []}
 	for c in doc.get("charges") or []:
 		if c.name in old_charge or c.get("auto_posted") or c.get("charge_type") == "Opening Balance":
 			continue
-		what = c.get("description") or c.get("charge_type") or "Charge"
-		record(doc.property, "finance",
-		       f"Charge posted - {what} {_money(c.get('total') or c.get('amount'))} - {who}",
+		what = (c.get("description") or (T(c.charge_type) if c.get("charge_type") else None)
+		        or T("Charge"))
+		record(doc.property, "finance", T("Charge posted"),
+		       T("{0} {1}", what, _money(c.get("total") or c.get("amount"))), who,
 		       doctype=doc.doctype, name=doc.name, route=route)
 
 
@@ -205,11 +284,10 @@ def on_pos_order_update(doc, method=None):
 	before = doc.get_doc_before_save()
 	if not before or _all_prepared(before) or not _all_prepared(doc):
 		return
-	where = (f"Room {room_no(doc.room)}" if doc.get("room")
-	         else f"Table {doc.table_no}" if doc.get("table_no")
-	         else doc.get("customer_name") or doc.get("order_type") or "")
-	kot = f" (KOT {doc.kot_no})" if doc.get("kot_no") else ""
-	record(doc.property, "fnb", f"Order ready{kot}" + (f" - {where}" if where else ""),
+	where = _where(doc, doc.get("customer_name")
+	               or (T(doc.order_type) if doc.get("order_type") else None))
+	head = T("Order ready (KOT {0})", doc.kot_no) if doc.get("kot_no") else T("Order ready")
+	record(doc.property, "fnb", head, where,
 	       doctype=doc.doctype, name=doc.name, route="/pos")
 
 
@@ -236,8 +314,8 @@ def low_stock_crossed(property: str, outlet: str, ingredient: str,
 	name, uom = frappe.db.get_value("Ingredient", ingredient,
 	                                ["ingredient_name", "uom"]) or (ingredient, "")
 	left = f"{on_hand:g} {uom or ''}".strip()
-	record(property, "fnb",
-	       f"Low stock - {name or ingredient}: {left} left (minimum {par:g})",
+	record(property, "fnb", T("Low stock"),
+	       T("{0}: {1} left (minimum {2})", name or ingredient, left, f"{par:g}"),
 	       doctype="Ingredient", name=ingredient, route="/inventory")
 
 
@@ -255,8 +333,8 @@ def on_room_type_update(doc, method=None):
 		old, new = before.get(f) or 0, doc.get(f) or 0
 		if old != new:
 			field = doc.meta.get_label(f) or f
-			record(doc.property, "revenue",
-			       f"Price changed - {label} {field}: {_money(old)} to {_money(new)}",
+			record(doc.property, "revenue", T("Price changed"),
+			       T("{0} {1}: {2} to {3}", label, T(field), _money(old), _money(new)),
 			       doctype=doc.doctype, name=doc.name, route="/room-types")
 
 
@@ -270,11 +348,11 @@ def on_season_change(doc, method=None):
 		        "room_type", "disabled")
 		if all(before.get(k) == doc.get(k) for k in keys):
 			return
-	verb = "added" if method == "after_insert" else "changed"
-	rt = (" " + (frappe.db.get_value("Room Type", doc.room_type, "room_type_name") or doc.room_type)
-	      if doc.get("room_type") else "")
-	record(doc.property, "revenue",
-	       f"Rate {verb}{rt} - {doc.start_date} to {doc.end_date}",
+	verb = "Rate added" if method == "after_insert" else "Rate changed"
+	rt = ((frappe.db.get_value("Room Type", doc.room_type, "room_type_name") or doc.room_type)
+	      if doc.get("room_type") else None)
+	record(doc.property, "revenue", T(verb), rt,
+	       T("{0} to {1}", doc.start_date, doc.end_date),
 	       doctype=doc.doctype, name=doc.name, route="/rate-calendar")
 
 
@@ -283,21 +361,81 @@ def on_rate_plan_update(doc, method=None):
 	if not before or (before.get("modifier_type") == doc.get("modifier_type")
 	                  and before.get("modifier_value") == doc.get("modifier_value")):
 		return
-	record(doc.property, "revenue",
-	       f"Rate plan changed - {doc.get('rate_plan_name') or doc.name}",
+	record(doc.property, "revenue", T("Rate plan changed"),
+	       doc.get("rate_plan_name") or doc.name,
 	       doctype=doc.doctype, name=doc.name, route="/rate-plans")
 
 
 # called from code that writes with set_value, where no hook runs
 
 def room_out_of_order(property: str, room: str) -> None:
-	record(property, "housekeeping", f"Room {room_no(room)} marked out of order",
+	record(property, "housekeeping", T("Room {0} marked out of order", room_no(room)),
 	       doctype="Room", name=room, route="/room-board")
 
 
 def no_show(res) -> None:
-	record(res.property, "front-desk", f"No-show - {res.guest_name}",
+	record(res.property, "front-desk", T("No-show"), res.guest_name,
 	       doctype="Reservation", name=res.name, route=f"/reservations?open={res.name}")
+
+
+# --- lines written before they were stored in parts ---------------------------
+
+# the fixed phrases those lines started with; anything else in them is data
+_PHRASES = {
+	"New booking", "Booking cancelled", "Checked in", "Checked out", "needs cleaning",
+	"Laundry to collect", "Refund", "Charge posted", "Order ready", "Low stock",
+	"Price changed", "Rate added", "Rate changed", "Rate plan changed", "No-show",
+	"New food order", "Banquet confirmed", "Banquet cancelled",
+	"Night audit held", "Night audit failed", "Night audit behind",
+	*_NEW_ORDER.values(), *_NEW_BANQUET.values(), *_RECEIVED.values(),
+}
+_MODES = ("Foreign Cash", "Cash", "Card", "UPI", "QRIS", "Bank Transfer", "OTA Prepaid",
+          "Company Credit", "Payment Link")
+_TASKS = ("Checkout Clean", "Stayover Clean", "Deep Clean", "Inspection", "Maintenance")
+_DAY = r"\d{4}-\d\d-\d\d"
+_SEGMENTS = [
+	(re.compile(r"Room (\S+)"), lambda m: room_part_text(m[1])),
+	(re.compile(r"Table (\S+)"), lambda m: T("Table {0}", m[1])),
+	(re.compile(r"Room (\S+) is empty"), lambda m: T("Room {0} is empty", m[1])),
+	(re.compile(r"Room (\S+) marked out of order"), lambda m: T("Room {0} marked out of order", m[1])),
+	(re.compile(rf"(.+), ({_DAY}) to ({_DAY})"), lambda m: T("{0}, {1} to {2}", m[1], m[2], m[3])),
+	(re.compile(rf"({_DAY}) to ({_DAY})"), lambda m: T("{0} to {1}", m[1], m[2])),
+	(re.compile(r"([\d,.]+) (" + "|".join(_MODES) + ")"), lambda m: T("{0} {1}", m[1], T(m[2]))),
+	(re.compile(r"New task: (" + "|".join(_TASKS) + ")"), lambda m: T("New task: {0}", T(m[1]))),
+	(re.compile(r"(" + "|".join(_TASKS) + ") (done|checked)"),
+	 lambda m: T("{0} " + m[2], T(m[1]))),
+	(re.compile(r"Company emails at (.+)"), lambda m: T("Company emails at {0}", m[1])),
+	(re.compile(r"Payment reminders at (.+)"), lambda m: T("Payment reminders at {0}", m[1])),
+	(re.compile(r"Day-use past checkout \((.*)\)"), lambda m: T("Day-use past checkout ({0})", m[1])),
+	(re.compile(r"New request: (.+)"), lambda m: T("New request: {0}", m[1])),
+	(re.compile(r"Request resolved: (.+)"), lambda m: T("Request resolved: {0}", m[1])),
+	(re.compile(r"Order ready \(KOT (\S+)\)"), lambda m: T("Order ready (KOT {0})", m[1])),
+	(re.compile(r"(.+): (.+) left \(minimum (.+)\)"),
+	 lambda m: T("{0}: {1} left (minimum {2})", m[1], m[2], m[3])),
+]
+
+
+def room_part_text(number: str) -> dict:
+	return T("Room {0}", number)
+
+
+def legacy_parts(subject: str) -> list:
+	"""An English line from before parts were stored, split back into them
+	so it too reads in the screen's language. What it can't place stays as
+	written."""
+	parts = []
+	for seg in (subject or "").split(" - "):
+		if seg in _PHRASES:
+			parts.append(T(seg))
+			continue
+		for rx, build in _SEGMENTS:
+			m = rx.fullmatch(seg)
+			if m:
+				parts.append(build(m))
+				break
+		else:
+			parts.append(seg)
+	return parts
 
 
 # --- the bell ----------------------------------------------------------------
@@ -316,6 +454,15 @@ def visible_modules(property: str, user: str | None = None) -> list[str]:
 	admin = bool(roles & set(ADMIN))
 	return [m for m in MODULE_ROLES
 	        if m in running and (admin or roles & MODULE_ROLES[m])]
+
+
+def _read(stored: str | None, subject: str) -> str:
+	"""The line in the language of the screen asking."""
+	try:
+		parts = json.loads(stored) if stored else legacy_parts(subject)
+		return render(parts) or subject
+	except Exception:
+		return subject
 
 
 @frappe.whitelist()
@@ -342,11 +489,12 @@ def bell(property: str, limit: int = 40) -> dict:
 		filters.append(["name", "not in", opened])
 	rows = frappe.get_all(
 		"Kamra Notification", filters=filters,
-		fields=["name", "module", "subject", "route", "creation"],
+		fields=["name", "module", "subject", "subject_parts", "route", "creation"],
 		order_by="creation desc", limit_page_length=min(cint(limit) or 40, 100))
 	unread = frappe.db.count("Kamra Notification", filters)
 	now = now_datetime()
 	for r in rows:
+		r["subject"] = _read(r.pop("subject_parts"), r["subject"])
 		# seconds ago, so the browser's clock and time zone don't matter
 		r["age"] = max(int((now - get_datetime(r.pop("creation"))).total_seconds()), 0)
 	return {"modules": modules, "unread": unread, "items": rows}

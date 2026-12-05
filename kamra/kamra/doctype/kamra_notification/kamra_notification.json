@@ -9,6 +9,7 @@
   "property",
   "module",
   "subject",
+  "subject_parts",
   "column_break_a",
   "reference_doctype",
   "reference_name",
@@ -43,6 +44,14 @@
    "reqd": 1
   },
   {
+   "description": "The line in parts (JSON), put together in each reader's language when the bell opens.",
+   "fieldname": "subject_parts",
+   "fieldtype": "Long Text",
+   "hidden": 1,
+   "label": "Subject Parts",
+   "read_only": 1
+  },
+  {
    "fieldname": "column_break_a",
    "fieldtype": "Column Break"
   },
@@ -66,7 +75,7 @@
  "in_create": 1,
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-11-04 12:00:00.000000",
+ "modified": "2026-12-05 21:00:00.000000",
  "modified_by": "Administrator",
  "module": "Kamra",
  "name": "Kamra Notification",
