@@ -5,7 +5,7 @@
  *  (kamra.reservation_state.LIVE_STATUSES), and the advance still held over the cancelled
  *  stays only. So the first stay in date order is not always the right one: a cancelled first
  *  stay in another currency would label a rupiah total with its own symbol and decimals. */
-import { fmtAmount, locale } from "./money"
+import { displaySymbol, fmtAmount, locale } from "./money"
 
 const LIVE = ["Confirmed", "Checked In", "Held", "Pending Payment"]
 
@@ -26,7 +26,8 @@ export const mixedCurrency = (legs: Priced[]) =>
 export function amt(n: unknown, money: Money, mixed = false) {
   const desk = locale().currency
   const named = money.code && (mixed || (!!desk && money.code !== desk))
-  return `${named ? `${money.code}\u00a0` : money.sym}${fmtAmount(n ?? 0, money.code)}`
+  const sym = named ? displaySymbol(`${money.code}\u00a0`, money.code) : displaySymbol(money.sym, money.code)
+  return `${sym}${fmtAmount(n ?? 0, money.code)}`
 }
 
 /** Search results with the desk's own currency first. The server groups the hotels by

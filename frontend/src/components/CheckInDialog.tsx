@@ -671,7 +671,7 @@ export default function CheckInDialog(props: {
   const instruction = step
     ? builtIn && step.instruction === builtIn.instruction
       ? t(builtIn.instruction)
-      : step.instruction
+      : t(step.instruction) // a default from the server translates; a hotel's own text stays as typed
     : ""
 
   return (
@@ -1304,7 +1304,7 @@ export default function CheckInDialog(props: {
 
           {step && !BUILT_IN[step.step_key] && step.prompt_to_guest && (
             <p className="rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm text-zinc-700">
-              {step.prompt_to_guest}
+              {t(step.prompt_to_guest)}
             </p>
           )}
 

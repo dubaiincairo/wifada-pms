@@ -7,7 +7,7 @@
 
 import { useCallback, useEffect, useState } from "react"
 import { call, getCurrentProperty, serverError, setCurrentProperty } from "../lib/api"
-import { fmtAmount } from "../lib/money"
+import { displaySymbol, fmtAmount } from "../lib/money"
 import { useAuth } from "../lib/auth"
 import { tn, useT } from "../lib/i18n"
 
@@ -390,7 +390,7 @@ function AllPropertiesPanel({ onOpen }: { onOpen: (property: string) => void }) 
   }, [from, to, month])
 
   const money = (n: number | null | undefined, currency: string | null, symbol = "") =>
-    n == null ? t("Mixed currencies") : `${symbol}${fmtAmount(n, currency)}`
+    n == null ? t("Mixed currencies") : `${displaySymbol(symbol, currency)}${fmtAmount(n, currency)}`
   const sym = data?.properties.find((p) => p.currency === data.totals.currency)?.currency_symbol ?? ""
 
   function download(o: Overview) {

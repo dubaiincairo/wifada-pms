@@ -13,6 +13,8 @@ import { addUp } from "./addUp"
 import { code128Svg } from "./code128"
 import inconsolataLatin from "../assets/fonts/inconsolata-latin.woff2?inline"
 import inconsolataVietnamese from "../assets/fonts/inconsolata-vietnamese.woff2?inline"
+import riyalRegular from "../assets/fonts/saudi-riyal-regular.woff2?inline"
+import riyalBold from "../assets/fonts/saudi-riyal-bold.woff2?inline"
 
 /** The logo prints inside a box of at most 16 mm high and 60 mm wide, keeping its shape:
  *  a square logo is 16 x 16, a wide one keeps 16 mm until it reaches 60 mm, then shrinks. */
@@ -20,6 +22,7 @@ export const LOGO_MAX_H_MM = 16
 export const LOGO_MAX_W_MM = 60
 
 // Inconsolata (SIL OFL 1.1, see assets/fonts/OFL.txt): one variable font per script, weights 200-900.
+// Gulfotel: the Saudi Riyal sign (U+20C1) from its own face (OFL 1.1, assets/fonts/OFL-saudi-riyal.txt).
 const FONT_FACE = `
   @font-face { font-family: Inconsolata; font-style: normal; font-weight: 200 900; font-stretch: 100%;
     src: url(${inconsolataLatin}) format("woff2");
@@ -27,6 +30,10 @@ const FONT_FACE = `
   @font-face { font-family: Inconsolata; font-style: normal; font-weight: 200 900; font-stretch: 100%;
     src: url(${inconsolataVietnamese}) format("woff2");
     unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB }
+  @font-face { font-family: Inconsolata; font-style: normal; font-weight: 200 599;
+    src: url(${riyalRegular}) format("woff2"); unicode-range: U+20C1 }
+  @font-face { font-family: Inconsolata; font-style: normal; font-weight: 600 900;
+    src: url(${riyalBold}) format("woff2"); unicode-range: U+20C1 }
 `
 
 const CSS = `${FONT_FACE}

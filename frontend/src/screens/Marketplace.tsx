@@ -120,7 +120,7 @@ export default function Marketplace() {
                 >
                   <div className="flex items-start justify-between gap-2">
                     <span className="font-semibold text-zinc-800">
-                      {c.name}
+                      {translate(c.name)}
                     </span>
                     <span
                       className={
@@ -129,14 +129,14 @@ export default function Marketplace() {
                       }
                     >
                       {c.detail && c.status === "included"
-                        ? c.detail
+                        ? translate(c.detail)
                         : t(STATUS_LABEL[c.status] ?? c.status)}
                     </span>
                   </div>
                   <p className="mt-1 flex-1 text-sm text-zinc-500">{translate(c.blurb)}</p>
 
                   {c.status === "connected" && c.detail && (
-                    <p className="mt-2 text-xs text-emerald-700">{c.detail}</p>
+                    <p className="mt-2 text-xs text-emerald-700">{translate(c.detail)}</p>
                   )}
 
                   {/* actions */}
@@ -168,7 +168,7 @@ export default function Marketplace() {
                   {(c.kind === "custom" || c.kind === "enterprise") && (
                     enquired.has(c.name) ? (
                       <p className="mt-3 text-sm text-violet-700">
-                        {t("Thanks - our team will reach out about {name}.", { name: c.name })}
+                        {t("Thanks - our team will reach out about {name}.", { name: translate(c.name) })}
                       </p>
                     ) : (
                       <Button

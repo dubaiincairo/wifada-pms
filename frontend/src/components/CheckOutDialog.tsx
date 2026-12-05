@@ -6,7 +6,7 @@ import { checkOutWithCredit } from "./CreditCheckout"
 import { useCashierAuth } from "../lib/cashierAuth"
 import { serverError } from "../lib/resource"
 import { toFullPath } from "../lib/routing"
-import { useLocale, fmtAmount, sellsAlcohol } from "../lib/money"
+import { useLocale, fmtAmount, sellsAlcohol, displaySymbol } from "../lib/money"
 import { useT, t as translate, useUILanguage } from "../lib/i18n"
 import { cn } from "../lib/utils"
 import { Button } from "./ui/button"
@@ -360,7 +360,7 @@ export default function CheckOutDialog(props: {
     if (ctx.late_checkout) setLateRate((r) => r || String(ctx.late_checkout?.tax_rate ?? 0))
   }, [ctx, t])
 
-  const sym = ctx?.currency_symbol ?? ""
+  const sym = displaySymbol(ctx?.currency_symbol ?? "")
   const fmt = (n: number) =>
     `${sym}${fmtAmount(n || 0)}`
   const folioLink = (f: string) => toFullPath(`/billing/${encodeURIComponent(f)}`)

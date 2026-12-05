@@ -16,7 +16,7 @@ const lib = fileURLToPath(new URL("../src/lib/", import.meta.url))
 const stubs = {
   react: `export const useEffect = () => {}; export const useState = (v) => [v, () => {}]`,
   api: `export const call = async () => ({}); export const getCurrentProperty = () => ""`,
-  dir: `export const adoptGuestLanguage = () => {}; export const applyEnabledLanguages = () => {}`,
+  dir: `export const adoptGuestLanguage = () => {}; export const applyEnabledLanguages = () => {}; export const getLang = () => "en"`,
 }
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "stock-check-"))
 // one bundle, so the helpers share the same money.ts (it holds the property's locale)

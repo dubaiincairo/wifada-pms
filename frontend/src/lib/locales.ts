@@ -9,15 +9,30 @@ type Dict = Record<string, string>
 const cache: Record<string, Dict> = { en: {} }
 
 const loaders = import.meta.glob<{ default: Dict }>("../i18n/locales/*.json")
+/** Gulfotel: i18n/gulfotel/<code>.json is laid over the language's own file. It
+ *  holds what the catalog cannot: text the server sends (settings, Marketplace,
+ *  checklists, report notes) and data the screens translate at run time, plus
+ *  Gulfotel's own wording. It wins over locales/<code>.json and stays outside
+ *  the files the upstream sync and gulfotel/rebrand.py rewrite. */
+const overlays = import.meta.glob<{ default: Dict }>("../i18n/gulfotel/*.json")
 
 const inflight = new Map<string, Promise<Dict>>()
 
-function loaderFor(language: string) {
+function find(from: typeof loaders, language: string) {
 	const suffix = `/${language}.json`
-	for (const [path, load] of Object.entries(loaders)) {
+	for (const [path, load] of Object.entries(from)) {
 		if (path.endsWith(suffix)) return load
 	}
 	return undefined
+}
+
+function loaderFor(language: string) {
+	const base = find(loaders, language)
+	const overlay = find(overlays, language)
+	if (!base || !overlay) return base
+	const dictOf = (mod: { default?: Dict }) => mod.default ?? (mod as unknown as Dict)
+	return () =>
+		Promise.all([base(), overlay()]).then(([b, o]) => ({ default: { ...dictOf(b), ...dictOf(o) } }))
 }
 
 /** Ensure `language` is in memory. Safe to call repeatedly; en is a no-op. */

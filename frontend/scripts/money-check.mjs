@@ -13,7 +13,7 @@ const lib = fileURLToPath(new URL("../src/lib/", import.meta.url))
 const stubs = {
   react: `export const useEffect = () => {}; export const useState = (v) => [v, () => {}]`,
   api: `export const call = async () => ({}); export const getCurrentProperty = () => ""`,
-  dir: `export const adoptGuestLanguage = () => {}; export const applyEnabledLanguages = () => {}`,
+  dir: `export const adoptGuestLanguage = () => {}; export const applyEnabledLanguages = () => {}; export const getLang = () => globalThis.__lang ?? "en"`,
 }
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "money-check-"))
 await build({
@@ -28,7 +28,7 @@ await build({
 })
 // money.ts remembers the locale in localStorage when there is one; there is none here
 Object.defineProperty(globalThis, "localStorage", { value: undefined, configurable: true })
-const { fmtAmount, fmtMoney, adoptUiLocale } = await import(pathToFileURL(path.join(dir, "money.js")).href)
+const { fmtAmount, fmtMoney, adoptUiLocale, cur, displaySymbol } = await import(pathToFileURL(path.join(dir, "money.js")).href)
 const { tripMoney, moneyOf, amt, mixedCurrency, deskFirst } = await import(pathToFileURL(path.join(dir, "tripMoney.js")).href)
 
 // until the desk's own currency is known, no stay is called foreign
@@ -130,5 +130,23 @@ assert.equal(pickedRate("10", [0, 10, 11, 12]), "10")
 assert.equal(pickedRate("5", [0]), "0", "a hotel with one rate has nothing to pick")
 assert.equal(pickedRate("5", []), "", "rates not loaded yet")
 assert.equal(pickedRate("", [0, 10]), "")
+// Gulfotel: in Arabic the Saudi Riyal sign (U+20C1) replaces "SAR". A left-to-right mark
+// keeps it to the left of the figure (SAMA), with a space that does not break.
+const RIYAL = "\u200E\u20C1\u00A0"
+adoptUiLocale({ currency: "SAR", locale: "en-SA", currency_symbol: "SAR " })
+assert.equal(cur(), "SAR ", "English keeps SAR")
+assert.equal(fmtMoney(1500), "SAR 1,500.00")
+globalThis.__lang = "ar"
+assert.equal(cur(), RIYAL, "Arabic shows the riyal sign")
+assert.equal(fmtMoney(1500), `${RIYAL}1,500.00`)
+assert.equal(fmtMoney(-250), `${RIYAL}-250.00`, "the sign stays left of the minus")
+assert.equal(displaySymbol("SAR "), RIYAL, "a symbol sent by the server")
+assert.equal(displaySymbol("SAR\u00a0", "SAR"), RIYAL, "an ISO code label for a riyal stay")
+assert.equal(displaySymbol("AED ", "AED"), "AED ", "other currencies are unchanged")
+assert.equal(displaySymbol("", "SAR"), "", "no symbol stays no symbol")
+assert.equal(amt(800, moneyOf({ currency: "SAR", currency_symbol: "SAR " })), `${RIYAL}800.00`)
+adoptUiLocale({ currency: "AED", locale: "en-AE", currency_symbol: "AED " })
+assert.equal(cur(), "AED ", "a dirham property keeps its symbol in Arabic")
+globalThis.__lang = "en"
 fs.rmSync(dir, { recursive: true, force: true })
 console.log("money-check: ok")

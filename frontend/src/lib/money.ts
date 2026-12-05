@@ -5,7 +5,7 @@
 
 import { useEffect, useState } from "react"
 import { call, getCurrentProperty } from "./api"
-import { adoptGuestLanguage, applyEnabledLanguages } from "./dir"
+import { adoptGuestLanguage, applyEnabledLanguages, getLang } from "./dir"
 
 interface Locale {
   currency_symbol: string
@@ -127,8 +127,24 @@ export function adoptUiLocale(ui?: {
 export const locale = () => cache
 /** False on a dry property (Settings → Property): hide every alcohol field. */
 export const sellsAlcohol = () => cache.sells_alcohol !== false
-/** The property's currency symbol, e.g. "₹" or "Rp". */
-export const cur = () => cache.currency_symbol
+/** Gulfotel: the Saudi Riyal sign, U+20C1 (SAMA, 2025). index.css ships a font
+ *  for it, since fonts made before Unicode 17 do not have it. */
+export const RIYAL_SIGN = "\u20C1"
+/** In Arabic, the riyal sign in place of "SAR". SAMA's rules put the sign to the
+ *  left of the number with a space between: a left-to-right mark in front makes
+ *  the sign, the space and the number one left-to-right run, so the sign stays on
+ *  the left inside right-to-left Arabic text too (and left of a minus sign). The
+ *  space does not break, so the sign never ends a line without its number.
+ *  Other languages and currencies keep their symbol as the pack gives it. */
+export function displaySymbol(symbol: string, currency?: string | null): string {
+  if (getLang() !== "ar") return symbol
+  const s = (symbol ?? "").trim()
+  if (s === "SAR" || s === "ر.س" || s === "﷼" || (!!s && (currency ?? "") === "SAR"))
+    return "\u200E" + RIYAL_SIGN + "\u00A0"
+  return symbol
+}
+/** The property's currency symbol, e.g. "₹" or "Rp" (the riyal sign in Arabic). */
+export const cur = () => displaySymbol(cache.currency_symbol, cache.currency)
 /** The number-formatting locale, e.g. "en-IN" (lakhs) or "id-ID". */
 export const moneyLocale = () => cache.locale
 /** The currency's minor-unit digits (2 for INR/USD, 0 for JPY), 2 until
@@ -152,7 +168,7 @@ export const fmtAmount = (n: unknown, currency?: string | null) => {
   return Number(n ?? 0).toLocaleString(cache.locale, { minimumFractionDigits: d, maximumFractionDigits: d })
 }
 /** fmtAmount with the currency symbol in front. */
-export const fmtMoney = (n: unknown) => cache.currency_symbol + fmtAmount(n)
+export const fmtMoney = (n: unknown) => cur() + fmtAmount(n)
 export const taxRates = () => cache.tax_rates
 export const taxLabel = () => cache.tax_label
 /** False where the hotel charges no tax: its only rate is 0% (a country
