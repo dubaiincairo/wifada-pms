@@ -78,6 +78,11 @@ def record(property: str | None, module: str, *parts, doctype: str | None = None
 	English one. `subject` keeps the English line for the desk and search."""
 	if not property or module not in MODULE_ROLES:
 		return
+	# an import (bookings, go-live balances, seeded history) is the old
+	# system's past, not news for the desk: the same flag keeps it from
+	# webhook subscribers
+	if frappe.flags.get("kamra_mute_webhooks"):
+		return
 	parts = [p for p in parts if p not in (None, "")]
 	subject = render(parts, translate=False)
 	try:
