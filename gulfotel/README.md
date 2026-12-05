@@ -33,5 +33,7 @@ git commit -am "Sync Kamra vX.Y.Z + rebrand" && git push
 - Kamra's paid cloud services shown with neutral names (Verify, Connect, Enterprise).
 - Browser address `/pms` (the server keeps `/kamra`; the Gulfotel proxy maps it and redirects old links).
 - Gulfotel logo/icons and Gulfotel cobalt brand colours.
+- Usage reporting is always off: `WIFADA_OFF` in `kamra/telemetry.py` stops the daily
+  heartbeat to kamrapms.com. Keep it when merging upstream.
 - Left unchanged on purpose (they are data, not text): DocType and Role names, `X-Kamra-*`
   webhook headers, Python module paths.
