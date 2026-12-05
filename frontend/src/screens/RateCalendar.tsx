@@ -3,14 +3,14 @@
  *  rules move it. This screen explains the rate; the quote is what charges. */
 import { useCallback, useEffect, useState } from "react"
 import { Link } from "react-router-dom"
-import { ChevronLeft, ChevronRight } from "lucide-react"
+import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react"
 import { call, getCurrentProperty } from "../lib/api"
 import { serverError } from "../lib/resource"
 import { Button } from "../components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card"
 import { InfoTip } from "../components/InfoTip"
 import { cur, fmtAmount } from "../lib/money"
-import { useT, t as translate, uiDateLocale } from "../lib/i18n"
+import { useT, t as translate, uiDateLocale, localName } from "../lib/i18n"
 import { cn } from "../lib/utils"
 import type { NightRate, Restriction } from "../components/RateOptions"
 
@@ -35,6 +35,12 @@ interface Calendar {
   levy_inclusive?: boolean
   room_types: { room_type: string; code: string; name: string; base_price: number; nights: NightRate[] }[]
 }
+
+/** "2026-12-05" -> "5 Dec" / "5 ديسمبر" (with the year when asked) */
+const dayLabel = (iso: string, year = false) =>
+  new Date(`${iso}T00:00:00`).toLocaleDateString(uiDateLocale(undefined), {
+    day: "numeric", month: "short", ...(year ? { year: "numeric" } : {}),
+  })
 
 const shift = (iso: string, days: number) => {
   const d = new Date(`${iso}T00:00:00`)
@@ -87,11 +93,16 @@ export default function RateCalendar() {
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" aria-label={t("Earlier")} onClick={() => setFrom(shift(data?.from ?? "", -days))} disabled={!data}>
-            <ChevronLeft className="size-4" aria-hidden />
+            <ChevronLeft className="size-4 rtl:rotate-180" aria-hidden />
           </Button>
-          <span className="text-sm tabular-nums text-zinc-600">{data?.from}</span>
+          <span className="text-sm tabular-nums text-zinc-600" aria-live="polite">
+            {data && t("{from} to {to}", {
+              from: dayLabel(data.from),
+              to: dayLabel(shift(data.from, Math.max(0, (data.room_types[0]?.nights.length ?? data.days) - 1)), true),
+            })}
+          </span>
           <Button variant="outline" aria-label={t("Later")} onClick={() => setFrom(shift(data?.from ?? "", days))} disabled={!data}>
-            <ChevronRight className="size-4" aria-hidden />
+            <ChevronRight className="size-4 rtl:rotate-180" aria-hidden />
           </Button>
           <select
             className="rounded-lg border border-zinc-300 bg-white px-2 py-1.5 text-sm"
@@ -122,7 +133,7 @@ export default function RateCalendar() {
                     return (
                       <th key={x.date} className={cn("px-2 py-2 text-center font-medium", wk && "text-zinc-800")}>
                         <div>{d.toLocaleDateString(uiDateLocale(undefined), { weekday: "short" })}</div>
-                        <div className="tabular-nums">{x.date.slice(5)}</div>
+                        <div className="whitespace-nowrap tabular-nums">{dayLabel(x.date)}</div>
                       </th>
                     )
                   })}
@@ -131,7 +142,7 @@ export default function RateCalendar() {
               <tbody>
                 {data.room_types.map((r) => (
                   <tr key={r.room_type} className="border-b border-zinc-100">
-                    <td className="sticky start-0 bg-white px-3 py-2 font-medium">{r.name}</td>
+                    <td className="sticky start-0 bg-white px-3 py-2 font-medium">{localName(r.name)}</td>
                     <td className="px-2 py-2 text-end tabular-nums text-zinc-500">
                       {cur()}{n0(r.base_price)}
                     </td>
@@ -156,10 +167,12 @@ export default function RateCalendar() {
                               closed && "line-through opacity-60",
                             )}
                             title={rs.length ? rs.map((z) => restrictionText(z, t)).join("\n") : undefined}
+                            aria-label={t("{room}, {date}: {rate}", { room: localName(r.name), date: dayLabel(x.date), rate: `${cur()}${n0(x.rate)}` }) +
+                              (rs.length ? ` · ${t("Restricted")}` : "")}
                           >
                             {n0(x.rate)}
                             {rs.length > 0 && (
-                              <span className="ms-1 text-[10px] font-semibold text-rose-700" aria-label={t("Restricted")}>R</span>
+                              <span className="ms-1 text-[10px] font-semibold text-rose-700" aria-hidden>{t("mark|R")}</span>
                             )}
                             {(x.season || x.demand) && (
                               <span className="ms-1 inline-block size-1.5 rounded-full bg-current align-middle opacity-60" aria-hidden />
@@ -180,21 +193,22 @@ export default function RateCalendar() {
         <span className="inline-flex items-center gap-1.5"><span className="size-3 rounded bg-amber-50 ring-1 ring-amber-200" aria-hidden />{t("Above BAR")}</span>
         <span className="inline-flex items-center gap-1.5"><span className="size-3 rounded bg-sky-50 ring-1 ring-sky-200" aria-hidden />{t("Below BAR")}</span>
         <span>{t("A dot means a season or busy-house rule moved it. Select a night to see which.")}</span>
-        <span>{t("R means a stay restriction applies (minimum or maximum nights, closed to arrival or departure, stop-sell).")}</span>
+        <span>{t("{mark} means a stay restriction applies (minimum or maximum nights, closed to arrival or departure, stop-sell).", { mark: t("mark|R") })}</span>
       </div>
 
       {picked && pickedType && (
         <Card>
           <CardHeader>
             <CardTitle className="text-base">
-              {pickedType.name} · {picked.date}
+              {localName(pickedType.name)} · {dayLabel(picked.date, true)}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-1.5 text-sm">
             <p>{t("BAR")}: <span className="font-medium tabular-nums">{cur()}{n0(picked.bar)}</span></p>
             {picked.season ? (
               <p>
-                {t("Season")}: <span className="font-medium">{picked.season.label}</span> ({picked.season.change}) {"->"}{" "}
+                {t("Season")}: <span className="font-medium"><bdi>{picked.season.label}</bdi></span> (<bdi>{picked.season.change}</bdi>){" "}
+                <ArrowRight className="inline size-3.5 text-zinc-400 rtl:rotate-180" aria-label={t("becomes")} />{" "}
                 <span className="tabular-nums">{cur()}{n0(picked.after_season)}</span>
               </p>
             ) : (
@@ -202,8 +216,8 @@ export default function RateCalendar() {
             )}
             {picked.demand ? (
               <p>
-                {t("Busy house")}: {Math.round(picked.occupancy)}% {t("full")}, +{picked.demand.premium_pct}%
-                {picked.demand.min_rate ? `, ${t("never below")} ${cur()}${n0(picked.demand.min_rate)}` : ""}
+                {t("Busy house")}: {t("{p}% full, rate raised {premium}%", { p: Math.round(picked.occupancy), premium: picked.demand.premium_pct })}
+                {picked.demand.min_rate ? ` · ${t("never below {rate}", { rate: `${cur()}${n0(picked.demand.min_rate)}` })}` : ""}
               </p>
             ) : (
               <p className="text-zinc-400">{t("No busy-house rule applies ({p}% full).", { p: Math.round(picked.occupancy) })}</p>
@@ -211,8 +225,8 @@ export default function RateCalendar() {
             <p className="font-semibold">{t("Rate")}: <span className="tabular-nums">{cur()}{n0(picked.rate)}</span></p>
             {(picked.restrictions ?? []).map((z) => (
               <p key={`${z.name}-${z.rate_plan}`} className="text-rose-700">
-                {t("Restriction")}: <span className="font-medium">{z.name}</span>
-                {" "}({z.rate_plan || t("all rate plans")}) {restrictionText(z, t)}
+                {t("Restriction")}: <span className="font-medium"><bdi>{z.name}</bdi></span>
+                {" "}({z.rate_plan ? <bdi>{localName(z.rate_plan)}</bdi> : t("all rate plans")}) {restrictionText(z, t)}
               </p>
             ))}
           </CardContent>
@@ -235,7 +249,10 @@ export default function RateCalendar() {
             ["/guardrails", "Guardrails", "Floors and ceilings no rate can cross."],
           ].map(([to, label, blurb]) => (
             <Link key={to} to={to} className="rounded-lg border border-zinc-200 px-3 py-2 hover:border-brand-600">
-              <span className="font-medium text-brand-700">{t(label)} →</span>
+              <span className="inline-flex items-center gap-1 font-medium text-brand-700">
+                {t(label)}
+                <ArrowRight className="size-3.5 rtl:rotate-180" aria-hidden />
+              </span>
               <span className="block text-xs text-zinc-500">{t(blurb)}</span>
             </Link>
           ))}

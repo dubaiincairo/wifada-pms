@@ -8,8 +8,11 @@ import { DataTable } from "../components/ui/data-table"
 import { fmtMoney } from "../lib/money"
 import { t as translate, useUILanguage } from "../lib/i18n"
 import { CheckCircle2, Info, TriangleAlert } from "lucide-react"
+import { fmtDay } from "./AuditPack"
 
 const inr = fmtMoney
+/** "Guest ledger", "AR ledger"…: one whole key each, so Arabic gets the right word order. */
+const ledgerName = (l: string) => translate(`${l} ledger`)
 
 /** What each ledger card means, where to see it, how entries get there and
  *  how a mistake is put right, for the (i) on the card. */
@@ -149,12 +152,12 @@ export default function Ledgers() {
         <div className="flex flex-wrap items-center gap-2">
           <label className="flex items-center gap-1.5 text-sm text-zinc-500">
             {translate("From")}
-            <input type="date" className={dateInput} value={from} max={date || undefined}
+            <input type="date" className={dateInput} value={from} max={date || undefined} aria-label={translate("From")}
               onChange={(e) => setFrom(e.target.value)} />
           </label>
           <label className="flex items-center gap-1.5 text-sm text-zinc-500">
             {translate("To")}
-            <input type="date" className={dateInput} value={date} onChange={(e) => setDate(e.target.value)} />
+            <input type="date" className={dateInput} value={date} min={from || undefined} aria-label={translate("To")} onChange={(e) => setDate(e.target.value)} />
           </label>
         </div>
       </div>
@@ -164,7 +167,7 @@ export default function Ledgers() {
           owe; the real test is that Guest + Deposit agree with every folio */}
       {inBalance === null ? (
         <p className="rounded-lg border border-zinc-200 bg-zinc-50 px-4 py-2 text-sm text-zinc-700">
-          {translate("Balances as of {v0}. The check against folios runs for the current business date only.", { v0: String(date) })}
+          {translate("Balances as of {v0}. The check against folios runs for the current business date only.", { v0: fmtDay(date) })}
         </p>
       ) : inBalance ? (
         <p className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-800">
@@ -199,11 +202,11 @@ export default function Ledgers() {
             className={`transition hover:border-zinc-300 ${open === l.ledger ? "ring-2 ring-brand-600/40" : ""}`}>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium text-zinc-500">
-                {translate(l.ledger)}{translate(" ledger")}</CardTitle>
+                {ledgerName(l.ledger)}</CardTitle>
               <button type="button" aria-label={translate("What is this ledger?")}
                 className={`rounded-full p-1 hover:bg-zinc-100 ${help === l.ledger ? "text-brand-700" : "text-zinc-400"}`}
                 onClick={() => setHelp(help === l.ledger ? null : l.ledger)}>
-                <Info className="size-4" />
+                <Info className="size-4" aria-hidden />
               </button>
             </CardHeader>
             <CardContent>
@@ -222,7 +225,7 @@ export default function Ledgers() {
       {helpCard ? (
         <Card className="border-emerald-200 bg-emerald-50/40">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-base">{translate(help)}{translate(" ledger")}</CardTitle>
+            <CardTitle className="text-base">{ledgerName(help ?? "")}</CardTitle>
             <Button variant="ghost" onClick={() => setHelp(null)}>{translate("Close")}</Button>
           </CardHeader>
           <CardContent>
@@ -252,7 +255,7 @@ export default function Ledgers() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle className="text-base">
-              {translate(open)}{translate(" ledger")}{translate(": who makes up the balance")} · {date}
+              {translate("{ledger}: who makes up the balance", { ledger: ledgerName(open) })} · {fmtDay(date)}
             </CardTitle>
             <Button variant="ghost" onClick={() => setOpen(null)}>{translate("Close")}</Button>
           </CardHeader>
@@ -270,13 +273,13 @@ export default function Ledgers() {
                 columns={[
                   { key: "folio", label: translate("Folio"), value: (r) => r.invoice_number || r.folio,
                     render: (r) => <Link className="font-mono text-xs hover:underline" to={`/billing/${encodeURIComponent(r.folio)}`}>{r.invoice_number || r.folio}</Link> },
-                  { key: "guest_name", label: translate("Guest"), render: (r) => (<>{r.guest_name || "-"}
-                    {r.company ? <span className="block text-xs text-zinc-400">{r.company}</span> : null}</>) },
+                  { key: "guest_name", label: translate("Guest"), render: (r) => (<>{r.guest_name ? <bdi>{r.guest_name}</bdi> : "-"}
+                    {r.company ? <bdi className="block text-xs text-zinc-400">{r.company}</bdi> : null}</>) },
                   { key: "company", label: translate("Company"), hidden: true },
                   { key: "reservation", label: translate("Booking"), render: (r) => <span className="font-mono text-xs">{r.reservation || "-"}</span> },
                   { key: "status", label: translate("Status"), value: (r) => r.stay_status || r.folio_status || "",
                     render: (r) => <span className="text-xs">{translate(r.stay_status || r.folio_status || "-")}</span> },
-                  { key: "last_date", label: translate("Last entry"), render: (r) => <span className="text-xs text-zinc-500">{r.last_date}</span> },
+                  { key: "last_date", label: translate("Last entry"), render: (r) => <span className="whitespace-nowrap text-xs text-zinc-500">{fmtDay(r.last_date)}</span> },
                   { key: "debit", label: translate("Debit"), align: "right", render: (r) => inr(r.debit) },
                   { key: "credit", label: translate("Credit"), align: "right", render: (r) => inr(r.credit) },
                   { key: "balance", label: translate("Balance"), align: "right", render: (r) => <span className="font-medium">{inr(r.balance)}</span> },
@@ -291,7 +294,7 @@ export default function Ledgers() {
       <Card>
         <CardHeader>
           <CardTitle className="text-base">
-            {translate("Journal by transaction code")} · {from === date ? date : translate("{a} to {b}", { a: from, b: date })}
+            {translate("Journal by transaction code")} · {from === date ? fmtDay(date) : translate("{a} to {b}", { a: fmtDay(from), b: fmtDay(date) })}
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -301,7 +304,7 @@ export default function Ledgers() {
             empty={translate("No postings in these dates.")}
             columns={[
               { key: "transaction_code", label: translate("Code"), render: (r) => <span className="font-mono text-xs">{r.transaction_code}</span> },
-              { key: "description", label: translate("Description") },
+              { key: "description", label: translate("Description"), value: (r) => translate(r.description), render: (r) => translate(r.description) },
               { key: "debit", label: translate("Debit"), align: "right", render: (r) => inr(r.debit) },
               { key: "credit", label: translate("Credit"), align: "right", render: (r) => inr(r.credit) },
               { key: "entries", label: translate("Entries"), align: "right" },

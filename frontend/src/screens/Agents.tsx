@@ -63,7 +63,8 @@ function SignInsTable({ property }: { property: string }) {
       {rows.length === 0 ? (
         <p className="py-8 text-center text-sm text-zinc-400">{t("No sign-ins recorded yet.")}</p>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-zinc-200 bg-white">
+        <div className="overflow-x-auto rounded-xl border border-zinc-200 bg-white"
+          tabIndex={0} role="region" aria-label={t("Staff sign-ins")}>
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-zinc-200 text-start text-xs font-medium uppercase tracking-wider text-zinc-500">
@@ -77,8 +78,8 @@ function SignInsTable({ property }: { property: string }) {
                 <tr key={r.name}>
                   <td className="whitespace-nowrap px-3 py-2 text-xs text-zinc-500">{fmtWhen(r.creation)}</td>
                   <td className="whitespace-nowrap px-3 py-2">
-                    <span className="font-medium">{r.full_name}</span>
-                    <span className="ms-1 text-xs text-zinc-400">{r.user}</span>
+                    <span className="font-medium">{actorName(r.full_name)}</span>
+                    <span className="ms-1 text-xs text-zinc-400"><bdi dir="ltr">{r.user}</bdi></span>
                   </td>
                   <td className="whitespace-nowrap px-3 py-2">
                     <Badge tone={r.status === "Success" ? (r.operation === "Login" ? "green" : "zinc") : "rose"}>
@@ -197,8 +198,21 @@ interface ActivityDetail extends ActivityRow {
   after_snapshot: unknown
 }
 
-const prettyAction = (t: string) =>
-  t.replace(/^copilot_/, "").replace(/_/g, " ")
+/** "merge_guests" -> "Merge guests", in the screen's language when the
+ *  dictionary has it (the action types are fixed names the server logs). */
+const prettyAction = (a: string) => {
+  const words = a.replace(/^copilot_/, "").replace(/_/g, " ").trim()
+  return translate(words.charAt(0).toUpperCase() + words.slice(1))
+}
+
+/** A user id as the log shows it: the part before @, with the built-in
+ *  accounts named in the screen's language. */
+const actorName = (who?: string | null) => {
+  const id = (who ?? "system").split("@")[0]
+  return id === "Administrator" ? translate("Administrator")
+    : id === "system" || id === "Guest" ? translate(id === "Guest" ? "Guest" : "System")
+      : id
+}
 
 
 const fmtWhen = (d: string) =>
@@ -296,7 +310,8 @@ export function ActivityTab({ property }: { property: string }) {
       ) : rows.length === 0 ? (
         <p className="py-8 text-center text-sm text-zinc-400">{translate("Nothing logged yet.")}</p>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-zinc-200 bg-white">
+        <div className="overflow-x-auto rounded-xl border border-zinc-200 bg-white"
+          tabIndex={0} role="region" aria-label={translate("Activity Log")}>
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-zinc-200 text-start text-xs font-medium uppercase tracking-wider text-zinc-500">
@@ -325,12 +340,12 @@ export function ActivityTab({ property }: { property: string }) {
                       </span>
                     ) : (
                       <span className="font-medium">
-                        {(r.actor ?? "system").split("@")[0]}
+                        {actorName(r.actor)}
                       </span>
                     )}
                   </td>
                   <td className="max-w-md px-3 py-2">
-                    <span className="font-medium capitalize">
+                    <span className="font-medium">
                       {prettyAction(r.action_type)}
                     </span>
                     {r.rationale && (
@@ -338,14 +353,14 @@ export function ActivityTab({ property }: { property: string }) {
                     )}
                   </td>
                   <td className="whitespace-nowrap px-3 py-2 text-xs text-zinc-400">
-                    {r.reference_name ?? "-"}
+                    {r.reference_name ? <bdi dir="ltr">{r.reference_name}</bdi> : "-"}
                   </td>
                   <td className="whitespace-nowrap px-3 py-2">
                     <Badge tone={statusTone[r.approval_status] ?? "zinc"}>
-                      {r.approval_status}
+                      {translate(r.approval_status)}
                     </Badge>
                     {r.approver && (
-                      <span className="ms-1 text-xs text-zinc-400">{translate("by ")}{r.approver.split("@")[0]}
+                      <span className="ms-1 text-xs text-zinc-400">{translate("by ")}{actorName(r.approver)}
                       </span>
                     )}
                   </td>
@@ -361,14 +376,14 @@ export function ActivityTab({ property }: { property: string }) {
                             {([
                               ["Logged", fmtWhen(detail.creation)],
                               ["Executed", detail.executed_at ? fmtWhen(detail.executed_at) : "-"],
-                              ["Actor", detail.actor ?? "system"],
+                              ["Actor", detail.actor === "Administrator" || !detail.actor ? actorName(detail.actor) : detail.actor],
                               ["Agent", detail.agent_name ?? "-"],
-                              ["Channel", detail.action_channel ?? "-"],
-                              ["Autonomy", detail.autonomy ?? "-"],
+                              ["Channel", detail.action_channel ? translate(detail.action_channel) : "-"],
+                              ["Autonomy", detail.autonomy ? translate(detail.autonomy) : "-"],
                               [
                                 "Reference",
                                 detail.reference_name
-                                  ? `${detail.reference_doctype} · ${detail.reference_name}`
+                                  ? `${translate(detail.reference_doctype ?? "")} · ${detail.reference_name}`
                                   : "-",
                               ],
                               [

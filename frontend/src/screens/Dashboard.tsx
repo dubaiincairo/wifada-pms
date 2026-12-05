@@ -10,11 +10,17 @@ import { serverError } from "../lib/resource"
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card"
 import { StatCard } from "../components/ui/stat-card"
 import { cur, moneyLocale } from "../lib/money"
-import { useT, t as translate, useUILanguage, localName } from "../lib/i18n"
+import { useT, t as translate, tn, useUILanguage, localName, uiDateLocale } from "../lib/i18n"
 
 
 const inr = (n: unknown) =>
   Number(n ?? 0).toLocaleString(moneyLocale(), { maximumFractionDigits: 0 })
+
+/** "2026-12-05" -> "5 Dec 2026" / "5 ديسمبر 2026" */
+const day = (iso: string) =>
+  iso ? new Date(`${iso.slice(0, 10)}T00:00:00`).toLocaleDateString(uiDateLocale(moneyLocale()), {
+    day: "numeric", month: "short", year: "numeric",
+  }) : ""
 
 interface PropDash {
   property_name: string
@@ -91,21 +97,23 @@ interface Portfolio {
   }[]
 }
 
-function Tile({ icon: Icon, label, value, sub, tone }: {
+function Tile({ icon: Icon, label, value, sub, tone, to }: {
   icon: React.ComponentType<{ className?: string }>
   label: string
   value: string
   sub?: string
   tone?: string
+  to?: string
 }) {
   useUILanguage()
   return (
     <StatCard
-      icon={<Icon className="size-4" />}
+      icon={<Icon className="size-4" aria-hidden />}
       label={translate(label)}
-      value={value}
+      value={<bdi>{value}</bdi>}
       sub={translate(sub)}
       accent={tone === "text-brand-600"}
+      to={to}
     />
   )
 }
@@ -179,22 +187,45 @@ export default function Dashboard() {
         </div>
       )}
 
-      {scope === "property" && prop && (
+      {scope === "property" && prop && (() => {
+        // Room revenue, ADR and RevPAR count room nights End of Day has
+        // posted to folios (kamra.reports._day_stats); occupancy counts
+        // the rooms in house. Rooms in house with nothing posted this month
+        // means the audit has not posted yet, not that the rooms sold at 0.
+        const unposted = !prop.statistics.rooms_sold_mtd &&
+          (prop.in_house > 0 || prop.occupancy_pct > 0 || prop.statistics.mtd_occupancy_pct > 0)
+        const ratio = (n: number) => (unposted ? "-" : `${cur()}${inr(n)}`)
+        // the sum of open folio balances: below zero, guests have paid more
+        // than has been charged so far (deposits ahead of room charges)
+        const owed = prop.finance.outstanding
+        const folios = tn(prop.finance.open_folios, "on {n} open folio", "on {n} open folios")
+        return (
         <>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             <Tile icon={PieChart} label={t("Occupancy")} value={`${prop.occupancy_pct}%`}
               sub={t("{n} rooms", { n: prop.total_rooms })} tone="text-brand-600" />
-            <Tile icon={TrendingUp} label={t("ADR")} value={`${cur()}${inr(prop.statistics.adr)}`}
-              sub={t("month to date")} />
-            <Tile icon={BarChart3} label={t("RevPAR")} value={`${cur()}${inr(prop.statistics.revpar)}`}
-              sub={t("month to date")} />
+            <Tile icon={TrendingUp} label={t("ADR")} value={ratio(prop.statistics.adr)}
+              sub={unposted ? t("awaiting End of Day") : t("month to date")} />
+            <Tile icon={BarChart3} label={t("RevPAR")} value={ratio(prop.statistics.revpar)}
+              sub={unposted ? t("awaiting End of Day") : t("month to date")} />
             <Tile icon={Banknote} label={t("Revenue")} value={`${cur()}${inr(prop.revenue_today)}`}
-              sub={t("today")} />
+              sub={t("posted today")} />
             <Tile icon={Wallet} label={t("Collections")} value={`${cur()}${inr(prop.collections_today)}`}
               sub={t("today")} />
-            <Tile icon={Receipt} label={t("Outstanding")} value={`${cur()}${inr(prop.finance.outstanding)}`}
-              sub={t("receivable")} />
+            <Tile icon={Receipt} label={owed < 0 ? t("Paid in advance") : t("Outstanding")}
+              value={`${cur()}${inr(Math.abs(owed))}`} sub={folios} to="/billing" />
           </div>
+
+          {unposted && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900" role="status">
+              <p>
+                {t("No room nights have been posted this month, so room revenue, ADR and RevPAR show nothing yet. End of Day posts each night's room charge to the guest's folio; these figures fill in once it runs. Occupancy counts the rooms in house now.")}
+              </p>
+              <Link to="/end-of-day" className="shrink-0 font-medium text-amber-900 underline">
+                {t("Open End of Day")}
+              </Link>
+            </div>
+          )}
 
           <Card>
             <CardHeader><CardTitle>{t("Statistics (month to date)")}</CardTitle></CardHeader>
@@ -203,13 +234,13 @@ export default function Dashboard() {
                 {[
                   [t("Occupancy"), `${prop.statistics.mtd_occupancy_pct}%`],
                   [t("Revenue"), `${cur()}${inr(prop.statistics.mtd_revenue)}`],
-                  [t("ADR"), `${cur()}${inr(prop.statistics.adr)}`],
-                  [t("RevPAR"), `${cur()}${inr(prop.statistics.revpar)}`],
+                  [t("ADR"), ratio(prop.statistics.adr)],
+                  [t("RevPAR"), ratio(prop.statistics.revpar)],
                   [t("Rooms sold"), inr(prop.statistics.rooms_sold_mtd)],
                 ].map(([k, v]) => (
                   <div key={String(k)}>
-                    <div className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">{translate(k)}</div>
-                    <div className="mt-0.5 text-lg font-semibold text-zinc-800">{v}</div>
+                    <div className="text-xs font-medium text-zinc-500">{translate(k)}</div>
+                    <div className="mt-0.5 text-lg font-semibold tabular-nums text-zinc-800"><bdi>{v}</bdi></div>
                   </div>
                 ))}
               </div>
@@ -223,7 +254,7 @@ export default function Dashboard() {
               <CardHeader><CardTitle className="flex items-center gap-1.5"><Brush className="size-4 text-brand-600" />{t("Housekeeping")}</CardTitle></CardHeader>
               <CardContent className="space-y-1.5 text-sm">
                 <Row label={t("Clean")} value={prop.housekeeping.room_status.Clean ?? 0} />
-                <Row label={t("Dirty")} value={prop.housekeeping.room_status.Dirty ?? 0} tone={prop.housekeeping.room_status.Dirty ? "text-amber-600" : undefined} />
+                <Row label={t("Dirty")} value={prop.housekeeping.room_status.Dirty ?? 0} tone={prop.housekeeping.room_status.Dirty ? "text-amber-700" : undefined} />
                 <Row label={t("Inspected")} value={prop.housekeeping.room_status.Inspected ?? 0} />
                 <Row label={t("Out of order")} value={prop.housekeeping.room_status["Out of Order"] ?? 0} />
                 <Row label={t("Open tasks")} value={prop.housekeeping.open_tasks} />
@@ -234,13 +265,15 @@ export default function Dashboard() {
               <CardHeader><CardTitle className="flex items-center gap-1.5"><Receipt className="size-4 text-brand-600" />{t("Finance")}</CardTitle></CardHeader>
               <CardContent className="space-y-1.5 text-sm">
                 <Row label={t("Collected today")} value={`${cur()}${inr(prop.finance.collections_today)}`} />
-                <Row label={t("Outstanding")} value={`${cur()}${inr(prop.finance.outstanding)}`} tone={prop.finance.outstanding ? "text-amber-600" : undefined} />
+                <Row label={owed < 0 ? t("Paid in advance on open folios") : t("Outstanding on open folios")}
+                  value={`${cur()}${inr(Math.abs(owed))}`} tone={owed > 0 ? "text-amber-700" : undefined} />
                 <Row label={t("Open folios")} value={prop.finance.open_folios} />
               </CardContent>
             </Card>
           </div>
         </>
-      )}
+        )
+      })()}
 
       {scope === "portfolio" && port && (
         <>
@@ -281,7 +314,7 @@ export default function Dashboard() {
                         <td className="py-2 pe-3 text-end tabular-nums">{p.in_house}</td>
                         <td className="py-2 pe-3 text-end tabular-nums">{cur()}{inr(p.revenue_today)}</td>
                         <td className="py-2 pe-3 text-end tabular-nums">{cur()}{inr(p.collections_today)}</td>
-                        <td className="py-2 text-end tabular-nums">{cur()}{inr(p.outstanding)}</td>
+                        <td className="py-2 text-end tabular-nums"><bdi>{cur()}{inr(p.outstanding)}</bdi></td>
                       </tr>
                     ))}
                   </tbody>
@@ -300,7 +333,7 @@ function Row({ label, value, tone }: { label: string; value: unknown; tone?: str
   return (
     <div className="flex items-center justify-between">
       <span className="text-zinc-500">{translate(label)}</span>
-      <span className={`font-semibold tabular-nums ${tone ?? "text-zinc-800"}`}>{String(value)}</span>
+      <span className={`font-semibold tabular-nums ${tone ?? "text-zinc-800"}`}><bdi>{String(value)}</bdi></span>
     </div>
   )
 }
@@ -338,7 +371,7 @@ function Comparison({ data }: { data: NonNullable<PropDash["comparison"]> }) {
   }
   const show = (v: number | undefined, kind: string) =>
     v == null ? "" : kind === "pct" ? `${v}%` : kind === "money" ? `${cur()}${inr(v)}` : inr(v)
-  const range = (a: string, b: string) => (a === b ? a : t("{from} to {to}", { from: a, to: b }))
+  const range = (a: string, b: string) => (a === b ? day(a) : t("{from} to {to}", { from: day(a), to: day(b) }))
   return (
     <Card>
       <CardHeader className="flex flex-wrap items-center justify-between gap-2">
@@ -396,7 +429,7 @@ function Comparison({ data }: { data: NonNullable<PropDash["comparison"]> }) {
                             : "text-rose-700")
                       }
                     >
-                      {ch == null ? t("n/a") : `${ch > 0 ? "▲ +" : ch < 0 ? "▼ " : ""}${ch}%`}
+                      <bdi>{ch == null ? t("n/a") : `${ch > 0 ? "▲ +" : ch < 0 ? "▼ " : ""}${ch}%`}</bdi>
                     </td>
                   </tr>
                 )
@@ -404,12 +437,13 @@ function Comparison({ data }: { data: NonNullable<PropDash["comparison"]> }) {
             </tbody>
           </table>
         </div>
-        <p className="mt-2 text-[11px] text-zinc-400">
+        <p className="mt-2 text-xs text-zinc-500">
           {t("{this} against {last}. Year to date starts {fy}.", {
             this: range(p.from_date, p.to_date),
             last: range(p.ly_from_date, p.ly_to_date),
-            fy: data.financial_year_start,
-          })}
+            fy: day(data.financial_year_start),
+          })}{" "}
+          {t("Revenue, ADR and RevPAR here count room nights End of Day has posted.")}
         </p>
       </CardContent>
     </Card>

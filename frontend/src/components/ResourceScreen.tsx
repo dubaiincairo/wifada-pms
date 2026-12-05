@@ -32,7 +32,7 @@ import MadeRecipe from "./MadeRecipe"
 import { cur as currencySign, fmtAmount } from "../lib/money"
 import { fmtUnitCost } from "../lib/stockCost"
 import { formPayload, isLocked } from "../lib/formPayload"
-import { useT, t as translate, useUILanguage, localName } from "../lib/i18n"
+import { useT, t as translate, useUILanguage, localName, uiDateLocale } from "../lib/i18n"
 import { useAuth } from "../lib/auth"
 import { downloadCsv } from "../lib/csv"
 
@@ -167,6 +167,12 @@ export interface ScreenConfig {
     statusCheck?: boolean
     /** A cost per unit: keeps the decimals a small unit needs. */
     format?: "unitCost"
+    /** A 0/1 field shown as Yes / No (not "1.00"). */
+    check?: boolean
+    /** An amount: always two decimals, even when the label has no {cur}. */
+    money?: boolean
+    /** What an empty cell says, when empty means something ("All room types"). */
+    emptyLabel?: string
   }[]
   form: FieldSpec[]
   propertyScoped?: boolean
@@ -353,7 +359,7 @@ function FieldInput(props: {
           <option value="">-</option>
           {(props.linkOptions[spec.linkDoctype ?? ""] ?? []).map((o) => (
             <option key={o} value={o}>
-              {o}
+              {localName(recordLabel(o))}
             </option>
           ))}
         </select>
@@ -480,14 +486,48 @@ const BADGE_TONES: Record<string, "green" | "sky" | "amber" | "rose" | "zinc"> =
   "In Progress": "sky", Done: "green",
 }
 
-const cellValue = (v: unknown, t: (s: string) => string = translate) =>
-  typeof v === "number"
-    ? fmtAmount(v)
-    : v == null || v === ""
-      ? "-"
-      : typeof v === "string"
-        ? t(v)
-        : String(v)
+/** A link to a property-scoped record (a Room is "<hotel>-105") shows the
+ *  part staff know - the room number - not the whole record id. */
+export function recordLabel(v: string): string {
+  const prefix = `${getCurrentProperty()}-`
+  return prefix.length > 1 && v.startsWith(prefix) && v.length > prefix.length
+    ? v.slice(prefix.length)
+    : v
+}
+
+const ISO_MOMENT = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?)?)?$/
+
+/** "2026-08-03" -> "3 Aug 2026" / "3 أغسطس 2026"; a timestamp keeps its time. */
+function fmtMoment(v: string): string | null {
+  const m = ISO_MOMENT.exec(v)
+  if (!m) return null
+  const [, y, mo, d, h, mi] = m
+  const at = new Date(Number(y), Number(mo) - 1, Number(d), Number(h ?? 0), Number(mi ?? 0))
+  if (Number.isNaN(at.getTime())) return null
+  const locale = uiDateLocale()
+  const date = at.toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" })
+  return h === undefined
+    ? date
+    : `${date} ${at.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" })}`
+}
+
+const cellValue = (
+  v: unknown,
+  t: (s: string) => string = translate,
+  col?: { label: string; money?: boolean },
+) => {
+  if (typeof v === "number") {
+    // counts, nights, priorities and percentages read as whole numbers;
+    // amounts ({cur} in the title, or marked money) keep their decimals
+    const money = col?.money || col?.label.includes("{cur}")
+    return !money && Number.isInteger(v)
+      ? v.toLocaleString(uiDateLocale())
+      : fmtAmount(v)
+  }
+  if (v == null || v === "") return "-"
+  if (typeof v !== "string") return String(v)
+  return fmtMoment(v) ?? t(recordLabel(v))
+}
 
 export function ResourceScreen({
   config,
@@ -506,6 +546,9 @@ export function ResourceScreen({
   // the record as the form opened it, to tell what was changed (null: new)
   const [loaded, setLoaded] = useState<Record<string, unknown> | null>(null)
   const [error, setError] = useState<string | null>(null)
+  // true until the first answer, so an empty table never says "nothing
+  // here" while the list is still on its way
+  const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
   const [linkOptions, setLinkOptions] = useState<Record<string, string[]>>({})
   const [masterOptions, setMasterOptions] = useState<
@@ -533,6 +576,8 @@ export function ResourceScreen({
     })
   }
   const visibleCols = config.columns.filter((c) => !hiddenCols.has(c.field))
+  // the page's reading edge (re-read on each render: useT re-renders on a language switch)
+  const pageAlign = document.documentElement.dir === "rtl" ? "right" : "left"
   const [debounced, setDebounced] = useState("")
   const [filterVals, setFilterVals] = useState<Record<string, string>>({})
   const [filterOpts, setFilterOpts] = useState<Record<string, Opt[]>>({})
@@ -592,6 +637,7 @@ export function ResourceScreen({
         setError(null)
       })
       .catch((e) => setError(serverError(e)))
+      .finally(() => setLoading(false))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [config.doctype, debounced, filterVals, page, dateFrom, dateTo])
 
@@ -769,24 +815,27 @@ export function ResourceScreen({
         )}
         <div className="mb-4 flex flex-wrap items-center gap-2">
             {config.searchFields?.length ? (
-              <div className="relative">
-                <Search className="pointer-events-none absolute start-2.5 top-2 size-4 text-zinc-400" />
+              <div className="relative w-full sm:w-auto">
+                <Search className="pointer-events-none absolute start-2.5 top-2 size-4 text-zinc-400" aria-hidden />
                 <input
+                  type="search"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder={t("Search…")}
-                  className="w-56 rounded-lg border border-zinc-300 bg-white py-1.5 ps-8 pe-3 text-sm focus:outline-2 focus:outline-offset-1 focus:outline-brand-600"
+                  aria-label={t("Search…")}
+                  className="w-full rounded-lg border border-zinc-300 bg-white py-1.5 ps-8 pe-3 text-sm focus:outline-2 focus:outline-offset-1 focus:outline-brand-600 sm:w-56"
                 />
               </div>
             ) : null}
             {config.filters?.map((f) => (
               <select
                 key={f.field}
+                aria-label={t(f.label, labelVars())}
                 value={filterVals[f.field] ?? ""}
                 onChange={(e) =>
                   setFilterVals((v) => ({ ...v, [f.field]: e.target.value }))
                 }
-                className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm focus:outline-2 focus:outline-offset-1 focus:outline-brand-600"
+                className="min-w-0 max-w-full rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm focus:outline-2 focus:outline-offset-1 focus:outline-brand-600"
               >
                 <option value="">{t("{label}: all", { label: t(f.label, labelVars()) })}</option>
                 {f.options
@@ -803,7 +852,7 @@ export function ResourceScreen({
               </select>
             ))}
             {config.dateFilter && (
-              <div className="flex items-center gap-1.5 text-sm text-zinc-500">
+              <div className="flex flex-wrap items-center gap-1.5 text-sm text-zinc-500">
                 <span className="text-xs">{t(config.dateFilter.label, labelVars())}</span>
                 <input
                   type="date"
@@ -822,7 +871,8 @@ export function ResourceScreen({
                 />
                 {(dateFrom || dateTo) && (
                   <button
-                    className="text-xs text-zinc-400 hover:text-zinc-600"
+                    type="button"
+                    className="rounded px-1.5 py-1 text-xs text-zinc-500 hover:text-zinc-800"
                     onClick={() => {
                       setDateFrom("")
                       setDateTo("")
@@ -878,17 +928,21 @@ export function ResourceScreen({
               )}
             </div>
           </div>
-        <div className="overflow-x-auto">
-          <table className="w-full table-fixed text-sm">
+        {/* Columns size to their content and the table scrolls sideways when
+            it is wider than the card (a phone), with an edge shadow saying
+            so; it takes focus so a keyboard can scroll it too. Long text is
+            cut at 18rem with the whole value on hover. */}
+        <div
+          className="scroll-shadow-x -mx-5 overflow-x-auto px-5"
+          tabIndex={0}
+          role="region"
+          aria-label={t(config.title)}
+        >
+          <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-zinc-200 text-start text-xs font-medium uppercase tracking-wider text-zinc-500">
-                {visibleCols.map((c, i) => (
-                  <th
-                    key={c.field}
-                    className={
-                      "py-2 pe-4" + (i === 0 ? " w-[22%]" : "")
-                    }
-                  >
+                {visibleCols.map((c) => (
+                  <th key={c.field} scope="col" className="whitespace-nowrap py-2 pe-4 last:pe-0">
                     {t(c.label, labelVars())}
                   </th>
                 ))}
@@ -901,42 +955,95 @@ export function ResourceScreen({
                   className="cursor-pointer hover:bg-zinc-50"
                   onClick={() => openEdit(row)}
                 >
-                  {visibleCols.map((c) => (
-                    <td
-                      key={c.field}
-                      className={
-                        "truncate py-2.5 pe-4" +
-                        (typeof row[c.field] === "number"
-                          ? " text-end tabular-nums"
-                          : "")
-                      }
-                    >
-                      {c.statusCheck ? (
-                        <Badge tone={row[c.field] ? "zinc" : "green"}>
-                          {t(row[c.field] ? "Disabled" : "Active")}
-                        </Badge>
-                      ) : c.badge && row[c.field] ? (
-                        <Badge
-                          tone={BADGE_TONES[String(row[c.field])] ?? "zinc"}
-                        >
-                          {t(String(row[c.field]))}
-                        </Badge>
-                      ) : c.format === "unitCost" && typeof row[c.field] === "number" ? (
-                        fmtUnitCost(row[c.field])
+                  {visibleCols.map((c) => {
+                    const v = row[c.field]
+                    const shown = c.statusCheck ? (
+                      <Badge tone={v ? "zinc" : "green"}>
+                        {t(v ? "Disabled" : "Active")}
+                      </Badge>
+                    ) : c.check ? (
+                      Number(v) ? (
+                        <Badge tone="green">{t("Yes")}</Badge>
                       ) : (
-                        cellValue(row[c.field], t)
-                      )}
-                    </td>
-                  ))}
+                        <span className="text-zinc-500">{t("No")}</span>
+                      )
+                    ) : c.badge && v ? (
+                      <Badge tone={BADGE_TONES[String(v)] ?? "zinc"}>
+                        {t(recordLabel(String(v)))}
+                      </Badge>
+                    ) : c.format === "unitCost" && typeof v === "number" ? (
+                      fmtUnitCost(v)
+                    ) : c.emptyLabel && (v == null || v === "") ? (
+                      t(c.emptyLabel)
+                    ) : (
+                      cellValue(v, t, c)
+                    )
+                    const text = typeof shown === "string" ? shown : undefined
+                    return (
+                      <td
+                        key={c.field}
+                        className={
+                          "whitespace-nowrap py-2.5 pe-4 last:pe-0" +
+                          (typeof v === "number" && !c.check && !c.statusCheck
+                            ? " text-end tabular-nums"
+                            : "")
+                        }
+                      >
+                        {text !== undefined && typeof v !== "number" ? (
+                          // dir=auto: a Latin guest name on an Arabic page is cut
+                          // at its end ("Daniel Mer…"), not its start; it still
+                          // lines up with the column (the page's reading edge)
+                          <span dir="auto" title={text.length > 28 ? text : undefined}
+                            className="block max-w-[18rem] truncate" style={{ textAlign: pageAlign }}>
+                            {text}
+                          </span>
+                        ) : (
+                          shown
+                        )}
+                      </td>
+                    )
+                  })}
                 </tr>
               ))}
               {rows.length === 0 && (
                 <tr>
                   <td
-                    colSpan={config.columns.length}
-                    className="py-6 text-center text-sm text-zinc-400"
+                    colSpan={visibleCols.length || 1}
+                    className="px-4 py-10 text-center text-sm text-zinc-500"
                   >
-                    {t("Nothing here yet.")}
+                    {loading && !error ? (
+                      t("Loading…")
+                    ) : error ? (
+                      <span className="inline-flex flex-wrap items-center justify-center gap-2">
+                        {t("Could not load this list.")}
+                        <Button variant="outline" onClick={load}>
+                          {t("Try again")}
+                        </Button>
+                      </span>
+                    ) : debounced || dateFrom || dateTo || Object.values(filterVals).some(Boolean) ? (
+                      <span className="inline-flex flex-wrap items-center justify-center gap-2">
+                        {t("No records match these filters.")}
+                        <Button
+                          variant="outline"
+                          onClick={() => {
+                            setSearch("")
+                            setDebounced("")
+                            setFilterVals({})
+                            setDateFrom("")
+                            setDateTo("")
+                          }}
+                        >
+                          {t("Clear filters")}
+                        </Button>
+                      </span>
+                    ) : (
+                      <>
+                        <span className="block font-medium text-zinc-700">{t("Nothing here yet.")}</span>
+                        {config.allowCreate !== false && (
+                          <span className="mt-1 block">{t("Use New to add the first one.")}</span>
+                        )}
+                      </>
+                    )}
                   </td>
                 </tr>
               )}
@@ -976,7 +1083,10 @@ export function ResourceScreen({
               ? (lang !== "en") ? t("New record in {section}", { section: t(config.title) }) : t("New {thing}", {
                   thing: t(config.title.replace(/s$/, "")),
                 })
-              : String(editing.name)
+              : localName(recordLabel(String(
+                  (typeof editing[config.columns[0]?.field] === "string" && editing[config.columns[0].field]) ||
+                  editing.name,
+                )))
           }
           description={(useDetail ? undefined : config.description ? t(config.description) : undefined)}
           onClose={() => setEditing(null)}

@@ -18,8 +18,8 @@ import { serverError } from "../lib/resource"
 import { Badge } from "../components/ui/badge"
 import { Button } from "../components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card"
-import { cur, fmtAmount } from "../lib/money"
-import { useT, t as translate, localName } from "../lib/i18n"
+import { cur, fmtAmount, moneyLocale } from "../lib/money"
+import { useT, t as translate, localName, uiDateLocale } from "../lib/i18n"
 import { fmtDay } from "./AuditPack"
 import { downloadCsv } from "../lib/csv"
 
@@ -39,13 +39,20 @@ function Count({ label, n, warn }: { label: string; n: number; warn?: boolean })
   )
 }
 
+/** "2026-12-06 03:00:00" in the screen's language: "6 Dec, 03:00". */
+const fmtWhen = (d: string) =>
+  new Date(d.replace(" ", "T").slice(0, 19)).toLocaleString(uiDateLocale(moneyLocale()), {
+    day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false,
+  })
+
 export default function EndOfDay() {
-  const { t } = useT()
+  const { t, tn } = useT()
   const navigate = useNavigate()
   const [rows, setRows] = useState<OverviewRow[] | null>(null)
   const [err, setErr] = useState<string | null>(null)
   const [histProp, setHistProp] = useState(getCurrentProperty())
   const [history, setHistory] = useState<RunRow[]>([])
+  const [historyErr, setHistoryErr] = useState<string | null>(null)
   const [from, setFrom] = useState("")
   const [to, setTo] = useState("")
   const [busy, setBusy] = useState<string | null>(null)
@@ -68,8 +75,8 @@ export default function EndOfDay() {
     if (!histProp) return
     let stale = false
     auditHistory(histProp, limit, from, to)
-      .then((r) => { if (!stale) setHistory(r) })
-      .catch(() => { if (!stale) setHistory([]) })
+      .then((r) => { if (!stale) { setHistory(r); setHistoryErr(null) } })
+      .catch((e) => { if (!stale) { setHistory([]); setHistoryErr(serverError(e)) } })
     return () => { stale = true }
   }, [histProp, from, to, limit])
   useEffect(loadHistory, [loadHistory])
@@ -107,7 +114,7 @@ export default function EndOfDay() {
     downloadCsv(
       `night-audits-${histProp}${from ? `-from-${from}` : ""}${to ? `-to-${to}` : ""}`,
       [t("Business date"), t("Status"), t("Trigger"), t("Room nights"), t("Posted {cur}", { cur: cur() }), t("No-shows"), t("Exceptions")],
-      history.map((r) => [r.business_date, r.status, r.run_trigger || "Manual", r.room_charges_posted,
+      history.map((r) => [r.business_date, t(r.status), t(r.run_trigger || "Manual"), r.room_charges_posted,
         r.amount_posted, r.no_shows_flagged, r.exceptions || 0]),
     )
 
@@ -134,7 +141,7 @@ export default function EndOfDay() {
                   })}
                   {" · "}
                   {r.next_auto_run
-                    ? t("next automatic audit {at}", { at: r.next_auto_run.slice(0, 16) })
+                    ? t("next automatic audit {at}", { at: fmtWhen(r.next_auto_run) })
                     : t("automatic audit off")}
                 </p>
               </div>
@@ -151,7 +158,7 @@ export default function EndOfDay() {
               ) : r.blockers ? (
                 <Badge tone="rose">
                   <TriangleAlert className="me-1 size-3" aria-hidden />
-                  {t("{n} blocker(s)", { n: r.blockers })}
+                  {tn(r.blockers, "{n} blocker", "{n} blockers")}
                 </Badge>
               ) : (
                 <Badge tone="green">
@@ -234,12 +241,12 @@ export default function EndOfDay() {
             )}
             <label className="flex items-center gap-1 text-sm text-zinc-500">
               {t("From")}
-              <input type="date" value={from} onChange={(e) => setFrom(e.target.value)}
+              <input type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)}
                 className="rounded-lg border border-zinc-300 bg-white px-2 py-1 text-sm" />
             </label>
             <label className="flex items-center gap-1 text-sm text-zinc-500">
               {t("To")}
-              <input type="date" value={to} onChange={(e) => setTo(e.target.value)}
+              <input type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)}
                 className="rounded-lg border border-zinc-300 bg-white px-2 py-1 text-sm" />
             </label>
             <Button variant="outline" disabled={!history.length} onClick={exportHistory}>
@@ -249,8 +256,11 @@ export default function EndOfDay() {
           </div>
         </CardHeader>
         <CardContent className="pt-2">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+          {historyErr ? (
+            <p className="mb-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">{translate(historyErr)}</p>
+          ) : null}
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t("Audit history")}>
+            <table className="w-full min-w-[40rem] text-sm">
               <thead>
                 <tr className="border-b border-zinc-200 text-start text-xs font-medium uppercase tracking-wider text-zinc-500">
                   <th className="py-2 pe-3 text-start">{t("Business date")}</th>
@@ -266,7 +276,7 @@ export default function EndOfDay() {
               <tbody className="divide-y divide-zinc-100">
                 {history.map((r) => (
                   <tr key={r.name}>
-                    <td className="py-2 pe-3 font-medium">{fmtDay(r.business_date)}</td>
+                    <td className="whitespace-nowrap py-2 pe-3 font-medium">{fmtDay(r.business_date)}</td>
                     <td className="py-2 pe-3">
                       <Badge tone={r.status === "Completed" ? "green" : "amber"}>{t(r.status)}</Badge>
                     </td>
@@ -297,7 +307,7 @@ export default function EndOfDay() {
                     </td>
                   </tr>
                 ))}
-                {history.length === 0 && (
+                {history.length === 0 && !historyErr && (
                   <tr>
                     <td colSpan={8} className="py-6 text-center text-zinc-400">
                       {t("No audits found.")}

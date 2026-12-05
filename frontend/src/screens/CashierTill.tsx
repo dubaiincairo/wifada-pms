@@ -21,6 +21,7 @@ import {
 } from "../components/ui/card"
 import { useLocale, fmtAmount } from "../lib/money"
 import { useT, t as translate } from "../lib/i18n"
+import { fmtDay } from "./AuditPack"
 
 
 const inr = (n: unknown) =>
@@ -203,13 +204,13 @@ export default function CashierTill() {
           <p className="mt-1 text-sm text-zinc-500">
             {t("Business date")}{" "}
             <span className="font-medium text-zinc-700">
-              {session?.business_date ?? "-"}
+              {session?.business_date ? fmtDay(session.business_date) : "-"}
             </span>
             {session?.terminal ? (
               <>
                 {" "}
                 · {t("Till")}{" "}
-                <span className="font-medium text-zinc-700">{session.terminal}</span>
+                <span className="font-medium text-zinc-700">{translate(session.terminal)}</span>
               </>
             ) : null}
             {session?.cashier_id ? (
@@ -289,13 +290,15 @@ export default function CashierTill() {
                   : "border-zinc-200 text-zinc-600 hover:bg-zinc-50")
               }
             >
-              {x.terminal}
+              {translate(x.terminal)}
             </button>
           ))}
         </div>
       ) : null}
 
-      {!openTill ? (
+      {session === null && !err ? (
+        <p className="py-6 text-center text-sm text-zinc-400">{t("Loading…")}</p>
+      ) : session === null ? null : !openTill ? (
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 text-base">
@@ -323,7 +326,7 @@ export default function CashierTill() {
                   <option value="">{t("Default")}</option>
                   {freeTerminals.map((x) => (
                     <option key={x.name} value={x.name}>
-                      {x.terminal_name} ({translate(x.kind)})
+                      {translate(x.terminal_name)} ({translate(x.kind)})
                     </option>
                   ))}
                 </select>
@@ -384,12 +387,15 @@ export default function CashierTill() {
               <CardContent className="space-y-2">
                 <input
                   className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm"
+                  inputMode="decimal"
+                  aria-label={t("Amount")}
                   placeholder={t("Amount")}
                   value={paidOutAmt}
                   onChange={(e) => setPaidOutAmt(e.target.value)}
                 />
                 <input
                   className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm"
+                  aria-label={t("Reason")}
                   placeholder={t("Reason")}
                   value={paidOutReason}
                   onChange={(e) => setPaidOutReason(e.target.value)}
@@ -414,6 +420,8 @@ export default function CashierTill() {
               <CardContent className="space-y-2">
                 <input
                   className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm"
+                  inputMode="decimal"
+                  aria-label={t("Amount")}
                   placeholder={t("Amount")}
                   value={dropAmt}
                   onChange={(e) => setDropAmt(e.target.value)}
@@ -421,13 +429,14 @@ export default function CashierTill() {
                 {cashOffices.length ? (
                   <select
                     className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm"
+                    aria-label={t("Where the cash goes")}
                     value={dropTo}
                     onChange={(e) => setDropTo(e.target.value)}
                   >
                     <option value="">{t("Safe (no receipt)")}</option>
                     {cashOffices.map((x) => (
                       <option key={x.name} value={x.name}>
-                        {x.terminal_name}
+                        {translate(x.terminal_name)}
                       </option>
                     ))}
                   </select>
@@ -444,7 +453,7 @@ export default function CashierTill() {
                   to="/cashier/petty-cash"
                   className="block text-center text-sm text-brand-700 hover:underline"
                 >
-                  {t("Petty cash →")}
+                  {t("Petty cash")} <span aria-hidden className="inline-block rtl:-scale-x-100">→</span>
                 </Link>
               </CardContent>
             </Card>
@@ -521,12 +530,12 @@ export default function CashierTill() {
             </CardHeader>
             <CardContent className="overflow-x-auto pt-0">
               {txns.length ? (
-                <table className="w-full table-fixed text-start text-sm">
+                <table className="w-full min-w-[32rem] table-fixed text-start text-sm">
                   <thead className="text-xs uppercase tracking-wide text-zinc-400">
                     <tr>
                       <th className="w-[18%] py-2 pe-3">{t("Kind")}</th>
-                      <th className="w-[14%] py-2 pe-3">{t("Mode")}</th>
-                      <th className="w-[16%] py-2 pe-3">{t("Amount")}</th>
+                      <th className="w-[14%] py-2 pe-3">{t("Payment mode")}</th>
+                      <th className="w-[16%] py-2 pe-3 text-end">{t("Amount")}</th>
                       <th className="py-2 pe-3">{t("Ref")}</th>
                       <th className="w-[12%] py-2">{t("When")}</th>
                     </tr>
@@ -536,7 +545,7 @@ export default function CashierTill() {
                       <tr key={tx.name} className="border-t border-zinc-100">
                         <td className="py-2 pe-3">{translate(tx.kind)}</td>
                         <td className="py-2 pe-3">{translate(tx.mode)}</td>
-                        <td className="py-2 pe-3 tabular-nums">{inr(tx.amount)}</td>
+                        <td className="py-2 pe-3 text-end tabular-nums">{inr(tx.amount)}</td>
                         <td className="truncate py-2 pe-3 text-zinc-500">
                           {tx.reference || tx.folio || tx.pos_order || "-"}
                         </td>

@@ -6,8 +6,7 @@ import { serverError } from "../lib/resource"
 import { Button } from "../components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card"
 import { cur, fmtAmount } from "../lib/money"
-import { getLang } from "../lib/dir"
-import { t as translate, useUILanguage } from "../lib/i18n"
+import { t as translate, tn, useUILanguage, uiDateLocale } from "../lib/i18n"
 
 const inr = (n: number) =>
   fmtAmount(n || 0)
@@ -45,6 +44,22 @@ function shiftMonth(period: string, by: number) {
   const d = new Date(y, m - 1 + by, 1)
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`
 }
+/** "2026-12" -> "December 2026" / "ديسمبر 2026" */
+const monthLabel = (period: string) =>
+  new Date(`${period}-01T00:00:00`).toLocaleDateString(uiDateLocale(undefined), { month: "long", year: "numeric" })
+/** "2026-12-05" -> "5 Dec" / "5 ديسمبر" */
+const dayLabel = (iso: string) =>
+  new Date(`${iso.slice(0, 10)}T00:00:00`).toLocaleDateString(uiDateLocale(undefined), { day: "numeric", month: "short" })
+
+/** The metric names kamra.reports.budget_vs_actual sends, by key, so the
+ *  label never depends on the server's English wording ("ADR / ARR"). */
+const METRIC_LABELS: Record<string, string> = {
+  room_revenue: "Room revenue",
+  occupancy_pct: "Occupancy %",
+  adr: "ADR",
+  revpar: "RevPAR",
+}
+
 const isPct = (k: string) => k === "occupancy_pct"
 const fmt = (k: string, n: number) =>
   isPct(k) ? `${n}%` : `${cur()}${inr(n)}`
@@ -109,19 +124,19 @@ function BudgetVsActual() {
 
   return (
     <Card>
-      <CardHeader>
-        <div>
+      <CardHeader className="flex-wrap gap-3">
+        <div className="min-w-48 flex-1">
           <CardTitle className="flex items-center gap-2">
             <Target className="size-4 text-brand-600" aria-hidden />{translate("Budget vs Actual")}</CardTitle>
-          <p className="mt-0.5 text-xs text-zinc-400">{translate("Month-to-date performance against your targets.")}</p>
+          <p className="mt-0.5 text-xs text-zinc-500">{translate("Month-to-date performance against your targets.")}</p>
         </div>
-        <div className="flex items-center gap-1.5">
-          <Button variant="outline" onClick={() => setPeriod((p) => shiftMonth(p, -1))}>
-            <ChevronLeft className="size-4" />
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Button variant="outline" aria-label={translate("Previous month")} onClick={() => setPeriod((p) => shiftMonth(p, -1))}>
+            <ChevronLeft className="size-4 rtl:rotate-180" aria-hidden />
           </Button>
-          <span className="min-w-20 text-center text-sm font-medium">{period}</span>
-          <Button variant="outline" onClick={() => setPeriod((p) => shiftMonth(p, 1))}>
-            <ChevronRight className="size-4" />
+          <span className="min-w-24 text-center text-sm font-medium" aria-live="polite">{monthLabel(period)}</span>
+          <Button variant="outline" aria-label={translate("Next month")} onClick={() => setPeriod((p) => shiftMonth(p, 1))}>
+            <ChevronRight className="size-4 rtl:rotate-180" aria-hidden />
           </Button>
           <Button variant="outline" onClick={() => setEdit((e) => !e)}>
             {edit ? translate("Cancel") : data?.has_budget ? translate("Edit targets") : translate("Set targets")}
@@ -135,10 +150,11 @@ function BudgetVsActual() {
           </div>
         )}
         {data && (
-          <table className="w-full text-sm">
+          <div className="overflow-x-auto">
+          <table className="w-full min-w-[28rem] text-sm">
             <thead>
               <tr className="border-b border-zinc-200 text-start text-xs font-medium uppercase tracking-wider text-zinc-500">
-                <th className="py-2 pe-3">{translate("Metric")}</th>
+                <th className="py-2 pe-3 text-start">{translate("Metric")}</th>
                 <th className="py-2 pe-3 text-end">{translate("Actual (MTD)")}</th>
                 <th className="py-2 pe-3 text-end">{translate("Target")}</th>
                 <th className="py-2 pe-3 text-end">{translate("Variance")}</th>
@@ -148,7 +164,7 @@ function BudgetVsActual() {
             <tbody className="divide-y divide-zinc-100">
               {data.rows.map((r) => (
                 <tr key={r.key}>
-                  <td className="py-2.5 pe-3 font-medium">{translate(r.metric)}</td>
+                  <td className="py-2.5 pe-3 font-medium">{translate(METRIC_LABELS[r.key] ?? r.metric)}</td>
                   <td className="py-2.5 pe-3 text-end tabular-nums">
                     {fmt(r.key, r.actual)}
                   </td>
@@ -156,6 +172,7 @@ function BudgetVsActual() {
                     {edit ? (
                       <input
                         type="number"
+                        aria-label={translate("Target for {metric}", { metric: translate(METRIC_LABELS[r.key] ?? r.metric) })}
                         className="w-24 rounded-lg border border-zinc-300 px-2 py-1 text-end text-sm"
                         value={draft[r.key] ?? ""}
                         onChange={(e) =>
@@ -174,9 +191,9 @@ function BudgetVsActual() {
                       (r.variance >= 0 ? "text-emerald-600" : "text-rose-600")
                     }
                   >
-                    {r.target
+                    <bdi>{r.target
                       ? (r.variance >= 0 ? "+" : "") + fmt(r.key, r.variance)
-                      : "-"}
+                      : "-"}</bdi>
                   </td>
                   <td className="py-2.5 text-end">
                     {r.attainment !== null ? (
@@ -196,20 +213,26 @@ function BudgetVsActual() {
               ))}
             </tbody>
           </table>
+          </div>
         )}
         {data && (
           <div className="mt-3 space-y-1 text-xs text-zinc-500">
             <p>{translate("Actual counts room nights posted to folios - End of Day posts each night, so tonight counts after tonight's audit.")}{" "}
-              {(getLang() !== "en") ? translate("Posted room nights: {n}. Through {date}. Occupancy and RevPAR use {elapsed} of {total} elapsed days.", {
-                n: String(data.posted_nights ?? 0), date: String(data.posted_through ?? "-"), elapsed: String(data.days_elapsed), total: String(data.total_days),
-              }) : <>
-              {data.posted_nights ?? 0}{translate(" room night")}{(data.posted_nights ?? 0) === 1 ? "" : translate("s")}{translate(" posted")}{data.posted_through ? translate(" through {v0}", { v0: String(data.posted_through) }) : ""}{translate("; occupancy and RevPAR are over the ")}{data.days_elapsed}{translate(" of")}{" "}
-              {data.total_days}{translate(" days elapsed.")}</>}</p>
+              {data.posted_nights
+                ? tn(data.posted_nights, "{n} room night posted, through {date}.", "{n} room nights posted, through {date}.", {
+                    date: data.posted_through ? dayLabel(data.posted_through) : "-",
+                  })
+                : translate("No room nights posted this month yet.")}{" "}
+              {translate("Occupancy and RevPAR use {elapsed} of {total} days.", {
+                elapsed: data.days_elapsed, total: data.total_days,
+              })}
+            </p>
             {(data.unposted_nights ?? 0) > 0 && (
               <p className="text-amber-700">
-                {(getLang() !== "en") ? translate("Unposted sold room nights: {pending} ({total} on the books this month). End of Day includes them once those dates close.", {
-                  pending: String(data.unposted_nights), total: String(data.on_books_nights),
-                }) : <>{data.unposted_nights}{translate(" sold room night")}{data.unposted_nights === 1 ? translate(" isn't") : translate("s aren't")}{translate(" posted yet (")}{data.on_books_nights}{translate(" on the books this month so far). They count once End of Day runs for those dates.")}</>}</p>
+                {translate("Sold room nights not posted yet: {pending} of {total} on the books this month. They count once End of Day runs for those dates.", {
+                  pending: data.unposted_nights ?? 0, total: data.on_books_nights ?? 0,
+                })}
+              </p>
             )}
           </div>
         )}
@@ -221,7 +244,7 @@ function BudgetVsActual() {
           </div>
         )}
         {data && !data.has_budget && !edit && (
-          <p className="mt-3 text-xs text-zinc-400">{translate("No targets set for ")}{data.period}{translate(" yet - \"Set targets\" to track attainment.")}</p>
+          <p className="mt-3 text-xs text-zinc-500">{translate("No targets set for {month} yet. Choose Set targets to track attainment.", { month: monthLabel(data.period) })}</p>
         )}
       </CardContent>
     </Card>
@@ -230,12 +253,17 @@ function BudgetVsActual() {
 
 // ---------------------------------------------------------------------------
 
-const BY_OPTIONS: { key: string; label: string }[] = [
-  { key: "source", label: "By source" },
-  { key: "company", label: "By company" },
-  { key: "travel_agent", label: "By travel agent" },
-  { key: "channel", label: "By channel" },
+const BY_OPTIONS: { key: string; label: string; column: string }[] = [
+  { key: "source", label: "By source", column: "Source" },
+  { key: "company", label: "By company", column: "Company" },
+  { key: "travel_agent", label: "By travel agent", column: "Travel agent" },
+  { key: "channel", label: "By channel", column: "Channel" },
 ]
+
+/** A booking source as kamra.reports.contribution groups it. "PMS" is
+ *  what a booking imported from the previous system carries. */
+const sourceLabel = (label: string) =>
+  label === "PMS" ? translate("source|PMS") : translate(label)
 
 function Contribution() {
   useUILanguage()
@@ -246,23 +274,25 @@ function Contribution() {
   const [to, setTo] = useState(today)
   const [by, setBy] = useState("source")
   const [data, setData] = useState<Contrib | null>(null)
+  const [error, setError] = useState<string | null>(null)
 
   const load = useCallback(() => {
+    setError(null)
     call<Contrib>("kamra.reports.contribution", {
       property,
       from_date: from,
       to_date: to,
       by,
-    }).then(setData)
+    }).then(setData).catch((e) => setError(serverError(e)))
   }, [property, from, to, by])
   useEffect(load, [load])
 
   return (
     <Card>
-      <CardHeader>
-        <div>
+      <CardHeader className="flex-wrap gap-3">
+        <div className="min-w-48 flex-1">
           <CardTitle>{translate("Contribution analysis")}</CardTitle>
-          <p className="mt-0.5 text-xs text-zinc-400">{translate("Who brings the business - revenue and share by channel.")}</p>
+          <p className="mt-0.5 text-xs text-zinc-500">{translate("Who brings the business - revenue and share by channel.")}</p>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           <input
@@ -295,14 +325,23 @@ function Contribution() {
         </div>
       </CardHeader>
       <CardContent>
+        {error && (
+          <div className="mb-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
+            {translate(error)}
+          </div>
+        )}
+        {!data && !error && (
+          <p className="py-6 text-center text-sm text-zinc-500">{translate("Loading…")}</p>
+        )}
         {data && data.rows.length === 0 && (
-          <p className="py-6 text-center text-sm text-zinc-400">{translate("No bookings in this window.")}</p>
+          <p className="py-6 text-center text-sm text-zinc-500">{translate("No bookings in this window.")}</p>
         )}
         {data && data.rows.length > 0 && (
-          <table className="w-full text-sm">
+          <div className="overflow-x-auto">
+          <table className="w-full min-w-[34rem] text-sm">
             <thead>
               <tr className="border-b border-zinc-200 text-start text-xs font-medium uppercase tracking-wider text-zinc-500">
-                <th className="py-2 pe-3">{translate(BY_OPTIONS.find((o) => o.key === by)?.label.replace("By ", ""))}</th>
+                <th className="py-2 pe-3 text-start">{translate(BY_OPTIONS.find((o) => o.key === by)?.column ?? "Source")}</th>
                 <th className="py-2 pe-3 text-end">{translate("Bookings")}</th>
                 <th className="py-2 pe-3 text-end">{translate("Room nights")}</th>
                 <th className="py-2 pe-3 text-end">{translate("Revenue ")}{cur()}</th>
@@ -313,7 +352,7 @@ function Contribution() {
             <tbody className="divide-y divide-zinc-100">
               {data.rows.map((r) => (
                 <tr key={r.label}>
-                  <td className="py-2.5 pe-3 font-medium">{by === "source" || r.label === "Direct" ? translate(r.label) : r.label}</td>
+                  <td className="py-2.5 pe-3 font-medium">{by === "source" || r.label === "Direct" ? sourceLabel(r.label) : <bdi>{r.label}</bdi>}</td>
                   <td className="py-2.5 pe-3 text-end tabular-nums">{r.bookings}</td>
                   <td className="py-2.5 pe-3 text-end tabular-nums">{r.room_nights}</td>
                   <td className="py-2.5 pe-3 text-end tabular-nums">{inr(r.revenue)}</td>
@@ -345,6 +384,7 @@ function Contribution() {
               </tr>
             </tfoot>
           </table>
+          </div>
         )}
       </CardContent>
     </Card>

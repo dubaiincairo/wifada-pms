@@ -57,7 +57,7 @@ import {
 } from "../components/AgentGuide"
 import VoiceButton, { agentLang, voiceSupported, type VoiceHandle } from "../components/VoiceButton"
 import type { ShellContext } from "../AppShell"
-import { t as translate, useUILanguage } from "../lib/i18n"
+import { t as translate, useUILanguage, localName } from "../lib/i18n"
 
 const TOOL_LABEL: Record<string, string> = {
   availability: "Checked availability",
@@ -638,11 +638,20 @@ export default function Assistant() {
                   : "text-zinc-600 hover:bg-zinc-50",
               )}
             >
-              <span className="flex-1 truncate">{c.title || translate("Untitled")}</span>
+              {/* the title is the opening message, in whatever script it was
+                  typed: dir=auto keeps a Latin title's start, not its end */}
               <button
+                type="button"
+                className="min-w-0 flex-1 truncate text-start rtl:text-right"
+                dir="auto"
+              >
+                {c.title || translate("Untitled")}
+              </button>
+              <button
+                type="button"
                 onClick={(e) => removeConvo(c.name, e)}
                 aria-label={translate("Delete conversation")}
-                className="opacity-0 group-hover:opacity-100"
+                className="focus:opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
               >
                 <Trash2 className="size-3.5 text-zinc-400 hover:text-rose-500" />
               </button>
@@ -664,7 +673,11 @@ export default function Assistant() {
           <span className="truncate">
             {aiEnabled === false ? translate("Not set up") : translate("Acting as you")} ·{" "}
             <span className="font-medium text-zinc-700">
-              {chatProperty?.split("-")[0] ?? translate("your hotel")}
+              {chatProperty
+                ? localName(chatProperty) !== chatProperty
+                  ? localName(chatProperty)
+                  : chatProperty.split("-")[0]
+                : translate("your hotel")}
             </span>
           </span>
         </div>

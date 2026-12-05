@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { Link } from "react-router-dom"
-import { Mail, Plus, Printer, Trash2 } from "lucide-react"
+import { ArrowLeft, ArrowRight, Mail, Plus, Printer, Trash2, X } from "lucide-react"
 import { call, getCurrentProperty } from "../lib/api"
 import { Button } from "../components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card"
 import { cur, fmtAmount } from "../lib/money"
-import { useT, serverLang, t as translate } from "../lib/i18n"
+import { useT, serverLang, t as translate, localName, uiDateLocale } from "../lib/i18n"
 import { useAuth } from "../lib/auth"
 
 const VOID_REPORT_ROLES = ["Finance", "Hotel Admin", "System Manager", "Administrator"]
@@ -103,6 +103,47 @@ interface Flash {
 const inr = (n: number) =>
   fmtAmount(n)
 
+/** "2026-12-05" -> "5 Dec" / "5 ديسمبر" (with the year when asked) */
+const dayLabel = (iso: string, year = false) =>
+  iso
+    ? new Date(`${iso.slice(0, 10)}T00:00:00`).toLocaleDateString(uiDateLocale(undefined), {
+        day: "numeric", month: "short", ...(year ? { year: "numeric" } : {}),
+      })
+    : ""
+
+/** Filter operators kamra.custom_reports.OPS accepts, said in words. */
+const OP_LABELS: Record<string, string> = {
+  "=": "op|is",
+  "!=": "op|is not",
+  contains: "op|contains",
+  ">": "op|more than",
+  "<": "op|less than",
+  ">=": "op|at least",
+  "<=": "op|at most",
+}
+
+/** Weekdays the schedule stores ("Mon"), named in the screen's language. */
+const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+const weekdayName = (i: number) =>
+  // 2024-01-01 was a Monday
+  new Date(2024, 0, 1 + i).toLocaleDateString(uiDateLocale(undefined), { weekday: "long" })
+
+/** Report columns whose values are fixed words (statuses, sources, modes),
+ *  so they read in the screen's language; names people typed stay as typed. */
+const WORD_COLUMNS = new Set(["status", "source", "charge_type", "mode", "housekeeping_status",
+  "occupancy_status", "priority", "task_type", "order_type", "service_type", "condition",
+  "department", "action", "category"])
+
+function cellText(col: DatasetCol, v: unknown): string {
+  if (v == null || v === "") return ""
+  if (col.type === "date" && typeof v === "string" && /^\d{4}-\d{2}-\d{2}/.test(v)) return dayLabel(v, true)
+  if (typeof v === "string") {
+    if (col.id === "room_type") return localName(v)
+    if (WORD_COLUMNS.has(col.id)) return v === "PMS" ? translate("source|PMS") : translate(v)
+  }
+  return String(v)
+}
+
 function todayISO() {
   return new Date().toISOString().slice(0, 10)
 }
@@ -127,8 +168,8 @@ function Stat(props: { label: string; value: string; sub?: string }) {
   useT()
   return (
     <div className="rounded-xl border border-zinc-200 bg-white px-4 py-3">
-      <div className="text-xl font-semibold">{props.value}</div>
-      <div className="text-[10px] font-medium uppercase tracking-widest text-zinc-400">
+      <div className="text-xl font-semibold tabular-nums"><bdi>{props.value}</bdi></div>
+      <div className="text-[11px] font-medium uppercase tracking-wider text-zinc-500">
         {translate(props.label)}
       </div>
       {props.sub && <div className="mt-0.5 text-xs text-zinc-500">{translate(props.sub)}</div>}
@@ -522,16 +563,18 @@ export default function Reports({ initialTab = "saved" }: { initialTab?: Tab }) 
         </div>
       </div>
 
-      <div className="mb-4 flex gap-1 border-b border-zinc-200 print:hidden">
+      <div className="mb-4 flex gap-1 overflow-x-auto border-b border-zinc-200 print:hidden" role="tablist">
         {tabs.map((x) => (
           <button
             key={x.id}
             type="button"
+            role="tab"
+            aria-selected={tab === x.id}
             onClick={() => {
               if (x.id === "builder" && tab !== "builder") resetBuilder(activeDataset || undefined)
               setTab(x.id)
             }}
-            className={`px-3 py-2 text-sm font-medium ${
+            className={`shrink-0 whitespace-nowrap px-3 py-2.5 text-sm font-medium ${
               tab === x.id
                 ? "border-b-2 border-brand-600 text-brand-700"
                 : "text-zinc-500 hover:text-zinc-800"
@@ -550,8 +593,8 @@ export default function Reports({ initialTab = "saved" }: { initialTab?: Tab }) 
 
       {tab === "saved" && (
         <div>
-          <div className="mb-3 flex items-center justify-between">
-            <p className="text-sm text-zinc-500">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <p className="min-w-0 flex-1 text-sm text-zinc-500">
               {t("Build a report, save it, run it again, or have Wifada email it on a schedule.")}
             </p>
             <Button
@@ -560,7 +603,7 @@ export default function Reports({ initialTab = "saved" }: { initialTab?: Tab }) 
                 setTab("builder")
               }}
             >
-              <Plus className="size-4" aria-hidden /> {t("New report")}
+              <Plus className="size-4" aria-hidden /> <span className="whitespace-nowrap">{t("New report")}</span>
             </Button>
           </div>
           {loading ? (
@@ -586,14 +629,14 @@ export default function Reports({ initialTab = "saved" }: { initialTab?: Tab }) 
                 <tbody className="divide-y divide-zinc-100">
                   {saved.map((r) => (
                     <tr key={r.name}>
-                      <td className="px-3 py-2 font-medium">{r.title}</td>
+                      <td className="px-3 py-2 font-medium"><bdi>{r.title}</bdi></td>
                       <td className="px-3 py-2 text-zinc-600">{translate(r.dataset_label)}</td>
                       <td className="px-3 py-2 text-zinc-600">
                         {r.schedule_frequency === "Off"
                           ? t("Off")
                           : r.schedule_frequency === "After night audit"
                             ? t("After night audit")
-                            : `${translate(r.schedule_frequency)} · ${r.schedule_time}`}
+                            : <>{translate(r.schedule_frequency)} · <bdi>{r.schedule_time?.slice(0, 5)}</bdi></>}
                       </td>
                       <td className="px-3 py-2">{r.is_shared ? t("Yes") : t("No")}</td>
                       <td className="px-3 py-2">
@@ -610,6 +653,8 @@ export default function Reports({ initialTab = "saved" }: { initialTab?: Tab }) 
                             variant="outline"
                             className="px-2 py-1 text-xs"
                             disabled={busy}
+                            aria-label={t("Email now")}
+                            title={t("Email now")}
                             onClick={() => emailNow(r.name)}
                           >
                             <Mail className="size-3.5" aria-hidden />
@@ -619,6 +664,8 @@ export default function Reports({ initialTab = "saved" }: { initialTab?: Tab }) 
                               variant="outline"
                               className="px-2 py-1 text-xs"
                               disabled={busy}
+                              aria-label={t("Delete")}
+                              title={t("Delete")}
                               onClick={() => removeReport(r.name)}
                             >
                               <Trash2 className="size-3.5" aria-hidden />
@@ -775,9 +822,10 @@ export default function Reports({ initialTab = "saved" }: { initialTab?: Tab }) 
                 </legend>
                 <div className="mt-1 space-y-2">
                   {filters.map((f, i) => (
-                    <div key={i} className="flex gap-1">
+                    <div key={i} className="flex flex-wrap gap-1 sm:flex-nowrap">
                       <select
-                        className="w-1/3 rounded border border-zinc-300 px-1 py-1"
+                        className="min-w-0 flex-1 rounded border border-zinc-300 px-1 py-1.5 sm:w-1/3 sm:flex-none"
+                        aria-label={t("Field")}
                         value={f.field}
                         onChange={(e) => {
                           const next = [...filters]
@@ -793,7 +841,8 @@ export default function Reports({ initialTab = "saved" }: { initialTab?: Tab }) 
                         ))}
                       </select>
                       <select
-                        className="w-1/4 rounded border border-zinc-300 px-1 py-1"
+                        className="min-w-0 rounded border border-zinc-300 px-1 py-1.5 sm:w-1/4"
+                        aria-label={t("Condition")}
                         value={f.op}
                         onChange={(e) => {
                           const next = [...filters]
@@ -803,12 +852,13 @@ export default function Reports({ initialTab = "saved" }: { initialTab?: Tab }) 
                       >
                         {(activeDataset?.filter_ops || ["=", "contains"]).map((op) => (
                           <option key={op} value={op}>
-                            {op}
+                            {OP_LABELS[op] ? t(OP_LABELS[op]) : op}
                           </option>
                         ))}
                       </select>
                       <input
-                        className="flex-1 rounded border border-zinc-300 px-1 py-1"
+                        className="min-w-0 flex-1 rounded border border-zinc-300 px-1 py-1.5"
+                        aria-label={t("Value")}
                         value={f.value}
                         onChange={(e) => {
                           const next = [...filters]
@@ -818,10 +868,12 @@ export default function Reports({ initialTab = "saved" }: { initialTab?: Tab }) 
                       />
                       <button
                         type="button"
-                        className="px-1 text-zinc-400 hover:text-red-600"
+                        className="grid size-9 shrink-0 place-items-center rounded text-zinc-500 hover:bg-red-50 hover:text-red-600"
+                        aria-label={t("Remove filter")}
+                        title={t("Remove filter")}
                         onClick={() => setFilters(filters.filter((_, j) => j !== i))}
                       >
-                        ×
+                        <X className="size-4" aria-hidden />
                       </button>
                     </div>
                   ))}
@@ -876,6 +928,7 @@ export default function Reports({ initialTab = "saved" }: { initialTab?: Tab }) 
                   </p>
                   <select
                     className="w-full rounded border border-zinc-300 px-2 py-1.5"
+                    aria-label={t("Email schedule")}
                     value={scheduleFrequency}
                     onChange={(e) => setScheduleFrequency(e.target.value)}
                   >
@@ -889,6 +942,7 @@ export default function Reports({ initialTab = "saved" }: { initialTab?: Tab }) 
                     <>
                       {scheduleFrequency !== "After night audit" && <input
                         type="time"
+                        aria-label={t("Time")}
                         className="w-full rounded border border-zinc-300 px-2 py-1.5"
                         value={scheduleTime}
                         onChange={(e) => setScheduleTime(e.target.value)}
@@ -896,18 +950,22 @@ export default function Reports({ initialTab = "saved" }: { initialTab?: Tab }) 
                       {scheduleFrequency === "Weekly" && (
                         <select
                           className="w-full rounded border border-zinc-300 px-2 py-1.5"
+                          aria-label={t("Day")}
                           value={scheduleWeekday}
                           onChange={(e) => setScheduleWeekday(e.target.value)}
                         >
-                          {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
+                          {WEEKDAYS.map((d, i) => (
                             <option key={d} value={d}>
-                              {translate(d)}
+                              {weekdayName(i)}
                             </option>
                           ))}
                         </select>
                       )}
                       <input
+                        inputMode="email"
+                        dir="ltr"
                         className="w-full rounded border border-zinc-300 px-2 py-1.5"
+                        aria-label={t("Recipients (comma-separated emails)")}
                         placeholder={t("Recipients (comma-separated emails)")}
                         value={recipients}
                         onChange={(e) => setRecipients(e.target.value)}
@@ -941,7 +999,7 @@ export default function Reports({ initialTab = "saved" }: { initialTab?: Tab }) 
             <CardHeader>
               <CardTitle>
                 {preview
-                  ? `${preview.title} · ${preview.row_count} ${t("rows")}`
+                  ? <><bdi>{preview.title}</bdi> · {t("Rows: {n}", { n: preview.row_count })}</>
                   : t("Preview")}
               </CardTitle>
             </CardHeader>
@@ -955,7 +1013,7 @@ export default function Reports({ initialTab = "saved" }: { initialTab?: Tab }) 
                     setSummary(null)
                   }}
                 >
-                  ← {t("Back to summary")}
+                  <ArrowLeft className="size-3.5 rtl:rotate-180" aria-hidden /> {t("Back to summary")}
                 </Button>
               )}
               {preview && groupBy && !summary && (
@@ -973,7 +1031,7 @@ export default function Reports({ initialTab = "saved" }: { initialTab?: Tab }) 
                   <thead>
                     <tr className="border-b border-zinc-200 text-start text-xs uppercase tracking-wider text-zinc-500">
                       {preview.columns.map((c) => (
-                        <th key={c.id} className="px-2 py-1.5 whitespace-nowrap">
+                        <th key={c.id} className={"px-2 py-1.5 whitespace-nowrap " + (c.type === "number" ? "text-end" : "text-start")}>
                           {translate(c.label)}
                         </th>
                       ))}
@@ -992,8 +1050,8 @@ export default function Reports({ initialTab = "saved" }: { initialTab?: Tab }) 
                         className={drill ? "cursor-pointer hover:bg-zinc-50" : undefined}
                       >
                         {preview.columns.map((c) => (
-                          <td key={c.id} className="px-2 py-1.5 whitespace-nowrap">
-                            {row[c.id] == null ? "" : String(row[c.id])}
+                          <td key={c.id} className={"px-2 py-1.5 whitespace-nowrap " + (c.type === "number" ? "text-end tabular-nums" : "")}>
+                            <bdi>{cellText(c, row[c.id])}</bdi>
                           </td>
                         ))}
                       </tr>
@@ -1038,26 +1096,34 @@ function FlashPanel(props: {
   if (!d) return <p className="py-10 text-center text-zinc-400">{t("Loading…")}</p>
   const todayData = d.today
   const ranged = d.from_date !== d.date
+  // Room revenue, ADR and RevPAR come from room nights End of Day posted;
+  // occupancy counts rooms in house. Rooms in house with nothing posted
+  // means the audit has not run for these dates yet.
+  const unposted = !!todayData && !todayData.rooms_sold && todayData.rooms_occupied > 0
+  const first = d.trend[0]?.date
+  const last = d.trend[d.trend.length - 1]?.date
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap justify-end gap-2 print:hidden">
-        <input
-          type="date"
-          aria-label={t("From")}
-          className="min-w-0 flex-1 rounded-lg border border-zinc-300 bg-white px-2 py-1.5 text-sm sm:flex-none"
-          value={from || date}
-          max={date}
-          onChange={(e) => setFrom(e.target.value === date ? "" : e.target.value)}
-        />
-        <span className="self-center text-sm text-zinc-400">→</span>
-        <input
-          type="date"
-          aria-label={t("Report date")}
-          className="min-w-0 flex-1 rounded-lg border border-zinc-300 bg-white px-2 py-1.5 text-sm sm:flex-none"
-          value={date}
-          onChange={(e) => e.target.value && setDate(e.target.value)}
-        />
+      <div className="mb-4 flex flex-wrap items-end justify-end gap-2 print:hidden">
+        <div className="grid min-w-0 flex-1 grid-cols-[1fr_auto_1fr] items-center gap-2 sm:flex-none">
+          <input
+            type="date"
+            aria-label={t("From")}
+            className="w-full min-w-[9.5rem] rounded-lg border border-zinc-300 bg-white px-2 py-1.5 text-sm"
+            value={from || date}
+            max={date}
+            onChange={(e) => setFrom(e.target.value === date ? "" : e.target.value)}
+          />
+          <ArrowRight className="size-4 text-zinc-500 rtl:rotate-180" aria-label={t("to")} />
+          <input
+            type="date"
+            aria-label={t("Report date")}
+            className="w-full min-w-[9.5rem] rounded-lg border border-zinc-300 bg-white px-2 py-1.5 text-sm"
+            value={date}
+            onChange={(e) => e.target.value && setDate(e.target.value)}
+          />
+        </div>
         <Button variant="outline" onClick={() => window.print()}>
           <Printer className="size-4" aria-hidden /> {t("Print")}
         </Button>
@@ -1078,7 +1144,7 @@ function FlashPanel(props: {
         <Stat
           label={t("RevPAX")}
           value={`${cur()}${inr(todayData?.revpax ?? 0)}`}
-          sub={t("total spend / guest · {pax} pax", { pax: todayData?.pax ?? 0 })}
+          sub={t("total spend per guest · guests: {pax}", { pax: todayData?.pax ?? 0 })}
         />
         <Stat
           label={ranged ? t("Revenue") : t("Revenue (day)")}
@@ -1091,16 +1157,26 @@ function FlashPanel(props: {
           })}
         />
       </div>
+      {unposted && (
+        <p className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900" role="status">
+          {t("Rooms are in house but no room nights are posted for this date yet, so room revenue, ADR and RevPAR show 0. End of Day posts each night's room charge; run it to close the date.")}{" "}
+          <Link to="/end-of-day" className="font-medium underline">{t("Open End of Day")}</Link>
+        </p>
+      )}
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader>
-            <CardTitle>{ranged ? `${d.from_date} → ${d.date}` : t("Last 14 days")}</CardTitle>
+            <CardTitle>
+              {first && last
+                ? t("{from} to {to}", { from: dayLabel(first), to: dayLabel(last, true) })
+                : t("Last 14 days")}
+            </CardTitle>
           </CardHeader>
           <CardContent className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-zinc-200 text-start text-xs uppercase tracking-wider text-zinc-500">
-                  <th className="py-1.5 pe-3">{t("Date")}</th>
+                  <th className="py-1.5 pe-3 text-start">{t("Date")}</th>
                   <th className="py-1.5 pe-3 text-end">{t("Occ %")}</th>
                   <th className="py-1.5 pe-3 text-end">{t("ADR {cur}", { cur: cur() })}</th>
                   <th className="py-1.5 pe-3 text-end">{t("RevPAR {cur}", { cur: cur() })}</th>
@@ -1110,11 +1186,11 @@ function FlashPanel(props: {
               <tbody className="divide-y divide-zinc-100">
                 {d.trend.map((r) => (
                   <tr key={r.date}>
-                    <td className="py-1.5 pe-3 text-zinc-500">{r.date}</td>
-                    <td className="py-1.5 pe-3 text-end">{r.occupancy_pct}</td>
-                    <td className="py-1.5 pe-3 text-end">{inr(r.adr)}</td>
-                    <td className="py-1.5 pe-3 text-end">{inr(r.revpar)}</td>
-                    <td className="py-1.5 text-end">
+                    <td className="whitespace-nowrap py-1.5 pe-3 text-zinc-500">{dayLabel(r.date)}</td>
+                    <td className="py-1.5 pe-3 text-end tabular-nums">{r.occupancy_pct}%</td>
+                    <td className="py-1.5 pe-3 text-end tabular-nums">{inr(r.adr)}</td>
+                    <td className="py-1.5 pe-3 text-end tabular-nums">{inr(r.revpar)}</td>
+                    <td className="py-1.5 text-end tabular-nums">
                       {inr(r.total_revenue)}
                     </td>
                   </tr>
@@ -1128,23 +1204,18 @@ function FlashPanel(props: {
             <CardHeader>
               <CardTitle>{t("Movement")}</CardTitle>
             </CardHeader>
-            <CardContent className="grid grid-cols-2 gap-2 text-sm">
-              <div>
-                {t("Arrivals")}{" "}
-                <span className="float-right font-medium">{d.movement.arrivals}</span>
-              </div>
-              <div>
-                {t("Departures")}{" "}
-                <span className="float-right font-medium">{d.movement.departures}</span>
-              </div>
-              <div>
-                {t("In-house")}{" "}
-                <span className="float-right font-medium">{d.movement.in_house}</span>
-              </div>
-              <div>
-                {t("No-shows")}{" "}
-                <span className="float-right font-medium">{d.movement.no_shows}</span>
-              </div>
+            <CardContent className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
+              {([
+                ["Arrivals", d.movement.arrivals],
+                ["Departures", d.movement.departures],
+                ["In-house", d.movement.in_house],
+                ["No-shows", d.movement.no_shows],
+              ] as const).map(([k, v]) => (
+                <div key={k} className="flex justify-between gap-2">
+                  <span>{t(k)}</span>
+                  <span className="font-medium tabular-nums">{v}</span>
+                </div>
+              ))}
             </CardContent>
           </Card>
           <Card>
@@ -1160,7 +1231,7 @@ function FlashPanel(props: {
                   <span>
                     {translate(m.mode)} · {m.txns}
                   </span>
-                  <span>
+                  <span className="tabular-nums">
                     {cur()}
                     {inr(m.total)}
                   </span>

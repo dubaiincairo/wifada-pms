@@ -26,7 +26,8 @@ type Row = {
 
 export default function CashierSessions() {
   useUILanguage()
-  const [rows, setRows] = useState<Row[]>([])
+  // null until the first answer: an empty list means "none", not "loading"
+  const [rows, setRows] = useState<Row[] | null>(null)
   const [date, setDate] = useState("")
   const [err, setErr] = useState<string | null>(null)
 
@@ -40,8 +41,10 @@ export default function CashierSessions() {
         },
       )
       setRows(out.sessions)
+      setErr(null)
       if (!date) setDate(out.business_date)
     } catch (e) {
+      setRows([])
       setErr(serverError(e))
     }
   }, [date])
@@ -69,6 +72,7 @@ export default function CashierSessions() {
             <input
               type="date"
               className="rounded-lg border border-zinc-300 px-2 py-1.5"
+              aria-label={translate("Business date")}
               value={date}
               onChange={(e) => setDate(e.target.value)}
             />
@@ -78,25 +82,28 @@ export default function CashierSessions() {
       {err ? (
         <p className="text-sm text-rose-600">{translate(err)}</p>
       ) : null}
-      <div className="overflow-x-auto rounded-xl border border-zinc-200 bg-white">
-        <table className="w-full table-fixed text-start text-sm">
+      <div className="overflow-x-auto rounded-xl border border-zinc-200 bg-white" tabIndex={0} role="region" aria-label={translate("Sessions")}>
+        <table className="w-full min-w-[44rem] table-fixed text-start text-sm">
           <thead className="border-b border-zinc-100 text-xs uppercase tracking-wide text-zinc-400">
             <tr>
               <th className="w-[28%] px-3 py-2">{translate("Cashier")}</th>
               <th className="w-[12%] px-3 py-2">{translate("Status")}</th>
-              <th className="px-3 py-2">{translate("Float")}</th>
-              <th className="px-3 py-2">{translate("Cash")}</th>
-              <th className="px-3 py-2">{translate("Expected")}</th>
-              <th className="px-3 py-2">{translate("Counted")}</th>
-              <th className="px-3 py-2">{translate("Variance")}</th>
+              <th className="px-3 py-2 text-end">{translate("Float")}</th>
+              <th className="px-3 py-2 text-end">{translate("Cash")}</th>
+              <th className="px-3 py-2 text-end">{translate("Expected")}</th>
+              <th className="px-3 py-2 text-end">{translate("Counted")}</th>
+              <th className="px-3 py-2 text-end">{translate("Variance")}</th>
             </tr>
           </thead>
           <tbody>
-            {rows.map((r) => (
+            {rows === null ? (
+              <tr><td colSpan={7} className="px-3 py-10 text-center text-zinc-400">{translate("Loading…")}</td></tr>
+            ) : null}
+            {(rows ?? []).map((r) => (
               <tr key={r.name} className="border-t border-zinc-50">
                 <td className="px-3 py-2">
                   <Link
-                    to={`/cashier/shift-report?session=${r.name}`}
+                    to={`/cashier/shift-report?session=${encodeURIComponent(r.name)}`}
                     className="font-medium text-brand-700 hover:underline"
                   >
                     {r.cashier_id || r.user}
@@ -108,14 +115,17 @@ export default function CashierSessions() {
                     {translate(r.status)}
                   </Badge>
                 </td>
-                <td className="px-3 py-2 tabular-nums">{inr(r.opening_float)}</td>
-                <td className="px-3 py-2 tabular-nums">{inr(r.system_cash)}</td>
-                <td className="px-3 py-2 tabular-nums">{inr(r.expected_cash)}</td>
-                <td className="px-3 py-2 tabular-nums">{inr(r.counted_cash)}</td>
-                <td className="px-3 py-2 tabular-nums">{inr(r.variance)}</td>
+                <td className="px-3 py-2 text-end tabular-nums">{inr(r.opening_float)}</td>
+                <td className="px-3 py-2 text-end tabular-nums">{inr(r.system_cash)}</td>
+                <td className="px-3 py-2 text-end tabular-nums">{inr(r.expected_cash)}</td>
+                {/* an open till has not been counted yet: no count, no variance */}
+                <td className="px-3 py-2 text-end tabular-nums">{r.status === "Open" ? "-" : inr(r.counted_cash)}</td>
+                <td className={`px-3 py-2 text-end tabular-nums ${r.status !== "Open" && Math.abs(Number(r.variance)) >= 0.01 ? "font-medium text-rose-700" : ""}`}>
+                  {r.status === "Open" ? "-" : inr(r.variance)}
+                </td>
               </tr>
             ))}
-            {!rows.length ? (
+            {rows !== null && !rows.length && !err ? (
               <tr>
                 <td colSpan={7} className="px-3 py-10 text-center text-zinc-400">{translate("No sessions for this date.")}{" "}
                   <Link to="/cashier" className="text-brand-700 hover:underline">{translate("Open a till")}</Link>{" "}{translate("to start.")}</td>

@@ -6,7 +6,7 @@ import { Link } from "react-router-dom"
 import { Printer } from "lucide-react"
 import { call, getCurrentProperty } from "../lib/api"
 import { useAuth } from "../lib/auth"
-import { useT, t as translate } from "../lib/i18n"
+import { useT, t as translate, localName } from "../lib/i18n"
 import { serverError } from "../lib/resource"
 import { Button } from "../components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card"
@@ -97,7 +97,7 @@ export default function KitchenPrinters() {
   }, [load, property])
 
   const outletName = (o: string) =>
-    outlets.find((x) => x.name === o)?.outlet_name || o
+    localName(outlets.find((x) => x.name === o)?.outlet_name || o)
   const has = (o: string, st: string) =>
     !!form?.routes.some((r) => r.outlet === o && r.prep_station === st)
 
@@ -140,6 +140,7 @@ export default function KitchenPrinters() {
 
   async function remove(p: KitchenPrinter) {
     if (!canEdit) return
+    if (!window.confirm(t("Delete {name}?", { name: localName(p.printer_name) }))) return
     setErr(null)
     try {
       await call("kamra.printing.delete_printer", { name: p.name })
@@ -158,7 +159,7 @@ export default function KitchenPrinters() {
       setNote(
         p.connection === "Print station"
           ? t("Test page sent. It prints on the kitchen screen set to print for {printer}.", {
-              printer: p.printer_name,
+              printer: localName(p.printer_name),
             })
           : t("Test page sent to {ip}.", { ip: p.ip_address || "" }),
       )
@@ -260,12 +261,12 @@ export default function KitchenPrinters() {
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 text-sm font-semibold text-zinc-900">
                       <span className={`size-2 shrink-0 rounded-full ${st.tone}`} title={translate(st.text)} />
-                      {p.printer_name}
+                      {localName(p.printer_name)}
                       <span className="text-xs font-normal text-zinc-400">
                         {p.connection === "Direct IP"
-                          ? `${p.ip_address}:${p.port || 9100}`
+                          ? <bdi dir="ltr">{`${p.ip_address}:${p.port || 9100}`}</bdi>
                           : t("Print station")}{" "}
-                        · {p.paper_width}
+                        · {t(p.paper_width)}
                         {p.copies > 1 ? ` · ×${p.copies}` : ""}
                       </span>
                     </div>
@@ -274,7 +275,7 @@ export default function KitchenPrinters() {
                         ? p.routes
                             .map(
                               (r) =>
-                                `${outletName(r.outlet)} · ${r.prep_station || t("all stations")}`,
+                                `${outletName(r.outlet)} · ${r.prep_station ? t(r.prep_station) : t("all stations")}`,
                             )
                             .join(", ")
                         : t("Prints nothing yet - choose outlets and stations.")}
@@ -368,6 +369,8 @@ export default function KitchenPrinters() {
                       <span className="mb-1 block font-medium text-zinc-700">{t("IP address")}</span>
                       <input
                         className={inputCls}
+                        dir="ltr"
+                        inputMode="decimal"
                         value={form.ip_address || ""}
                         placeholder="192.168.1.50"
                         onChange={(e) => setForm({ ...form, ip_address: e.target.value })}
@@ -393,8 +396,8 @@ export default function KitchenPrinters() {
                     value={form.paper_width}
                     onChange={(e) => setForm({ ...form, paper_width: e.target.value })}
                   >
-                    <option>80 mm</option>
-                    <option>58 mm</option>
+                    <option value="80 mm">{t("80 mm")}</option>
+                    <option value="58 mm">{t("58 mm")}</option>
                   </select>
                 </label>
                 <label className="block text-sm">
@@ -427,7 +430,7 @@ export default function KitchenPrinters() {
                       .filter((p) => p.name !== form.name)
                       .map((p) => (
                         <option key={p.name} value={p.name}>
-                          {p.printer_name}
+                          {localName(p.printer_name)}
                         </option>
                       ))}
                   </select>
@@ -501,13 +504,13 @@ export default function KitchenPrinters() {
                       <tbody>
                         {outlets.map((o) => (
                           <tr key={o.name} className="border-t border-zinc-100">
-                            <td className="py-1.5 pe-2">{o.outlet_name}</td>
+                            <td className="py-1.5 pe-2">{localName(o.outlet_name)}</td>
                             <td className="px-2 text-center">
                               <input
                                 type="checkbox"
                                 checked={has(o.name, "")}
                                 onChange={() => toggle(o.name, "")}
-                                aria-label={(`${o.outlet_name} - ${t("All stations")}`)}
+                                aria-label={`${localName(o.outlet_name)} - ${t("All stations")}`}
                               />
                             </td>
                             {STATIONS.map((st) => (
@@ -517,7 +520,7 @@ export default function KitchenPrinters() {
                                   checked={has(o.name, "") || has(o.name, st)}
                                   disabled={has(o.name, "")}
                                   onChange={() => toggle(o.name, st)}
-                                  aria-label={translate(`${o.outlet_name} - ${st}`)}
+                                  aria-label={`${localName(o.outlet_name)} - ${t(st)}`}
                                 />
                               </td>
                             ))}

@@ -30,6 +30,14 @@ export const fmtDay = (d: unknown) =>
       })
     : "-"
 
+/** "2026-12-04 21:09:33" as "04 Dec 2026, 21:09" in the screen's language. */
+const fmtStamp = (d: unknown) =>
+  d
+    ? new Date(String(d).replace(" ", "T").slice(0, 19)).toLocaleString(uiDateLocale(moneyLocale()), {
+        day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false,
+      })
+    : "-"
+
 /** Inside an audit pack report every table offers CSV, named after the
  *  report and its business date. */
 const PackExport = createContext<string | null>(null)
@@ -66,6 +74,10 @@ export function DataTable({
     if (v === null || v === undefined || v === "") return "-"
     if (c.kind === "money") return money(v)
     if (c.kind === "date") return <span className="whitespace-nowrap">{fmtDay(v)}</span>
+    // fixed words from the server (payment modes, statuses, transaction code
+    // names) and the hotel's own names, in the pack's language
+    if (NAMED_KEYS.has(c.key)) return localName(String(v))
+    if (WORD_KEYS.has(c.key)) return t(String(v))
     return String(v)
   }
   const right = (c: Col) => (c.kind === "money" || c.kind === "num" ? "text-end tabular-nums" : "")
@@ -141,6 +153,12 @@ export function DataTable({
     </div>
   )
 }
+
+const NAMED_KEYS = new Set(["room_type", "rate_plan"])
+const WORD_KEYS = new Set([
+  "mode", "status", "description", "source", "outcome", "default", "folio_type", "state", "payment_mode",
+  "kind", "charge_type", "category",
+])
 
 const sum = (rows: any[], key: string) =>
   rows.reduce((a, r) => a + Number(r?.[key] ?? 0), 0)
@@ -309,7 +327,7 @@ function CashierSummary({ p }: { p: Pack }) {
       rows={rows}
       empty={translate("No cashier sessions on this business date.")}
       total={{
-        cashier_id: "Total",
+        cashier_id: translate("Total"),
         cash: money(sum(rows, "cash")),
         card: money(sum(rows, "card")),
         upi: money(sum(rows, "upi")),
@@ -338,7 +356,7 @@ function GuestLedger({ p }: { p: Pack }) {
       ]}
       rows={rows}
       empty={translate("No guests in house.")}
-      total={{ room: "Total", balance: money(sum(rows, "balance")) }}
+      total={{ room: translate("Total"), balance: money(sum(rows, "balance")) }}
     />
   )
 }
@@ -378,7 +396,7 @@ function CityLedger({ p }: { p: Pack }) {
       }
       rows={rows}
       empty={translate("No city ledger accounts.")}
-      total={{ company: "Total", open_balance: money(sum(rows, "open_balance")) }}
+      total={{ company: translate("Total"), open_balance: money(sum(rows, "open_balance")) }}
     />
   )
 }
@@ -398,7 +416,7 @@ function DepositLedger({ p }: { p: Pack }) {
       ]}
       rows={d.items || []}
       empty={translate("No deposits held.")}
-      total={{ reservation: "Total", balance: money(d.total) }}
+      total={{ reservation: translate("Total"), balance: money(d.total) }}
     />
   )
 }
@@ -411,7 +429,7 @@ function TrialBalance({ p }: { p: Pack }) {
     <div>
       <DataTable
         cols={[
-          { key: "ledger", label: "Ledger" },
+          { key: "ledger", label: "Ledger", render: (r) => t(`${r.ledger} ledger`) },
           { key: "debit", label: "Debit", kind: "money" },
           { key: "credit", label: "Credit", kind: "money" },
           { key: "balance", label: "Balance", kind: "money" },
@@ -602,7 +620,7 @@ function Exceptions({ p }: { p: Pack }) {
             label: "Acknowledged",
             render: (r) =>
               r.acknowledgement
-                ? `${r.acknowledgement.by_name || r.acknowledgement.by} · ${String(r.acknowledgement.at).slice(0, 16)} · ${r.acknowledgement.note}`
+                ? `${r.acknowledgement.by_name || r.acknowledgement.by} · ${fmtStamp(r.acknowledgement.at)} · ${r.acknowledgement.note}`
                 : r.exception
                   ? t("Not acknowledged")
                   : "-",
@@ -706,7 +724,7 @@ function ReportSheet({ p, report, first }: { p: Pack; report: (typeof REPORTS)[n
         </div>
         <div className="text-end text-xs text-zinc-500">
           <div>{t("Business date {d}", { d: fmtDay(p.business_date) })}</div>
-          <div>{t("Printed from the audit pack of {when}", { when: String(p.generated_at || "").slice(0, 16) })}</div>
+          <div>{t("Printed from the audit pack of {when}", { when: fmtStamp(p.generated_at) })}</div>
         </div>
       </div>
       <PackExport.Provider value={`${report.key}-${String(p.business_date || "").slice(0, 10)}`}>
@@ -752,12 +770,12 @@ export function AuditPackView({ audit, embedded = false }: { audit: string; embe
     }
   }
 
-  if (err) return <p className="text-sm text-rose-600">{err}</p>
+  if (err) return <p className="text-sm text-rose-600">{translate(err)}</p>
   if (!data) return <p className="text-sm text-zinc-400">{t("Loading the audit pack…")}</p>
   if (!data.has_pack || !data.pack)
     return (
       <Card className="space-y-3 p-5 text-sm text-zinc-600">
-        <p>{data.message || t("No audit pack was saved for this run.")}</p>
+        <p>{data.message ? translate(data.message) : t("No audit pack was saved for this run.")}</p>
         {data.can_rebuild !== false && (
           <Button disabled={busy} onClick={rebuild}>
             {busy ? t("Building…") : t("Rebuild pack to print")}
@@ -836,7 +854,7 @@ export default function AuditPackScreen() {
     <div className="space-y-4">
       <div className="flex items-center justify-between print:hidden">
         <Link to="/end-of-day" className="inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-800">
-          <ArrowLeft className="size-4" aria-hidden />
+          <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden />
           {t("Night Audit")}
         </Link>
         <span className="text-xs text-zinc-400">{audit}</span>

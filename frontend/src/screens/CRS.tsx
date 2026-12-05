@@ -10,7 +10,8 @@ import { Button } from "../components/ui/button"
 import { Sheet } from "../components/ui/sheet"
 import { useLocale } from "../lib/money"
 import { amt, deskFirst, mixedCurrency, moneyOf, tripMoney } from "../lib/tripMoney"
-import { useT, t as translate, localName } from "../lib/i18n"
+import { useT, t as translate, localName, uiDateLocale } from "../lib/i18n"
+import { getLang } from "../lib/dir"
 import { useCashierAuth } from "../lib/cashierAuth"
 import { shiftDate } from "../lib/stay"
 
@@ -125,6 +126,23 @@ const statusLabel = (s: string) => ({
   Booked: translate("Booked"), "In stay": translate("In stay"),
   Completed: translate("Completed"), Cancelled: translate("Cancelled"),
 }[s] ?? translate(s))
+
+/** "2026-12-05" as "5 Dec" (Arabic month names on an Arabic screen). */
+const fmtD = (d?: string | null) =>
+  d ? new Date(d + "T00:00:00").toLocaleDateString(uiDateLocale(undefined), { day: "numeric", month: "short" }) : ""
+
+/** A stay's dates. A dash reads the same either way; an arrow would point
+ *  back at the arrival date on an Arabic screen. */
+const span = (a?: string | null, b?: string | null) => `${fmtD(a)} - ${fmtD(b)}`
+
+/** Hotels in trip order, isolated so a Latin hotel name cannot flip the
+ *  arrows, which point the reading way. */
+const chain = (names: string[]) =>
+  names.map((n) => `\u2068${n}\u2069`).join(getLang() === "ar" ? " ← " : " → ")
+
+/** A room's record name is "<hotel>-<number>"; the desk reads the number. */
+const roomNo = (room: string, property?: string) =>
+  property && room.startsWith(property + "-") ? room.slice(property.length + 1) : room.split("-").pop() ?? room
 
 /** Open a leg in Reservations at its own property (deposit, dates, cancel). */
 function openLeg(property: string, reservation: string) {
@@ -245,7 +263,7 @@ export default function CRS() {
         children,
         source: "Manual",
       })
-      setDone(t("Booked {ref} at {property}.", { ref: r.reservation, property: booking.property_name }))
+      setDone(t("Booked {ref} at {property}.", { ref: r.reservation, property: localName(booking.property_name) }))
       setData(null)
     } catch (e) {
       setError(serverError(e))
@@ -320,7 +338,7 @@ export default function CRS() {
                   <li key={i} className="flex flex-wrap items-center gap-2 rounded-lg bg-zinc-50 px-3 py-2 text-sm">
                     <span className="flex size-5 items-center justify-center rounded-full bg-brand-600 text-[11px] font-semibold text-white">{i + 1}</span>
                     <span className="font-medium">{localName(leg.property_name)}</span>
-                    <span className="text-zinc-500">{localName(leg.room_type_name)} · {leg.check_in_date} → {leg.check_out_date}</span>
+                    <span className="text-zinc-500">{localName(leg.room_type_name)} · {span(leg.check_in_date, leg.check_out_date)}</span>
                     {q && q.available < 1 && <Badge tone="rose">{t("No room free")}</Badge>}
                     <span className="ms-auto font-medium">{q ? amt(q.amount_after_tax, moneyOf(q), newTripMixed) : "…"}</span>
                     <Button variant="ghost" aria-label={t("Remove stay")}
@@ -444,10 +462,10 @@ export default function CRS() {
               <button key={r.name} onClick={() => setOpenTrip(r.name)}
                 className="flex w-full flex-wrap items-center gap-2 py-2.5 text-start text-sm hover:bg-zinc-50">
                 <span className="font-mono text-xs text-zinc-500">{r.name}</span>
-                <span className="font-medium text-zinc-800">{r.guest_name}</span>
+                <span className="font-medium text-zinc-800"><bdi>{r.guest_name}</bdi></span>
                 <span className="text-xs text-zinc-500">
-                  {r.legs.map((l) => l.property).join(" → ")}
-                  {r.legs.length > 0 && ` · ${r.legs[0].check_in_date} → ${r.legs[r.legs.length - 1].check_out_date}`}
+                  {chain(r.legs.map((l) => String(localName(l.property))))}
+                  {r.legs.length > 0 && ` · ${span(r.legs[0].check_in_date, r.legs[r.legs.length - 1].check_out_date)}`}
                 </span>
                 <Badge className="ms-auto" tone={STATUS_TONE[r.status] ?? "zinc"}>{statusLabel(r.status)}</Badge>
               </button>
@@ -462,8 +480,8 @@ export default function CRS() {
 
       {booking && (
         <Sheet
-          title={t("Book {type}", { type: booking.rt.room_type_name })}
-          description={(`${localName(booking.property_name)} · ${checkIn} → ${checkOut} · ${amt(booking.rt.total, booking.money)} ${t("total")}`)}
+          title={t("Book {type}", { type: localName(booking.rt.room_type_name) })}
+          description={(`${localName(booking.property_name)} · ${span(checkIn, checkOut)} · ${amt(booking.rt.total, booking.money)} ${t("total")}`)}
           onClose={() => setBooking(null)}
           footer={
             <div className="flex justify-end gap-2">
@@ -564,7 +582,7 @@ function TripSheet({ name, onClose, onChanged }: { name: string; onClose: () => 
   const cancellable = d?.legs.some((l) => l.status === "Confirmed")
   return (
     <Sheet wide title={t("Trip {ref}", { ref: name })}
-      description={d ? `${d.guest_name}${d.check_in_date ? ` · ${d.check_in_date} → ${d.check_out_date}` : ""}` : undefined}
+      description={d ? `${d.guest_name}${d.check_in_date ? ` · ${span(d.check_in_date, d.check_out_date)}` : ""}` : undefined}
       onClose={onClose}
       footer={
         <div className="flex flex-wrap justify-end gap-2">
@@ -615,8 +633,8 @@ function TripSheet({ name, onClose, onChanged }: { name: string; onClose: () => 
                   <Badge className="ms-auto" tone={STATUS_TONE[l.status] ?? "zinc"}>{statusLabel(l.status)}</Badge>
                 </div>
                 <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-zinc-600">
-                  <span>{l.check_in_date} → {l.check_out_date}</span>
-                  <span>{localName(l.room_type_name)}{l.room ? ` · ${l.room}` : ""}</span>
+                  <span>{span(l.check_in_date, l.check_out_date)}</span>
+                  <span>{localName(l.room_type_name)}{l.room ? ` · ${t("Room {n}", { n: roomNo(l.room, l.property) })}` : ""}</span>
                   <span>{amt(l.amount_after_tax, moneyOf(l), mixed)}</span>
                   {l.advance_paid > 0 && <span>{t("Paid {amount}", { amount: amt(l.advance_paid, moneyOf(l), mixed) })}</span>}
                   {l.deposit_due > 0 && <span className="text-amber-700">{t("Advance due {amount} ({pct}%)", { amount: amt(l.deposit_due, moneyOf(l), mixed), pct: String(l.advance_percent) })}</span>}
@@ -649,7 +667,7 @@ function TripSheet({ name, onClose, onChanged }: { name: string; onClose: () => 
                   </p>
                   {adv.plan.legs.map((l) => (
                     <div key={l.reservation} className="flex justify-between gap-2">
-                      <span>{localName(l.property_name)} · {l.check_in_date} · {t("due {amount} ({pct}%)", {
+                      <span>{localName(l.property_name)} · {fmtD(l.check_in_date)} · {t("due {amount} ({pct}%)", {
                         amount: amt(l.advance_due, moneyOf(adv.plan!), mixed), pct: String(l.advance_percent) })}</span>
                       <span className="font-medium">{amt(l.share, moneyOf(adv.plan!), mixed)}</span>
                     </div>

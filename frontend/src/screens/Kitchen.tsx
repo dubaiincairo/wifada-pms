@@ -11,7 +11,7 @@ import { Button } from "../components/ui/button"
 import { cn } from "../lib/utils"
 import { cur } from "../lib/money"
 import { useFloorFullscreen } from "../lib/kiosk"
-import { useT, t as translate, uiDateLocale } from "../lib/i18n"
+import { useT, t as translate, uiDateLocale, localName } from "../lib/i18n"
 import { usePref } from "../lib/notifications"
 import { playAlert, previewSound } from "../lib/sound"
 import { usePrintStation, type StationPrinter } from "../lib/printStation"
@@ -141,7 +141,7 @@ function destination(o: KotOrder): string {
   if (o.order_type === "Delivery") return translate("DELIVERY")
   if (o.room_no) return translate("Room {n}", { n: String(o.room_no) })
   if (o.table_no) return translate("Table {n}", { n: String(o.table_no) })
-  return o.outlet_name
+  return localName(o.outlet_name)
 }
 
 /* Tags for work the ticket implies but never lists: room service needs a tray
@@ -358,7 +358,7 @@ function TicketDetail({ order, onClose, onAction, busy, now, stations }: {
           <div className="mt-1 text-sm text-zinc-500">
             {[order.served_by ? translate("Served by: {name}", { name: order.served_by }) : null,
               order.guests ? translate("{diners} guests", { diners: String(order.guests) }) : null,
-              order.outlet_name,
+              localName(order.outlet_name),
               order.order_total ? translate("Order {amount}", { amount: String(`${cur()}${Math.round(order.order_total)}`) }) : null]
               .filter(Boolean).join(" · ")}
           </div>
@@ -466,7 +466,7 @@ function TicketDetail({ order, onClose, onAction, busy, now, stations }: {
           <Button variant="outline" disabled={busy === order.name}
             onClick={() => onAction("recall_prepared", {})}
             className="h-16 shrink-0 px-6 text-base">
-            <Undo2 className="size-5" />{t("Recall")}
+            <Undo2 className="size-5 rtl:-scale-x-100" aria-hidden />{t("Recall")}
           </Button>
         )}
         {needsStart(order) ? (
@@ -486,7 +486,7 @@ function TicketDetail({ order, onClose, onAction, busy, now, stations }: {
 }
 
 export default function Kitchen() {
-  const { t } = useT()
+  const { t, tn } = useT()
   const [station, setStation] = useState("")
   const [outlet, setOutlet] = useState("")
   const [outlets, setOutlets] = useState<{ name: string; outlet_name: string }[]>([])
@@ -603,15 +603,16 @@ export default function Kitchen() {
       open && "sm:pe-[calc(50vw+1rem)]")}>
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-3">
         <h1 className="flex items-center gap-2 text-xl font-bold text-zinc-800">
-          <ChefHat className="size-5 text-brand-600" />{t("Kitchen pass")}
-          <span className="text-sm font-medium text-zinc-400">{t("{n} tickets", { n: orders.length })}</span>
+          <ChefHat className="size-5 text-brand-600" aria-hidden />{t("Kitchen pass")}
+          <span className="text-sm font-medium text-zinc-400">{tn(orders.length, "{n} ticket", "{n} tickets")}</span>
         </h1>
         <div className="flex flex-wrap items-center gap-2">
           <select
             className="rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-sm"
+            aria-label={t("Outlet")}
             value={outlet} onChange={(e) => setOutlet(e.target.value)}>
             <option value="">{t("All outlets")}</option>
-            {outlets.map((o) => <option key={o.name} value={o.name}>{o.outlet_name}</option>)}
+            {outlets.map((o) => <option key={o.name} value={o.name}>{localName(o.outlet_name)}</option>)}
           </select>
           {(stationPrinters.length > 0 || printStation.printer) && (
             <label className="inline-flex items-center gap-1.5 text-sm"
@@ -627,6 +628,7 @@ export default function Kitchen() {
                 !printStation.printer ? "bg-zinc-300" : printStation.error ? "bg-rose-500" : "bg-emerald-500")} />
               <select
                 className="rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-sm"
+                aria-label={t("Print station")}
                 value={printStation.printer} onChange={(e) => printStation.choose(e.target.value)}>
                 <option value="">{t("Don't print here")}</option>
                 {stationPrinters.map((p) => (
@@ -654,26 +656,29 @@ export default function Kitchen() {
             aria-pressed={sound}
             className={cn("inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-sm font-medium",
               sound ? "border-amber-300 bg-amber-50 text-amber-700" : "border-zinc-300 bg-white text-zinc-400")}>
-            {sound ? <Bell className="size-4" /> : <BellOff className="size-4" />}
-            {t("Sound {state}", { state: sound ? t("on") : t("off") })}
+            {sound ? <Bell className="size-4" aria-hidden /> : <BellOff className="size-4" aria-hidden />}
+            {sound ? t("Sound on") : t("Sound off")}
           </button>
           <button onClick={toggleFocus}
             className={cn("rounded-lg border p-2",
               kioskOn
                 ? "border-brand-600 bg-brand-50 text-brand-800"
                 : "border-zinc-300 bg-white text-zinc-600 hover:bg-zinc-50")}
-            title={(kioskOn ? t("Show PMS menus (Esc)") : t("Focus mode - hide PMS menus"))}>
+            title={(kioskOn ? t("Show PMS menus (Esc)") : t("Focus mode - hide PMS menus"))}
+            aria-label={(kioskOn ? t("Show PMS menus (Esc)") : t("Focus mode - hide PMS menus"))}>
             <Focus className="size-4" />
           </button>
           <button onClick={toggleBrowserFs}
             className="rounded-lg border border-zinc-300 bg-white p-2 text-zinc-600 hover:bg-zinc-50"
-            title={(browserFs ? t("Exit full screen (Esc)") : t("Browser full screen"))}>
+            title={(browserFs ? t("Exit full screen (Esc)") : t("Browser full screen"))}
+            aria-label={(browserFs ? t("Exit full screen (Esc)") : t("Browser full screen"))}>
             {browserFs ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
           </button>
           <button onClick={() => { exitFloor(); navigate("/") }}
             className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-2.5 py-2 text-xs font-semibold text-zinc-600 hover:bg-zinc-50"
-            title={t("Exit the kitchen pass - back to the PMS")}>
-            <LogOut className="size-4" />
+            title={t("Exit the kitchen pass - back to the PMS")}
+            aria-label={t("Exit the kitchen pass - back to the PMS")}>
+            <LogOut className="size-4 rtl:rotate-180" aria-hidden />
             <span className="hidden xl:inline">{t("Exit")}</span>
           </button>
           <button onClick={load} aria-label={t("Refresh")}><RefreshCw className="size-5 text-zinc-400" /></button>

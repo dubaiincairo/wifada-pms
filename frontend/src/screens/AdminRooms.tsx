@@ -6,7 +6,7 @@ import { Sheet } from "../components/ui/sheet"
 import { Button } from "../components/ui/button"
 import { call, getCurrentProperty } from "../lib/api"
 import { listResource, serverError } from "../lib/resource"
-import { useT } from "../lib/i18n"
+import { useT, localName } from "../lib/i18n"
 import { roomsConfig } from "./configs"
 
 const inputCls =
@@ -34,7 +34,7 @@ export function AddRooms({ onClose, onDone }: { onClose: () => void; onDone: () 
     listResource("Room Type", {
       fields: ["name", "room_type_name"], filters: [["property", "=", property]],
       orderBy: "room_type_name asc", limit: 200,
-    }).then((r) => setTypes(r.map((x) => ({ value: String(x.name), label: String(x.room_type_name) }))))
+    }).then((r) => setTypes(r.map((x) => ({ value: String(x.name), label: String(x.room_type_name || x.name) }))))
   }, [property])
   const set = (k: string, v: string) => {
     setF((p) => ({ ...p, [k]: v }))
@@ -60,7 +60,7 @@ export function AddRooms({ onClose, onDone }: { onClose: () => void; onDone: () 
       description={t("Create a run of rooms on one floor. Numbers that already exist are skipped.")}
       onClose={onClose}
       footer={
-        <div className="flex justify-end gap-2">
+        <div className="flex flex-wrap justify-end gap-2">
           <Button variant="outline" onClick={onClose}>{t("Cancel")}</Button>
           <Button variant="outline" disabled={!ready || busy} onClick={() => run(1)}>{t("Preview")}</Button>
           <Button disabled={!plan || !plan.create.length || busy} onClick={() => run(0)}>
@@ -70,7 +70,7 @@ export function AddRooms({ onClose, onDone }: { onClose: () => void; onDone: () 
       }
     >
       <div className="grid gap-3">
-        {err && <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">{err}</div>}
+        {err && <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">{t(err)}</div>}
         <label className="text-sm">
           <span className="mb-1 block text-zinc-600">{t("Floor")}</span>
           <input list="add-rooms-floors" className={inputCls} value={f.floor}
@@ -81,7 +81,7 @@ export function AddRooms({ onClose, onDone }: { onClose: () => void; onDone: () 
           <span className="mb-1 block text-zinc-600">{t("Room type")}</span>
           <select className={inputCls} value={f.room_type} onChange={(e) => set("room_type", e.target.value)}>
             <option value="">-</option>
-            {types.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+            {types.map((o) => <option key={o.value} value={o.value}>{localName(o.label)}</option>)}
           </select>
         </label>
         <div className="grid grid-cols-3 gap-3">

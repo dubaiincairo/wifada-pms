@@ -161,6 +161,15 @@ function todayIso() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
 }
 
+/** "2026-12-05" as "Sat, 5 Dec" in the screen's language (Arabic names on an
+ *  Arabic screen), for the stay panel; the raw ISO date is a database format. */
+const fmtDay = (d: string) =>
+  d
+    ? new Date(d + "T00:00:00").toLocaleDateString(uiDateLocale(moneyLocale()), {
+        weekday: "short", day: "numeric", month: "short",
+      })
+    : "-"
+
 /** Whole days from `a` to `b` (YYYY-MM-DD). */
 const dayDiff = (a: string, b: string) =>
   Math.round((new Date(b).getTime() - new Date(a).getTime()) / 86_400_000)
@@ -449,7 +458,7 @@ export default function TapeChart() {
           <option value="">{t("All room types")}</option>
           {roomTypeNames.map((n) => (
             <option key={n} value={n}>
-              {n}
+              {localName(n)}
             </option>
           ))}
         </select>
@@ -457,6 +466,8 @@ export default function TapeChart() {
           {(["day", "hour"] as const).map((m) => (
             <button
               key={m}
+              type="button"
+              aria-pressed={mode === m}
               onClick={() => setMode(m)}
               className={cn(
                 "rounded-md px-2.5 py-1 font-medium transition",
@@ -479,6 +490,7 @@ export default function TapeChart() {
             <ChevronLeft className="size-4 rtl:rotate-180" />
           </Button>
           <input type="date" className={cn(inputCls, "w-40")} value={start}
+            aria-label={t("Start date")}
             onChange={(e) => setStart(e.target.value)} />
           <Button variant="outline" aria-label={t("Next")}
             onClick={() => setStart(shiftDate(start, mode === "day" ? 7 : 1) || todayIso())}>
@@ -547,7 +559,8 @@ export default function TapeChart() {
                       : p.occupancy >= 50 ? "text-amber-600" : "text-zinc-400")}>
                 {p.sold}/{p.capacity}
                 {p.premium_pct > 0 && <span className="ms-0.5 text-emerald-600">▲</span>}
-                {p.overbooked && translate(" OB")}
+                {/* " OB" alone is "opening balance" in the dictionary */}
+                {p.overbooked && <span className="ms-0.5">{translate("overbooked|OB")}</span>}
               </div>
             ))}
           </div>
@@ -619,7 +632,7 @@ export default function TapeChart() {
                               className="absolute top-1.5 flex h-8 items-center gap-1 truncate rounded-md border border-zinc-300 px-1.5 text-start text-[11px] font-medium text-zinc-600"
                               title={`${t(k.reason)}${k.note ? ` · ${k.note}` : ""} · ${k.from_date} → ${k.to_date}`}>
                               <Lock className="size-3 shrink-0" aria-hidden />
-                              <span className="truncate">{k.reason}</span>
+                              <span className="truncate">{t(k.reason)}</span>
                             </div>
                           )
                         })}
@@ -767,7 +780,7 @@ export default function TapeChart() {
                     )}
                     {p.guest_name}
                     <span className="text-xs font-normal text-zinc-400">
-                      · {p.room_type_name}
+                      · {localName(p.room_type_name)}
                     </span>
                   </div>
                   <p className="mt-0.5 text-xs text-zinc-500">{translate(p.why)}</p>
@@ -785,7 +798,7 @@ export default function TapeChart() {
             {alloc.unfittable.map((u) => (
               <div key={u.reservation}
                 className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
-                {u.guest_name} - {u.reason}
+                <bdi>{u.guest_name}</bdi> - {translate(u.reason)}
               </div>
             ))}
             <p className="text-xs text-zinc-400">
@@ -853,11 +866,11 @@ export default function TapeChart() {
               </div>
               <div>
                 <dt className="text-xs text-zinc-500">{t("Check-in")}</dt>
-                <dd className="font-semibold tabular-nums">{sel.check_in_date}</dd>
+                <dd className="font-semibold tabular-nums">{fmtDay(sel.check_in_date)}</dd>
               </div>
               <div>
                 <dt className="text-xs text-zinc-500">{t("Check-out")}</dt>
-                <dd className="font-semibold tabular-nums">{sel.check_out_date}</dd>
+                <dd className="font-semibold tabular-nums">{fmtDay(sel.check_out_date)}</dd>
               </div>
             </dl>
 
@@ -901,7 +914,7 @@ export default function TapeChart() {
             </div>
             {sel.status === "Confirmed" && !checkInDue && (
               <p className="text-xs text-zinc-500">
-                {t("Check-in opens on the arrival date ({date}).", { date: sel.check_in_date })}
+                {t("Check-in opens on the arrival date ({date}).", { date: fmtDay(sel.check_in_date) })}
               </p>
             )}
 
@@ -983,9 +996,11 @@ export default function TapeChart() {
               </span>
               <div className="flex items-end gap-2">
                 <input type="time" className={inputCls} value={draft.from_time}
+                  aria-label={sel.is_day_use === 1 ? t("From") : t("Arrival time")}
                   onChange={(e) => setDraft({ ...draft, from_time: e.target.value })} />
                 <span className="pb-2 text-zinc-400">{t("to")}</span>
                 <input type="time" className={inputCls} value={draft.to_time}
+                  aria-label={sel.is_day_use === 1 ? t("To") : t("Departure time")}
                   onChange={(e) => setDraft({ ...draft, to_time: e.target.value })} />
                 <Button variant="outline" disabled={busy}
                   onClick={() => act(() => call("kamra.api.set_stay_times", {

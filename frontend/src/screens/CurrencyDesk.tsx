@@ -39,12 +39,15 @@ export default function CurrencyDesk() {
   const [fxAmount, setFxAmount] = useState("100")
   const [direction, setDirection] = useState<"Buy" | "Sell">("Buy")
   const [calc, setCalc] = useState<Record<string, number | string> | null>(null)
+  // no rate typed in for the cashier: a sample figure saved by mistake
+  // would convert real guest money at it
   const [newRate, setNewRate] = useState({
     currency: "USD",
-    buy: "83",
-    sell: "84",
+    buy: "",
+    sell: "",
     tax: "0",
   })
+  const [loaded, setLoaded] = useState(false)
   const [err, setErr] = useState<string | null>(null)
 
   const load = useCallback(async () => {
@@ -61,6 +64,8 @@ export default function CurrencyDesk() {
       setHistory(h.transactions)
     } catch (e) {
       setErr(serverError(e))
+    } finally {
+      setLoaded(true)
     }
   }, [])
 
@@ -159,6 +164,7 @@ export default function CurrencyDesk() {
             <div className="flex flex-wrap gap-2">
               <select
                 className="rounded-lg border border-zinc-300 px-2 py-1.5 text-sm"
+                aria-label={t("Currency")}
                 value={currency}
                 onChange={(e) => setCurrency(e.target.value)}
               >
@@ -170,6 +176,7 @@ export default function CurrencyDesk() {
               </select>
               <select
                 className="rounded-lg border border-zinc-300 px-2 py-1.5 text-sm"
+                aria-label={t("Direction")}
                 value={direction}
                 onChange={(e) => setDirection(e.target.value as "Buy" | "Sell")}
               >
@@ -178,6 +185,8 @@ export default function CurrencyDesk() {
               </select>
               <input
                 className="w-28 rounded-lg border border-zinc-300 px-2 py-1.5 text-sm"
+                inputMode="decimal"
+                aria-label={t("Foreign amount")}
                 value={fxAmount}
                 onChange={(e) => setFxAmount(e.target.value)}
               />
@@ -188,7 +197,8 @@ export default function CurrencyDesk() {
             </div>
             {calc ? (
               <p className="text-sm text-zinc-600">
-                {(lang !== "en") ? t("Exchange rate") : translate("Rate")} {String(calc.exchange_rate)}{translate(" → local")}{" "}
+                {(lang !== "en") ? t("Exchange rate") : translate("Rate")} <bdi>{String(calc.exchange_rate)}</bdi>{" "}
+                · {t("In hotel currency")}{" "}
                 <span className="font-semibold tabular-nums">
                   {inr(calc.local_amount)}
                 </span>
@@ -213,12 +223,15 @@ export default function CurrencyDesk() {
                 setNewRate((r) => ({ ...r, currency: e.target.value }))
               }
               placeholder={translate("CCY")}
+              aria-label={t("Currency")}
             />
             <input
               className="w-24 rounded-lg border px-2 py-1.5 text-sm"
               value={newRate.buy}
               onChange={(e) => setNewRate((r) => ({ ...r, buy: e.target.value }))}
+              inputMode="decimal"
               placeholder={translate("Buy")}
+              aria-label={t("Buy rate")}
             />
             <input
               className="w-24 rounded-lg border px-2 py-1.5 text-sm"
@@ -226,9 +239,12 @@ export default function CurrencyDesk() {
               onChange={(e) =>
                 setNewRate((r) => ({ ...r, sell: e.target.value }))
               }
+              inputMode="decimal"
               placeholder={translate("Sell")}
+              aria-label={t("Sell rate")}
             />
-            <Button variant="outline" onClick={() => void saveRate()}>{translate("Save")}</Button>
+            <Button variant="outline" disabled={!newRate.currency.trim() || !(Number(newRate.buy) > 0) || !(Number(newRate.sell) > 0)}
+              onClick={() => void saveRate()}>{translate("Save")}</Button>
             {canFetch ? (
               <Button variant="outline" disabled={fetching} onClick={() => void fetchRates()}>
                 {fetching ? t("Fetching...") : t("Fetch today's rates")}
@@ -254,6 +270,9 @@ export default function CurrencyDesk() {
             </tr>
           </thead>
           <tbody>
+            {loaded && !rates.length ? (
+              <tr><td colSpan={6} className="px-3 py-6 text-center text-zinc-400">{t("No exchange rates set yet. Set today's rate above.")}</td></tr>
+            ) : null}
             {rates.map((r) => (
               <tr key={r.currency} className="border-t">
                 <td className="px-3 py-2 font-medium">{r.currency}</td>
@@ -274,7 +293,7 @@ export default function CurrencyDesk() {
         {rates.some((r) => r.source === "Online") ? (
           <p className="border-t px-3 py-2 text-xs text-zinc-400">
             <a href="https://www.exchangerate-api.com" target="_blank" rel="noreferrer">
-              Rates By Exchange Rate API
+              {t("Rates by")} <bdi dir="ltr">ExchangeRate-API</bdi>
             </a>
           </p>
         ) : null}
@@ -293,11 +312,14 @@ export default function CurrencyDesk() {
               </tr>
             </thead>
             <tbody>
+              {loaded && !history.length ? (
+                <tr><td colSpan={4} className="px-3 py-6 text-center text-zinc-400">{t("No exchanges today.")}</td></tr>
+              ) : null}
               {history.map((h) => (
                 <tr key={String(h.name)} className="border-t">
-                  <td className="px-3 py-2">{String(h.direction)}</td>
+                  <td className="px-3 py-2">{translate(String(h.direction))}</td>
                   <td className="px-3 py-2">
-                    {String(h.fx_amount)} {String(h.currency)}
+                    <bdi>{String(h.fx_amount)} {String(h.currency)}</bdi>
                   </td>
                   <td className="px-3 py-2">{String(h.exchange_rate)}</td>
                   <td className="px-3 py-2 tabular-nums">

@@ -4,6 +4,7 @@ import { Link } from "react-router-dom"
 
 import { call, getCurrentProperty } from "../lib/api"
 import { serverError } from "../lib/resource"
+import { isoDate } from "../lib/stay"
 import { useT, t as translate } from "../lib/i18n"
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card"
 import { Badge } from "../components/ui/badge"
@@ -69,15 +70,18 @@ const inputCls =
 
 function humanMins(m: number | null): string {
   if (m == null) return "-"
-  if (m < 60) return `${m} min`
+  if (m < 60) return translate("{n} min", { n: Math.round(m) })
   const h = m / 60
-  return h < 24 ? `${h.toFixed(1)} h` : `${(h / 24).toFixed(1)} d`
+  return h < 24
+    ? translate("{n} h", { n: h.toFixed(1) })
+    : translate("{n} d", { n: (h / 24).toFixed(1) })
 }
 
 function isoDaysAgo(days: number): string {
   const d = new Date()
   d.setDate(d.getDate() - days)
-  return d.toISOString().slice(0, 10)
+  // the device's day (toISOString is UTC: yesterday in Jeddah before 3 a.m.)
+  return isoDate(d)
 }
 
 function breachTone(pct: number): "rose" | "amber" | "brand" {
@@ -87,7 +91,7 @@ function breachTone(pct: number): "rose" | "amber" | "brand" {
 export default function OpsSLA() {
   const { t } = useT()
   const [from, setFrom] = useState(isoDaysAgo(30))
-  const [to, setTo] = useState(new Date().toISOString().slice(0, 10))
+  const [to, setTo] = useState(isoDate(new Date()))
   const [data, setData] = useState<Sla | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -159,10 +163,11 @@ export default function OpsSLA() {
           <p className="text-xs text-zinc-500">{translate("Are guest requests being resolved inside their promised window?")}</p>
         </div>
         <div className="flex items-center gap-2 text-sm">
-          <input type="date" className={inputCls} value={from}
+          <input type="date" className={inputCls} value={from} aria-label={t("From")}
             onChange={(e) => setFrom(e.target.value)} />
-          <span className="text-zinc-400">→</span>
-          <input type="date" className={inputCls} value={to}
+          {/* points from the first date to the second: leftwards in Arabic */}
+          <span className="inline-block text-zinc-400 rtl:-scale-x-100" aria-hidden>→</span>
+          <input type="date" className={inputCls} value={to} aria-label={t("To")}
             onChange={(e) => setTo(e.target.value)} />
         </div>
       </div>

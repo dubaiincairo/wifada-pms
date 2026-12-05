@@ -84,7 +84,7 @@ export default function BookingLinks({ property, slug }: { property: string; slu
           <span className="mb-1 block text-sm font-medium text-zinc-600">{translate("Plan")}</span>
           <select className={inputCls} value={plan} onChange={(e) => setPlan(e.target.value)} disabled={!room}>
             <option value="">{translate("Room only or the guest's pick")}</option>
-            {(show?.meal_plans ?? []).map((m) => <option key={m.name} value={m.name}>{m.label}</option>)}
+            {(show?.meal_plans ?? []).map((m) => <option key={m.name} value={m.name}>{localName(m.label)}</option>)}
           </select>
         </label>
         <label className="block">
@@ -97,24 +97,24 @@ export default function BookingLinks({ property, slug }: { property: string; slu
         </label>
         <label className="block sm:col-span-2">
           <span className="mb-1 block text-sm font-medium text-zinc-600">{translate("Source tag")}</span>
-          <input className={inputCls} maxLength={60} placeholder={translate("e.g. instagram-bio, newsletter-nov")}
+          <input className={inputCls} maxLength={60} dir="ltr" placeholder={translate("e.g. instagram-bio, newsletter-nov")}
             value={tag} onChange={(e) => setTag(e.target.value)} />
         </label>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <code className="min-w-0 flex-1 break-all rounded-lg bg-zinc-100 px-3 py-2 text-xs">{link}</code>
+        <code dir="ltr" className="min-w-0 flex-1 break-all rounded-lg bg-zinc-100 px-3 py-2 text-start text-xs">{link}</code>
         <Button variant="outline" onClick={() => void copy()}>{copied ? translate("Copied") : translate("Copy link")}</Button>
       </div>
 
       <div>
-        <p className="mb-1 text-xs font-medium uppercase tracking-wider text-zinc-400">
+        <p className="mb-1 text-xs font-medium uppercase tracking-wider text-zinc-500">
           {translate("Bookings by source tag, last 90 days")}
         </p>
         {sources?.rows.length ? (
           <table className="w-full text-start text-sm">
-            <thead className="text-xs text-zinc-400">
+            <thead className="text-xs text-zinc-500">
               <tr>
-                <th className="py-1.5 pe-3">{translate("Tag")}</th>
+                <th className="py-1.5 pe-3 text-start">{translate("Tag")}</th>
                 <th className="py-1.5 pe-3 text-end">{translate("Bookings")}</th>
                 <th className="py-1.5 pe-3 text-end">{translate("Room nights")}</th>
                 <th className="py-1.5 text-end">{translate("Booked value")}</th>
@@ -123,7 +123,7 @@ export default function BookingLinks({ property, slug }: { property: string; slu
             <tbody>
               {sources.rows.map((r) => (
                 <tr key={r.tag} className="border-t border-zinc-100">
-                  <td className="py-1.5 pe-3 font-mono text-xs">{r.tag}</td>
+                  <td className="py-1.5 pe-3 font-mono text-xs"><bdi>{r.tag}</bdi></td>
                   <td className="py-1.5 pe-3 text-end tabular-nums">{r.bookings}</td>
                   <td className="py-1.5 pe-3 text-end tabular-nums">{r.room_nights}</td>
                   <td className="py-1.5 text-end tabular-nums">{fmtMoney(r.amount)}</td>
@@ -132,7 +132,7 @@ export default function BookingLinks({ property, slug }: { property: string; slu
             </tbody>
           </table>
         ) : (
-          <p className="text-sm text-zinc-400">{translate("No bookings from tagged links yet.")}</p>
+          <p className="text-sm text-zinc-500">{translate("No bookings from tagged links yet.")}</p>
         )}
       </div>
     </div>

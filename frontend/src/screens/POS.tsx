@@ -26,7 +26,8 @@ import { cn } from "../lib/utils"
 import { cur, fmtAmount, moneyDigits, useLocale } from "../lib/money"
 import { addUp } from "../lib/addUp"
 import { stockNotice } from "../lib/stockNotice"
-import { useT, t as translate } from "../lib/i18n"
+import { useT, t as translate, localName } from "../lib/i18n"
+import { billLabel } from "./pos/billLabel"
 import { docsUrl } from "../components/InfoTip"
 import { cardArgs } from "../lib/cardNetwork"
 
@@ -334,14 +335,17 @@ export default function POS() {
 
   useEffect(() => { localStorage.setItem("pos_print_kot", printKot ? "1" : "0") }, [printKot])
 
+  // which outlet's menu is on screen: an empty grid only means "no dishes" once it has loaded
+  const [menuOutlet, setMenuOutlet] = useState<string | null>(null)
   const loadMenu = useCallback(() => {
     if (!outlet) return
     call<{ categories: { category: string; items: MenuItem[] }[]; modifier_groups?: ModGroup[] }>("kamra.pos.pos_menu", { outlet })
       .then((m) => {
-        setCats(m.categories); setCat("All")
+        setCats(m.categories); setCat("All"); setMenuOutlet(outlet)
         setGroups(Object.fromEntries((m.modifier_groups ?? []).map((g) => [g.name, g])))
       })
-      .catch((e) => setError(serverError(e)))
+      // the error shows above the grid; stop saying "Loading…"
+      .catch((e) => { setError(serverError(e)); setMenuOutlet(outlet) })
   }, [outlet])
   useEffect(loadMenu, [loadMenu])
   const [stockNote, setStockNote] = useState<string | null>(null)
@@ -545,11 +549,11 @@ export default function POS() {
   const willPrintKot = autoKot || printKot
   const gstRate = Number(outletDoc?.gst_rate ?? 5)
   const orderLabel = (d: { table_no?: string | null; room?: string | null; order_type?: string | null; customer_name?: string | null; name?: string }) =>
-    d.table_no ? `Table ${d.table_no}`
-      : d.room ? `Room ${d.room.split("-").pop()}`
+    d.table_no ? translate("Table {n}", { n: d.table_no })
+      : d.room ? translate("Room {n}", { n: d.room.split("-").pop() ?? d.room })
         : d.order_type === "Takeaway" || d.order_type === "Delivery"
-          ? `${d.order_type}${d.customer_name ? ` · ${d.customer_name.split(" ")[0]}` : ""}`
-          : (d.name || "Bill")
+          ? `${translate(d.order_type)}${d.customer_name ? ` · ${d.customer_name.split(" ")[0]}` : ""}`
+          : (d.name || translate("Bill"))
 
   // what the bill panel is pricing right now: the items after discount, the outlet's
   // levy on top, and the tax on the items plus the levy when the levy is taxed
@@ -637,9 +641,9 @@ export default function POS() {
     }
   }
   const newBillLabel = () =>
-    orderType === "Dine In" && table ? `Table ${table}`
-      : orderType === "Room Service" && room ? `Room ${room.split("-").pop()}`
-        : `${orderType}${custName ? ` · ${custName.split(" ")[0]}` : ""}`
+    orderType === "Dine In" && table ? translate("Table {n}", { n: table })
+      : orderType === "Room Service" && room ? translate("Room {n}", { n: room.split("-").pop() ?? room })
+        : `${translate(orderType)}${custName ? ` · ${custName.split(" ")[0]}` : ""}`
 
   /** A zero-priced dish is refused until the captain confirms it is free. */
   async function confirmFree<T>(run: (allowZero: boolean) => Promise<T>): Promise<T> {
@@ -942,7 +946,7 @@ export default function POS() {
               {reserveOpen && (
                 <div className="mb-2 space-y-1.5 rounded-xl border border-violet-200 bg-violet-50 p-2">
                   <div className="grid grid-cols-2 gap-1.5">
-                    <select className={inputCls + " !py-1 text-xs"} value={resForm.table}
+                    <select className={inputCls + " !py-1 text-xs"} value={resForm.table} aria-label={translate("Table")}
                       onChange={(e) => setResForm({ ...resForm, table: e.target.value })}>
                       <option value="">{translate("Table…")}</option>
                       {tables.filter((t) => !t.temp).map((t) => <option key={t.table} value={t.table}>{t.table}</option>)}
@@ -1085,7 +1089,7 @@ export default function POS() {
                         {t.orders.map((b) => (
                           <button key={b.order} onClick={() => openTab(b.order)}
                             className={"flex w-full items-center justify-between rounded-lg border px-2 py-1 text-xs transition " + TILE[b.state]}>
-                            <span>{translate(b.label)}</span><span className="tabular-nums">{cur()}{fmtAmount(b.order_total)}</span>
+                            <span>{billLabel(b.label)}</span><span className="tabular-nums">{cur()}{fmtAmount(b.order_total)}</span>
                           </button>
                         ))}
                         <button onClick={() => newOrder(t.table)}
@@ -1106,7 +1110,7 @@ export default function POS() {
                       <button key={o.name} onClick={() => openTab(o.name)}
                         className={"rounded-lg border px-2 py-1 text-xs transition " +
                           (selected === o.name ? "border-brand-600 bg-brand-50 font-semibold text-brand-700" : "border-zinc-200 bg-white hover:border-brand-400")}>
-                        {translate(o.label)} <span className="tabular-nums text-zinc-400">{cur()}{fmtAmount(o.order_total)}</span>
+                        {billLabel(o.label)} <span className="tabular-nums text-zinc-400">{cur()}{fmtAmount(o.order_total)}</span>
                       </button>
                     ))}
                   </div>
@@ -1127,7 +1131,7 @@ export default function POS() {
                             className={cn("flex w-full items-center justify-between gap-2 rounded-lg border px-2 py-1.5 text-xs",
                               o.stale ? "border-rose-300 bg-rose-50" : "border-amber-200 bg-amber-50",
                               selected === o.name && "ring-2 ring-brand-600")}>
-                            <span className={cn("min-w-0 truncate font-semibold", o.stale ? "text-rose-900" : "text-amber-900")}>{translate(o.label)}</span>
+                            <span className={cn("min-w-0 truncate font-semibold", o.stale ? "text-rose-900" : "text-amber-900")}>{billLabel(o.label)}</span>
                             <span className="flex shrink-0 items-center gap-1.5">
                               <span className={cn("rounded-full px-1.5 py-0.5 text-[10px] font-semibold",
                                 o.stale ? "bg-rose-600 text-white" : "bg-amber-200 text-amber-900")}
@@ -1155,7 +1159,7 @@ export default function POS() {
                             className={"flex w-full items-center justify-between rounded-lg border border-sky-200 bg-sky-50 px-2 py-1.5 text-xs " +
                               (selected === o.name ? "ring-2 ring-brand-600" : "")}>
                             <span className="font-semibold text-sky-900">
-                              {translate(o.label)}{o.kot_no ? translate(" · KOT {v0}", { v0: String(o.kot_no) }) : ""}
+                              {billLabel(o.label)}{o.kot_no ? translate(" · KOT {v0}", { v0: String(o.kot_no) }) : ""}
                             </span>
                             <span className="tabular-nums text-sky-800">{cur()}{fmtAmount(o.order_total)}</span>
                           </button>
@@ -1182,7 +1186,7 @@ export default function POS() {
                       className={"flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-start text-xs " +
                         (r.open ? "hover:bg-brand-50" : "opacity-60 hover:bg-zinc-50")}>
                       <span className="min-w-0">
-                        <span className="font-medium text-zinc-700">{translate(r.label)}</span>
+                        <span className="font-medium text-zinc-700">{billLabel(r.label)}</span>
                         <span className="ms-1 text-zinc-400">· {translate(r.order_type)}</span>
                       </span>
                       <span className="flex shrink-0 items-center gap-1.5 tabular-nums">
@@ -1206,16 +1210,18 @@ export default function POS() {
     <div ref={rootRef} className={cn("flex h-full min-h-0 flex-col gap-3", floorOn && "bg-zinc-50 p-3")}>
       {/* header - outlet, order type, New Bill; secondary tools in overflow */}
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-3">
-        <h1 className="flex items-center gap-2 text-xl font-bold text-zinc-800">
-          <UtensilsCrossed className="size-5 text-brand-600" />
-          <span className="hidden sm:inline">{t("Restaurant POS")}</span>
-          <select className={inputCls + " !w-auto font-normal"} value={outlet} onChange={(e) => {
+        <div className="flex items-center gap-2">
+          <h1 className="flex items-center gap-2 text-xl font-bold text-zinc-800">
+            <UtensilsCrossed className="size-5 text-brand-600" aria-hidden />
+            <span className="sr-only sm:not-sr-only">{t("Restaurant POS")}</span>
+          </h1>
+          <select className={inputCls + " !w-auto"} value={outlet} aria-label={t("Outlet")} onChange={(e) => {
             setOutlet(e.target.value); newOrder()
             try { localStorage.setItem(OUTLET_KEY, e.target.value) } catch { /* private mode */ }
           }}>
-            {outlets.map((o) => <option key={o.name} value={o.name}>{o.outlet_name}</option>)}
+            {outlets.map((o) => <option key={o.name} value={o.name}>{localName(o.outlet_name)}</option>)}
           </select>
-        </h1>
+        </div>
         <div className="flex rounded-xl border border-zinc-200 bg-white p-1 shadow-sm">
           {ORDER_TYPES.map((ot) => (
             <button key={ot} onClick={() => { setOrderType(ot); if (selected) newOrder(); }}
@@ -1260,7 +1266,7 @@ export default function POS() {
           </button>
           <Button onClick={() => newOrder()}>
             <Plus className="size-4" />{t("New Bill")}
-            <kbd className="rounded bg-white/20 px-1 text-[10px]">F2</kbd>
+            <kbd className="hidden rounded bg-white/20 px-1 text-[10px] md:inline" aria-hidden>F2</kbd>
           </Button>
           <div className="relative">
             <button type="button" onClick={() => setMoreOpen((v) => !v)}
@@ -1294,7 +1300,7 @@ export default function POS() {
                             selected === o.name && "bg-brand-50",
                             !!o.stale && "text-rose-800",
                           )}>
-                          <span className="min-w-0 flex-1 truncate font-medium">{translate(o.label)}</span>
+                          <span className="min-w-0 flex-1 truncate font-medium">{billLabel(o.label)}</span>
                           <span className="shrink-0 text-[10px] font-semibold uppercase tracking-wide text-zinc-400">{translate(hint)}</span>
                           <span className="shrink-0 tabular-nums text-xs font-semibold text-zinc-700">{cur()}{fmtAmount(o.order_total)}</span>
                         </button>
@@ -1452,9 +1458,19 @@ export default function POS() {
             <div className="min-h-0 flex-1 overflow-y-auto p-3">
               <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 xl:grid-cols-4 2xl:grid-cols-5">
                 {shownItems.map((it) => <MenuCard key={it.name} it={it} onAdd={() => tapItem(it)} />)}
-                {shownItems.length === 0 && (
+                {shownItems.length === 0 && (menuOutlet !== outlet ? (
+                  <p className="col-span-full py-16 text-center text-sm text-zinc-400">{t("Loading…")}</p>
+                ) : allItems.length === 0 && !query.trim() ? (
+                  <div className="col-span-full flex flex-col items-center gap-2 py-16 text-center">
+                    <p className="text-sm font-medium text-zinc-600">{t("No dishes on this outlet's menu yet.")}</p>
+                    <button type="button" onClick={() => navigate("/menu-items")}
+                      className="text-sm font-semibold text-brand-700 hover:underline">
+                      {t("Add dishes under Menu")}
+                    </button>
+                  </div>
+                ) : (
                   <p className="col-span-full py-16 text-center text-sm text-zinc-400">{t("No matches.")}</p>
-                )}
+                ))}
               </div>
             </div>
           </div>
@@ -1472,7 +1488,7 @@ export default function POS() {
               <div className="flex items-center gap-2">
                 <div className="min-w-0 flex-1">
                   <div className="flex min-w-0 items-baseline gap-1.5">
-                    <h2 className="truncate text-sm font-bold text-zinc-900">{translate(orderLabel(detail))}</h2>
+                    <h2 className="truncate text-sm font-bold text-zinc-900">{orderLabel(detail)}</h2>
                     <span className="shrink-0 truncate text-[11px] text-zinc-500">
                       {detail.kot_no ? translate("KOT #{v0} · ", { v0: String(detail.kot_no) }) : ""}{translate(detail.status)}
                       {detail.guests ? ` · ${detail.guests}` : ""}
@@ -1505,6 +1521,7 @@ export default function POS() {
                     <div className="grid grid-cols-2 gap-1.5">
                       {tables.length > 0 && !customTable ? (
                         <select className={inputCls + " !py-1.5 text-sm"} value={chooser || table}
+                          aria-label={t("Table")}
                           onChange={(e) => pickCartTable(e.target.value)}>
                           <option value="">{t("Table…")}</option>
                           {tables.map((t) => (
@@ -1549,7 +1566,7 @@ export default function POS() {
                           {tile.orders.map((b) => (
                             <button key={b.order} type="button" onClick={() => { setChooser(null); void openTab(b.order) }}
                               className={"flex w-full items-center justify-between rounded-md border px-2 py-1.5 text-xs transition " + TILE[b.state]}>
-                              <span className="font-medium">{translate(b.label)}</span>
+                              <span className="font-medium">{billLabel(b.label)}</span>
                               <span className="tabular-nums">{cur()}{fmtAmount(b.order_total)}</span>
                             </button>
                           ))}
@@ -1574,7 +1591,7 @@ export default function POS() {
                   <>
                     <div className="grid grid-cols-2 gap-1.5">
                       <input className={inputCls + " !py-1.5"} placeholder={t("Customer name")} value={custName} onChange={(e) => setCustName(e.target.value)} />
-                      <input className={inputCls + " !py-1.5"} placeholder={t("Phone")} value={custPhone} onChange={(e) => setCustPhone(e.target.value)} />
+                      <input className={inputCls + " !py-1.5"} placeholder={t("Phone")} type="tel" inputMode="tel" dir="auto" value={custPhone} onChange={(e) => setCustPhone(e.target.value)} />
                     </div>
                     {orderType === "Delivery" && (
                       <input className={inputCls + " !py-1.5"} placeholder={t("Delivery address")} value={custAddr} onChange={(e) => setCustAddr(e.target.value)} />
@@ -1829,7 +1846,7 @@ export default function POS() {
               <div className="mb-2 rounded-lg border border-amber-200 bg-amber-50 p-2">
                 <p className="mb-1 text-xs font-medium text-amber-800">{t("Complimentary (no charge) - who authorized?")}</p>
                 <div className="flex gap-1">
-                  <select className={inputCls + " !w-28 !py-1 text-xs"} value={ncBy} onChange={(e) => setNcBy(e.target.value)}>
+                  <select className={inputCls + " !w-28 !py-1 text-xs"} value={ncBy} aria-label={t("Authorized by")} onChange={(e) => setNcBy(e.target.value)}>
                     {["Captain", "Chef", "Manager", "GM", "Management", "Owner"].map((w) => <option key={w} value={w}>{translate(w)}</option>)}
                   </select>
                   <input autoFocus className={inputCls + " !py-1 text-xs"} placeholder={t("Reference (birthday, complaint #, promo…)")}
@@ -1940,7 +1957,7 @@ export default function POS() {
 
       {settling && selected && detail && (
         <SettleSheet
-          subtitle={translate(orderLabel(detail))}
+          subtitle={orderLabel(detail)}
           grandLabel={`${cur()}${fmtAmount(grand)}`}
           zeroLabel={`${cur()}0`}
           modes={posModes}
@@ -2039,7 +2056,7 @@ function RoomPicker({ rooms, value, onChange, onOpen, placeholder }: {
 }) {
   const { t } = useT()
   return (
-    <select className={inputCls} value={value} onFocus={onOpen}
+    <select className={inputCls} value={value} onFocus={onOpen} aria-label={placeholder}
       onChange={(e) => onChange(e.target.value)}>
       <option value="">{placeholder}</option>
       {rooms.map((r) => {
@@ -2085,7 +2102,7 @@ function RunningStrip({
           <button key={o.name} type="button" onClick={() => onOpen(o.name)}
             className={"inline-flex h-9 max-w-[11rem] shrink-0 items-center gap-2 rounded-lg border px-2.5 text-start " + tone +
               (selected === o.name ? " ring-2 ring-brand-600 ring-offset-1" : "")}>
-            <span className="min-w-0 truncate text-xs font-bold">{translate(o.label)}</span>
+            <span className="min-w-0 truncate text-xs font-bold">{billLabel(o.label)}</span>
             <span className="shrink-0 text-[10px] font-semibold tabular-nums opacity-80">
               {cur()}{fmtAmount(o.order_total)}
             </span>
@@ -2127,7 +2144,7 @@ function MenuCard({ it, onAdd }: { it: MenuItem; onAdd: () => void }) {
         <div className="flex items-center justify-between gap-2">
           <span className="text-sm font-bold tabular-nums text-zinc-800">
             {cur()}{fmtAmount(it.price)}
-            {!!it.group_ids?.length && <SlidersHorizontal className="ms-1.5 inline size-3 text-zinc-400" aria-label="Options" />}
+            {!!it.group_ids?.length && <SlidersHorizontal className="ms-1.5 inline size-3 text-zinc-400" aria-label={translate("Choices")} />}
           </span>
           <span className="grid size-8 place-items-center rounded-full bg-brand-50 text-brand-700 transition group-hover:bg-brand-600 group-hover:text-white">
             <Plus className="size-3.5" />

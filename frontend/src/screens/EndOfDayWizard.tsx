@@ -93,6 +93,10 @@ function StepTable({
     if (v === null || v === undefined || v === "") return "-"
     if (c.kind === "money") return money(v)
     if (c.kind === "date") return fmtDay(v)
+    // the hotel's own names (room type, rate plan) and the server's fixed
+    // words (folio type, bill state, booking source) in the screen's language
+    if (NAMED_KEYS.has(c.key)) return localName(String(v))
+    if (WORD_KEYS.has(c.key)) return t(String(v))
     return String(v)
   }
   const right = (c: Column) => (c.kind === "money" || c.kind === "num" ? "text-end tabular-nums" : "")
@@ -104,6 +108,7 @@ function StepTable({
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
+            aria-label={t("Search")}
             placeholder={t("Search")}
             className="w-56 rounded-lg border border-zinc-300 bg-white py-1.5 ps-8 pe-2 text-sm"
           />
@@ -155,6 +160,9 @@ function StepTable({
 }
 
 /* --- columns ---------------------------------------------------------------- */
+
+const NAMED_KEYS = new Set(["room_type", "rate_plan"])
+const WORD_KEYS = new Set(["folio_type", "state", "source", "front_office", "room_board", "housekeeping_status"])
 
 const ANOMALY_KINDS: Record<string, string> = {
   voids: "Void spike",
@@ -208,7 +216,8 @@ const ARRIVAL_COLS: Column[] = [
       <div className="min-w-32">
         <div>{String(r.guest_name ?? "-")}</div>
         <div className="text-xs text-zinc-500">
-          {[r.room_type, r.room, `${r.adults ?? 0}/${r.children ?? 0}`, r.source]
+          {[r.room_type ? localName(String(r.room_type)) : r.room_type, r.room, `${r.adults ?? 0}/${r.children ?? 0}`,
+            r.source ? translate(String(r.source)) : r.source]
             .filter((v) => v !== null && v !== undefined && v !== "")
             .join(" · ")}
         </div>
@@ -235,7 +244,7 @@ const ARRIVAL_COLS: Column[] = [
     render: (r) => (
       <div>
         <div>{r.rate === null || r.rate === undefined || r.rate === "" ? "-" : money(r.rate)}</div>
-        {r.rate_plan ? <div className="text-xs text-zinc-500">{String(r.rate_plan)}</div> : null}
+        {r.rate_plan ? <div className="text-xs text-zinc-500">{localName(String(r.rate_plan))}</div> : null}
       </div>
     ),
   },
@@ -300,7 +309,7 @@ function FixHelp({ check, date }: { check: Check; date: string }) {
             {t(st.text)}
             {st.to && (
               <Link to={st.to} className="ms-2 text-brand-700 hover:underline">
-                {t(st.cta ?? "Open")} →
+                {t(st.cta ?? "Open")} <span aria-hidden className="inline-block rtl:-scale-x-100">→</span>
               </Link>
             )}
           </li>
@@ -352,7 +361,7 @@ function CheckBlock({
         </h3>
         {check.resolve && check.count > 0 && (
           <Link to={check.resolve} className="text-xs text-brand-700 hover:underline">
-            {t("Resolve")} →
+            {t("Resolve")} <span aria-hidden className="inline-block rtl:-scale-x-100">→</span>
           </Link>
         )}
       </div>
@@ -370,6 +379,7 @@ function CheckBlock({
             <input
               value={reason}
               onChange={(e) => setReason(e.target.value)}
+              aria-label={t("Reason")}
               placeholder={t("Reason")}
               className="min-w-0 flex-1 rounded-lg border border-zinc-300 bg-white px-2 py-1.5 text-sm"
             />
@@ -469,6 +479,9 @@ export default function EndOfDayWizard() {
   }
 
   async function runAudit() {
+    if (!state || !window.confirm(t("Close {d}? Room and tax are posted for every in-house guest and the business date moves to the next day. This cannot be undone.", {
+      d: fmtDay(state.business_date),
+    }))) return
     setBusy("run")
     setErr(null)
     try {
@@ -551,6 +564,7 @@ export default function EndOfDayWizard() {
               <div className="flex justify-end">
                 <Button variant="outline" disabled={!!busy}
                   onClick={() =>
+                    window.confirm(t("Check out {n} departures with nothing to pay?", { n: zero.length })) &&
                     act("bulk", () =>
                       withPin(async (pin) => {
                         for (const r of zero)
@@ -700,7 +714,7 @@ export default function EndOfDayWizard() {
             cols={[
               { key: "kind", label: "Kind", render: (r) => t(ANOMALY_KINDS[String(r.kind)] ?? String(r.kind)) },
               { key: "who", label: "Who or what" },
-              { key: "reason", label: "Why" },
+              { key: "reason", label: "Why", render: (r) => t(String(r.reason ?? "-")) },
               {
                 key: "sources",
                 label: "Rows",
@@ -735,7 +749,7 @@ export default function EndOfDayWizard() {
             cols={[
               { key: "cashier_id", label: "Cashier", render: (r) => String(r.cashier_id || r.user_name || r.user) },
               { key: "business_date", label: "Business date", kind: "date" },
-              { key: "opened_at", label: "Opened", render: (r) => String(r.opened_at ?? "").slice(0, 16) },
+              { key: "opened_at", label: "Opened", render: (r) => <bdi className="whitespace-nowrap">{String(r.opened_at ?? "").slice(0, 16)}</bdi> },
               { key: "opening_float", label: "Float", kind: "money" },
               { key: "transactions", label: "Transactions", kind: "num" },
               ...(blind ? [] : [{ key: "cash_taken", label: "Cash taken", kind: "money" as const }]),
@@ -777,7 +791,14 @@ export default function EndOfDayWizard() {
       }
       default:
         return items.length ? (
-          <StepTable cols={Object.keys(items[0]).slice(0, 6).map((key) => ({ key, label: key }))} rows={items} />
+          <StepTable
+            cols={Object.keys(items[0]).slice(0, 6).map((key) => ({
+              key,
+              // a check the screen has no columns for: name its fields in words
+              label: key.replace(/_/g, " ").replace(/^./, (x) => x.toUpperCase()),
+            }))}
+            rows={items}
+          />
         ) : null
     }
   }
@@ -837,7 +858,7 @@ export default function EndOfDayWizard() {
       <div className="flex flex-wrap items-end justify-between gap-3 print:hidden">
         <div>
           <Link to="/end-of-day" className="inline-flex items-center gap-1 text-xs text-zinc-500 hover:text-zinc-800">
-            <ArrowLeft className="size-3.5" aria-hidden />
+            <ArrowLeft className="size-3.5 rtl:rotate-180" aria-hidden />
             {t("Night Audit")}
           </Link>
           <h1 className="text-xl font-semibold text-zinc-900">

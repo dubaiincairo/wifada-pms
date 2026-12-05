@@ -138,7 +138,7 @@ export default function InHouse() {
             className="rounded-md p-1.5 text-zinc-500 hover:bg-zinc-100"
             onClick={() => setQuery({ date: shift(date, -1) })}
           >
-            <ChevronLeft className="size-4" />
+            <ChevronLeft className="size-4 rtl:rotate-180" aria-hidden />
           </button>
           <button
             className={cn("rounded-md px-2.5 py-1 font-medium", date === today ? "text-brand-700" : "text-zinc-700")}
@@ -152,7 +152,7 @@ export default function InHouse() {
             className="rounded-md p-1.5 text-zinc-500 hover:bg-zinc-100"
             onClick={() => setQuery({ date: shift(date, 1) })}
           >
-            <ChevronRight className="size-4" />
+            <ChevronRight className="size-4 rtl:rotate-180" aria-hidden />
           </button>
           {tab === "arrivals" && (
             <label className="flex items-center gap-1 border-s border-zinc-200 ps-2 text-xs text-zinc-500">
@@ -208,12 +208,12 @@ export default function InHouse() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-zinc-100 text-start text-[11px] font-medium uppercase tracking-wider text-zinc-400">
-                  <th className="px-4 py-2.5">{t("Guest")}</th>
-                  <th className="px-3 py-2.5">{t("Room")}</th>
+                  <th className="px-3 py-2.5 sm:px-4">{t("Guest")}</th>
+                  <th className="hidden px-3 py-2.5 sm:table-cell">{t("Room")}</th>
                   <th className="hidden px-3 py-2.5 sm:table-cell">{t("Stay")}</th>
                   <th className="hidden px-3 py-2.5 md:table-cell">{t("Source")}</th>
                   <th className="px-3 py-2.5 text-end">{t("Due")}</th>
-                  <th className="px-4 py-2.5 text-end">{t("Actions")}</th>
+                  <th className="px-3 py-2.5 text-end sm:px-4">{t("Actions")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-100">
@@ -223,12 +223,17 @@ export default function InHouse() {
                     className="cursor-pointer hover:bg-zinc-50"
                     onClick={() => navigate(`/grc/${encodeURIComponent(row.name)}`)}
                   >
-                    <td className="px-4 py-2.5">
+                    <td className="px-3 py-2.5 sm:px-4">
                       <div className="flex items-center gap-2.5">
-                        <Avatar name={row.guest_name} />
+                        <span className="hidden sm:contents"><Avatar name={row.guest_name} /></span>
                         <div className="min-w-0">
-                          <div className="truncate font-medium text-zinc-900">{row.guest_name}</div>
+                          <div className="break-words font-medium text-zinc-900">{row.guest_name}</div>
                           <div className="text-xs text-zinc-500">
+                            {/* on a phone the room column is hidden: the room rides here */}
+                            <span className="sm:hidden">
+                              {row.room ? t("Room {n}", { n: row.room.split("-").pop() ?? "" }) : t("Unassigned")}
+                              {" · "}
+                            </span>
                             {t("{n} ad", { n: row.adults })}
                             {row.children ? translate(" + {v0} ch", { v0: String(row.children) }) : ""}
                             {row.eta && translate(" · ETA {v0}", { v0: String(row.eta) })}
@@ -236,7 +241,7 @@ export default function InHouse() {
                         </div>
                       </div>
                     </td>
-                    <td className="px-3 py-2.5 tabular-nums">
+                    <td className="hidden px-3 py-2.5 tabular-nums sm:table-cell">
                       {row.room ? row.room.split("-").pop() : <span className="text-zinc-400">{t("Unassigned")}</span>}
                     </td>
                     <td className="hidden px-3 py-2.5 text-zinc-600 sm:table-cell">
@@ -251,7 +256,7 @@ export default function InHouse() {
                     <td className="px-3 py-2.5 text-end">
                       <Balance row={row} />
                     </td>
-                    <td className="px-4 py-2.5" onClick={(e) => e.stopPropagation()}>
+                    <td className="px-3 py-2.5 sm:px-4" onClick={(e) => e.stopPropagation()}>
                       <div className="flex justify-end gap-1.5">
                         {tab === "arrivals" && date === today && (
                           <Button className="px-2.5 py-1 text-xs" onClick={() => setCheckingIn(row.name)}>

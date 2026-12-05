@@ -34,7 +34,7 @@ export default function SetupNag() {
 
   if (!list) return null
   return (
-    <div className="flex items-center gap-3 border-b border-brand-200 bg-brand-50 px-4 py-2 text-sm text-brand-800">
+    <div className="flex items-center gap-3 border-b border-brand-200 bg-brand-50 px-3 py-2 text-sm text-brand-800 sm:px-4">
       <ListChecks className="size-4 shrink-0" aria-hidden />
       <span className="min-w-0 flex-1">
         {t("Finish setting up: {done} of {total} done.", { done: list.done, total: list.total })}{" "}
@@ -43,6 +43,8 @@ export default function SetupNag() {
       <button
         type="button"
         aria-label={t("Hide for a week")}
+        title={t("Hide for a week")}
+        className="-my-1 -me-2 grid size-8 shrink-0 place-items-center rounded-md hover:bg-brand-100"
         onClick={() => {
           try {
             localStorage.setItem(key(property), String(Date.now() + 7 * 86400000))

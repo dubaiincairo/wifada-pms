@@ -13,7 +13,8 @@ import { subscribeRealtime } from "../lib/realtime"
 import { serverError } from "../lib/resource"
 import { cur, moneyLocale } from "../lib/money"
 import { cn } from "../lib/utils"
-import { t as translate, tn, useUILanguage } from "../lib/i18n"
+import { t as translate, tn, useUILanguage, localName } from "../lib/i18n"
+import { billLabel } from "./pos/billLabel"
 
 const inr = (n: unknown) =>
   Number(n ?? 0).toLocaleString(moneyLocale(), { maximumFractionDigits: 0 })
@@ -60,8 +61,8 @@ function today() {
 function ago(ts?: string) {
   if (!ts) return ""
   const mins = Math.max(0, Math.round((Date.now() - new Date(ts.replace(" ", "T")).getTime()) / 60000))
-  if (mins < 60) return `${mins}m`
-  return `${Math.floor(mins / 60)}h ${mins % 60}m`
+  if (mins < 60) return translate("{v0}m", { v0: mins })
+  return translate("{h}h {m}m", { h: Math.floor(mins / 60), m: mins % 60 })
 }
 
 function Kpi({ icon: Icon, label, value, sub, tone }: {
@@ -98,7 +99,7 @@ function BucketBars({ title, rows }: { title: string; rows: Bucket[] }) {
             <div className="flex items-baseline justify-between text-sm">
               <span className="font-medium text-zinc-700">{translate(r.label)}</span>
               <span className="tabular-nums text-zinc-600">
-                {cur()}{inr(r.total)} <span className="text-xs text-zinc-400">· {r.bills}{translate(" bill")}{r.bills === 1 ? "" : translate("s")}</span>
+                {cur()}{inr(r.total)} <span className="text-xs text-zinc-400">· {tn(r.bills, "{n} bill", "{n} bills")}</span>
               </span>
             </div>
             <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-zinc-100">
@@ -148,21 +149,24 @@ export default function PosDashboard() {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="flex items-center gap-2 text-xl font-bold text-zinc-800">
-          <TrendingUp className="size-5 text-brand-600" />{translate("F&B Dashboard")}<select className={inputCls + " font-normal"} value={outlet} onChange={(e) => setOutlet(e.target.value)}>
-            {outlets.map((o) => <option key={o.name} value={o.name}>{o.outlet_name}</option>)}
+        <div className="flex items-center gap-2">
+          <h1 className="flex items-center gap-2 text-xl font-bold text-zinc-800">
+            <TrendingUp className="size-5 text-brand-600" aria-hidden />{translate("F&B Dashboard")}
+          </h1>
+          <select className={inputCls} value={outlet} aria-label={translate("Outlet")} onChange={(e) => setOutlet(e.target.value)}>
+            {outlets.map((o) => <option key={o.name} value={o.name}>{localName(o.outlet_name)}</option>)}
           </select>
-        </h1>
+        </div>
         <div className="flex flex-wrap items-center gap-2">
           <input type="date" aria-label={translate("From")} className={inputCls} value={date} max={today()}
             onChange={(e) => setDate(e.target.value || today())} />
-          <span className="text-sm text-zinc-400">→</span>
+          <span className="inline-block text-sm text-zinc-400 rtl:rotate-180" aria-hidden>→</span>
           <input type="date" aria-label={translate("To")} className={inputCls} value={toDate || date}
             min={date} max={today()}
             onChange={(e) => setToDate(e.target.value === date ? "" : e.target.value)} />
           <Link to="/pos"
             className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-sm font-medium text-zinc-600 hover:bg-zinc-50">
-            <UtensilsCrossed className="size-4" />{translate("Open POS")}</Link>
+            <UtensilsCrossed className="size-4" aria-hidden />{translate("Open POS")}</Link>
         </div>
       </div>
 
@@ -188,7 +192,7 @@ export default function PosDashboard() {
             <Kpi icon={Gift} label={translate("Complimentary")} value={String(data.nc.count)} tone="amber"
               sub={translate("{v0}{v1} given away", { v0: String(cur()), v1: String(inr(data.nc.value)) })} />
             <Kpi icon={ChefHat} label={translate("Fire → ready")}
-              value={data.avg_fire_to_ready_mins === null ? "-" : `${data.avg_fire_to_ready_mins}m`}
+              value={data.avg_fire_to_ready_mins === null ? "-" : translate("{n} min", { n: data.avg_fire_to_ready_mins })}
               sub={translate("kitchen average")} />
           </div>
 
@@ -209,7 +213,7 @@ export default function PosDashboard() {
                   {data.open_bills.map((b) => (
                     <li key={b.name} className="flex items-center justify-between gap-2 py-1.5 text-sm">
                       <span className="min-w-0">
-                        <span className="font-medium text-zinc-700">{translate(b.label)}</span>
+                        <span className="font-medium text-zinc-700">{billLabel(b.label)}</span>
                         <span className="ms-1.5 text-xs text-zinc-400">
                           {b.order_type}{b.kot_no ? translate(" · KOT {v0}", { v0: String(b.kot_no) }) : ""} · {translate(b.status)}
                         </span>
@@ -264,7 +268,7 @@ export default function PosDashboard() {
                   {data.nc.bills.map((b) => (
                     <li key={b.name} className="flex items-start justify-between gap-2">
                       <span className="min-w-0">
-                        <span className="font-medium text-zinc-700">{translate(b.label)}</span>
+                        <span className="font-medium text-zinc-700">{billLabel(b.label)}</span>
                         <span className="block truncate text-xs text-zinc-400">{translate("auth: ")}{b.authorized_by}{b.note ? ` · ${b.note}` : ""}
                         </span>
                       </span>
@@ -287,7 +291,7 @@ export default function PosDashboard() {
                     <li key={`${v.order}-${i}`} className="flex items-start justify-between gap-2">
                       <span className="min-w-0">
                         <span className="font-medium text-zinc-700">{Math.round(v.qty)}× {v.item_name}</span>
-                        <span className="block truncate text-xs text-zinc-400">{translate(v.label)} · {v.reason || translate("no reason")}</span>
+                        <span className="block truncate text-xs text-zinc-400">{billLabel(v.label)} · {v.reason || translate("no reason")}</span>
                       </span>
                       <span className="shrink-0 tabular-nums text-zinc-600">{cur()}{inr(v.amount)}</span>
                     </li>
@@ -307,7 +311,7 @@ export default function PosDashboard() {
                   {data.cancellations.map((c) => (
                     <li key={c.name} className="flex items-start justify-between gap-2">
                       <span className="min-w-0">
-                        <span className="font-medium text-zinc-700">{translate(c.label)}</span>
+                        <span className="font-medium text-zinc-700">{billLabel(c.label)}</span>
                         <span className="block truncate text-xs text-zinc-400">{c.reason || translate("no reason recorded")}</span>
                       </span>
                       <span className="shrink-0 tabular-nums text-zinc-600">{cur()}{inr(c.order_total)}</span>

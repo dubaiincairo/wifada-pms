@@ -50,7 +50,13 @@ export function StatCard({
         <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand-700">
           {icon}
         </span>
-        <span className="truncate text-[13px] font-medium text-zinc-500">
+        {/* two lines before it clips: Arabic KPI names ("متوسط سعر الغرفة",
+            "إيراد الغرفة المتاحة") are longer than ADR / RevPAR and were cut
+            to "متوسط سعر الغ..." on a phone's half-width card */}
+        <span
+          className="line-clamp-2 min-w-0 text-[13px] font-medium leading-snug text-zinc-500"
+          title={translate(label)}
+        >
           {translate(label)}
         </span>
       </div>
@@ -96,10 +102,11 @@ export function StatCard({
             down ? "text-rose-600" : "text-emerald-600",
           )}
         >
+          {/* trend arrows point along the reading direction */}
           {down ? (
-            <ArrowDownRight className="size-3.5" />
+            <ArrowDownRight className="size-3.5 rtl:-scale-x-100" aria-hidden />
           ) : (
-            <ArrowUpRight className="size-3.5" />
+            <ArrowUpRight className="size-3.5 rtl:-scale-x-100" aria-hidden />
           )}
           <span className="text-zinc-500">{delta.value}</span>
         </div>

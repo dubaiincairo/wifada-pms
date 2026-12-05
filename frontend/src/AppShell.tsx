@@ -113,7 +113,7 @@ function SearchShortcut() {
     >
       <Search className="size-4 shrink-0" aria-hidden />
       <span className="truncate whitespace-nowrap">{t("Search guests, bookings, screens, settings…")}</span>
-      <kbd className="ms-auto hidden rounded border border-zinc-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-zinc-500 md:inline">
+      <kbd className="ms-auto hidden rounded border border-zinc-200 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-zinc-500 md:inline rtl:md:hidden">
         {combo}
       </kbd>
     </button>
@@ -171,13 +171,13 @@ function AccountMenu({
         aria-expanded={open}
         aria-haspopup="menu"
         title={t(user)}
-        className="inline-flex max-w-[11rem] items-center gap-1.5 rounded-lg px-1.5 py-1 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900"
+        className="inline-flex max-w-[11rem] items-center gap-1.5 rounded-lg p-1 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 sm:px-1.5"
       >
         <Avatar name={user} className="size-7 text-[10px]" />
         <span className="hidden min-w-0 truncate text-xs font-medium sm:inline">
           {t(user)}
         </span>
-        <ChevronDown className="size-3.5 shrink-0 text-zinc-400" aria-hidden />
+        <ChevronDown className="hidden size-3.5 shrink-0 text-zinc-400 sm:block" aria-hidden />
       </button>
       {open && (
         <div
@@ -277,17 +277,19 @@ function AccountMenu({
 function LanguageToggle() {
   const { t, lang } = useT()
   const langs = useOfferedLanguages()
+  // On a phone the header has no room for "English ⌄": the globe alone shows,
+  // with the (transparent) select laid over it so a tap still opens the list.
   return (
     <label
       title={t("Language")}
-      className="flex items-center gap-1 rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700"
+      className="relative grid size-9 place-items-center rounded-lg text-zinc-500 focus-within:outline-2 focus-within:outline-brand-600 hover:bg-zinc-100 hover:text-zinc-700 sm:flex sm:size-auto sm:items-center sm:gap-1 sm:p-1.5"
     >
       <Globe className="size-4 shrink-0" aria-hidden />
       <select
         aria-label={t("Language")}
         value={lang}
         onChange={(e) => setLang(e.target.value)}
-        className="max-w-[6rem] cursor-pointer bg-transparent text-xs outline-none"
+        className="absolute inset-0 size-full cursor-pointer opacity-0 sm:static sm:size-auto sm:max-w-[6rem] sm:bg-transparent sm:text-xs sm:opacity-100 sm:outline-none"
       >
         {langs.map((l) => (
           <option key={l.code} value={l.code}>
@@ -571,8 +573,8 @@ export default function AppShell() {
             </span>
             <span className="truncate" title={t(item.label)}>{t(item.label)}</span>
             <span className={cn(
-              "ms-auto rounded-full px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide",
-              isActive ? "bg-white/20 text-white" : "bg-brand-100 text-brand-700",
+              "ms-auto shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide",
+              isActive ? "bg-white text-brand-700" : "bg-brand-100 text-brand-700",
             )}>{t("AI")}</span>
           </>
         )}
@@ -610,7 +612,7 @@ export default function AppShell() {
     return groups.map((g, gi) => (
       <div key={g.label ?? `ungrouped-${gi}`} className={gi > 0 ? "mt-3" : undefined}>
         {g.label ? (
-          <div className="mb-1 px-2.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-400">
+          <div className="mb-1 px-2.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-500 rtl:text-xs">
             {t(g.label)}
           </div>
         ) : null}
@@ -733,7 +735,7 @@ export default function AppShell() {
 
       <div className="flex min-w-0 flex-1 flex-col">
         {!kiosk && (
-        <header className="sticky top-0 z-40 flex min-w-0 items-center gap-2 border-b border-zinc-200 bg-white/90 px-4 py-2.5 backdrop-blur">
+        <header className="sticky top-0 z-40 flex min-w-0 items-center gap-1 border-b border-zinc-200 bg-white/90 px-2 py-2.5 backdrop-blur sm:gap-2 sm:px-4">
           <button
             type="button"
             className="grid size-8 shrink-0 place-items-center rounded-md text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800 sm:hidden"
@@ -764,7 +766,7 @@ export default function AppShell() {
               {localName(properties[0]?.property_name ?? "")}
             </span>
           )}
-          <div className="flex min-w-0 flex-1 justify-center px-2">
+          <div className="flex min-w-0 flex-1 justify-center sm:px-2">
             <div className="hidden w-full max-w-md lg:block">
               <SearchShortcut />
             </div>
@@ -778,12 +780,12 @@ export default function AppShell() {
               <Search className="size-4" aria-hidden />
             </button>
           </div>
-          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-3">
             <NotificationBell property={property} />
             <LanguageToggle />
             {user ? <AccountMenu user={user} onSignOut={signOut} /> : null}
             {canBook && (
-              <Button onClick={() => setBooking({})} aria-label={t("New booking")}>
+              <Button onClick={() => setBooking({})} aria-label={t("New booking")} className="px-2.5 sm:px-3">
                 <Plus className="size-4" aria-hidden />
                 <span className="hidden sm:inline">{t("New booking")}</span>
               </Button>
@@ -802,7 +804,7 @@ export default function AppShell() {
                     ? "h-[100dvh] overflow-hidden p-0"
                     : "min-h-[calc(100dvh-3.5rem)] overflow-auto p-3 lg:min-h-0 lg:flex-1 lg:overflow-hidden",
                 )
-              : "w-full max-w-none px-4 py-6 lg:px-6"
+              : "w-full max-w-none px-4 pb-24 pt-6 lg:px-6"
           }
         >
           <ErrorBoundary>

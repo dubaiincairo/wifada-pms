@@ -7,7 +7,8 @@ import { useCashierAuth } from "../lib/cashierAuth"
 import { Button } from "../components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card"
 import { fmtAmount } from "../lib/money"
-import { useT, t as translate } from "../lib/i18n"
+import { useT, t as translate, localName } from "../lib/i18n"
+import { fmtDay } from "./AuditPack"
 
 
 const inr = (n: unknown) =>
@@ -124,7 +125,7 @@ export default function PettyCash() {
           <p className="mt-1 flex flex-wrap items-center gap-1.5 text-sm text-zinc-500">
             <Building2 className="size-3.5 shrink-0" aria-hidden />
             <span className="font-medium text-zinc-800">
-              {report?.property_name || property}
+              {localName(report?.property_name) || property}
             </span>
             <span>· {t("This property only - switch hotel in the header to see another.")}</span>
           </p>
@@ -202,18 +203,22 @@ export default function PettyCash() {
         <CardContent className="grid gap-3 sm:grid-cols-2">
           <input
             className="rounded-lg border border-zinc-300 px-3 py-2 text-sm"
+            aria-label={t("Payee")}
             placeholder={t("Payee")}
             value={payee}
             onChange={(e) => setPayee(e.target.value)}
           />
           <input
             className="rounded-lg border border-zinc-300 px-3 py-2 text-sm"
+            inputMode="decimal"
+            aria-label={t("Amount")}
             placeholder={t("Amount")}
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
           />
           <select
             className="rounded-lg border border-zinc-300 px-3 py-2 text-sm"
+            aria-label={t("Category")}
             value={category}
             onChange={(e) => setCategory(e.target.value)}
           >
@@ -223,6 +228,7 @@ export default function PettyCash() {
           </select>
           <input
             className="rounded-lg border border-zinc-300 px-3 py-2 text-sm sm:col-span-2"
+            aria-label={t("Reason")}
             placeholder={t("Reason")}
             value={reason}
             onChange={(e) => setReason(e.target.value)}
@@ -245,29 +251,32 @@ export default function PettyCash() {
             {t("{n} posted", { n: report?.voucher_count ?? 0 })}
           </p>
         </div>
-        <table className="w-full table-fixed text-start text-sm">
+        <table className="w-full min-w-[36rem] table-fixed text-start text-sm">
           <thead className="text-xs uppercase tracking-wide text-zinc-400">
             <tr>
               <th className="w-[14%] px-3 py-2">{t("Date")}</th>
               <th className="w-[22%] px-3 py-2">{t("Payee")}</th>
               <th className="w-[16%] px-3 py-2">{t("Category")}</th>
-              <th className="w-[14%] px-3 py-2">{t("Amount")}</th>
+              <th className="w-[14%] px-3 py-2 text-end">{t("Amount")}</th>
               <th className="px-3 py-2">{t("Reason")}</th>
             </tr>
           </thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.name} className="border-t border-zinc-50">
-                <td className="px-3 py-2">{String(r.voucher_date ?? "")}</td>
+                <td className="whitespace-nowrap px-3 py-2">{r.voucher_date ? fmtDay(r.voucher_date) : ""}</td>
                 <td className="px-3 py-2">{String(r.payee ?? "")}</td>
-                <td className="px-3 py-2">{String(r.category ?? "")}</td>
-                <td className="px-3 py-2 tabular-nums">{inr(r.amount)}</td>
+                <td className="px-3 py-2">{translate(String(r.category ?? ""))}</td>
+                <td className="px-3 py-2 text-end tabular-nums">{inr(r.amount)}</td>
                 <td className="truncate px-3 py-2 text-zinc-500">
                   {String(r.reason ?? "")}
                 </td>
               </tr>
             ))}
-            {!rows.length ? (
+            {!report && !err ? (
+              <tr><td colSpan={5} className="px-3 py-10 text-center text-zinc-400">{t("Loading…")}</td></tr>
+            ) : null}
+            {report && !rows.length ? (
               <tr>
                 <td colSpan={5} className="px-3 py-10 text-center text-zinc-400">
                   {t(

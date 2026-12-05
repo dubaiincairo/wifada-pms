@@ -84,6 +84,7 @@ export default function CashierShiftReport() {
       } else {
         setSessionDetail(null)
       }
+      setErr(null)
     } catch (e) {
       setErr(serverError(e))
     }
@@ -129,7 +130,7 @@ export default function CashierShiftReport() {
             value={date}
             onChange={(e) => setDate(e.target.value)}
           />
-          <span className="text-sm text-zinc-400">→</span>
+          <span aria-hidden className="inline-block text-sm text-zinc-400 rtl:-scale-x-100">→</span>
           <input
             type="date"
             aria-label={t("To")}
@@ -143,15 +144,15 @@ export default function CashierShiftReport() {
       {err ? <p className="text-sm text-rose-600">{translate(err)}</p> : null}
 
       <div className="overflow-x-auto rounded-xl border border-zinc-200 bg-white">
-        <table className="w-full table-fixed text-start text-sm">
+        <table className="w-full min-w-[36rem] table-fixed text-start text-sm">
           <thead className="border-b text-xs uppercase text-zinc-400">
             <tr>
               <th className="w-[28%] px-3 py-2">{t("Cashier")}</th>
               <th className="w-[12%] px-3 py-2">{t("Status")}</th>
-              <th className="px-3 py-2">{t("Cash")}</th>
-              <th className="px-3 py-2">{t("Card")}</th>
-              {instant ? <th className="px-3 py-2">{t(instant)}</th> : null}
-              <th className="px-3 py-2">{t("Variance")}</th>
+              <th className="px-3 py-2 text-end">{t("Cash")}</th>
+              <th className="px-3 py-2 text-end">{t("Card")}</th>
+              {instant ? <th className="px-3 py-2 text-end">{t(instant)}</th> : null}
+              <th className="px-3 py-2 text-end">{t("Variance")}</th>
             </tr>
           </thead>
           <tbody>
@@ -167,21 +168,28 @@ export default function CashierShiftReport() {
                   onClick={() => pickSession(String(s.name))}
                 >
                   <td className="px-3 py-2.5 font-medium text-zinc-800">
-                    {String(s.cashier_id || s.user)}
+                    {/* a real button, so the keyboard can pick a till too */}
+                    <button type="button" aria-pressed={active} className="text-start hover:underline"
+                      onClick={(e) => { e.stopPropagation(); pickSession(String(s.name)) }}>
+                      {String(s.cashier_id || s.user)}
+                    </button>
                   </td>
                   <td className="px-3 py-2.5">
                     <Badge tone={s.status === "Open" ? "green" : "zinc"}>
-                      {String(s.status)}
+                      {translate(String(s.status))}
                     </Badge>
                   </td>
-                  <td className="px-3 py-2.5 tabular-nums">{inr(s.system_cash)}</td>
-                  <td className="px-3 py-2.5 tabular-nums">{inr(s.system_card)}</td>
-                  {instant ? <td className="px-3 py-2.5 tabular-nums">{inr(s.system_upi)}</td> : null}
-                  <td className="px-3 py-2.5 tabular-nums">{inr(s.variance)}</td>
+                  <td className="px-3 py-2.5 text-end tabular-nums">{inr(s.system_cash)}</td>
+                  <td className="px-3 py-2.5 text-end tabular-nums">{inr(s.system_card)}</td>
+                  {instant ? <td className="px-3 py-2.5 text-end tabular-nums">{inr(s.system_upi)}</td> : null}
+                  <td className="px-3 py-2.5 text-end tabular-nums">{s.status === "Open" ? "-" : inr(s.variance)}</td>
                 </tr>
               )
             })}
-            {!report?.sessions?.length ? (
+            {!report && !err ? (
+              <tr><td colSpan={instant ? 6 : 5} className="px-3 py-10 text-center text-zinc-400">{t("Loading…")}</td></tr>
+            ) : null}
+            {report && !report.sessions?.length ? (
               <tr>
                 <td colSpan={instant ? 6 : 5} className="px-3 py-10 text-center text-zinc-400">
                   {t("No sessions on this date. Open a till on My Till to start a shift.")}
@@ -202,7 +210,7 @@ export default function CashierShiftReport() {
               </span>
             </h2>
             <Badge tone={sessionDetail.status === "Open" ? "green" : "zinc"}>
-              {String(sessionDetail.status || "")}
+              {translate(String(sessionDetail.status || ""))}
             </Badge>
           </div>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
@@ -216,8 +224,11 @@ export default function CashierShiftReport() {
                 [t("Drops"), totals.drops],
                 [t("Petty cash"), totals.petty_cash],
                 [t("Expected"), totals.expected_cash ?? sessionDetail.expected_cash],
-                [t("Counted"), sessionDetail.counted_cash],
-                [t("Variance"), sessionDetail.variance],
+                // an open till has no count yet
+                ...(sessionDetail.status === "Open" ? [] : [
+                  [t("Counted"), sessionDetail.counted_cash],
+                  [t("Variance"), sessionDetail.variance],
+                ]),
               ] as [string, unknown][]
             ).map(([label, val]) => (
               <div
@@ -241,13 +252,13 @@ export default function CashierShiftReport() {
           {t("Journal by kind / mode")}
         </h2>
         <div className="overflow-x-auto rounded-xl border border-zinc-200 bg-white">
-          <table className="w-full table-fixed text-start text-sm">
+          <table className="w-full min-w-[28rem] table-fixed text-start text-sm">
             <thead className="border-b text-xs uppercase text-zinc-400">
               <tr>
                 <th className="w-[30%] px-3 py-2">{t("Kind")}</th>
-                <th className="w-[25%] px-3 py-2">{t("Mode")}</th>
-                <th className="px-3 py-2">{t("Txns")}</th>
-                <th className="px-3 py-2">{t("Total")}</th>
+                <th className="w-[25%] px-3 py-2">{t("Payment mode")}</th>
+                <th className="px-3 py-2 text-end">{t("Txns")}</th>
+                <th className="px-3 py-2 text-end">{t("Total")}</th>
               </tr>
             </thead>
             <tbody>
@@ -255,11 +266,11 @@ export default function CashierShiftReport() {
                 <tr key={i} className="border-t">
                   <td className="px-3 py-2">{translate(j.kind)}</td>
                   <td className="px-3 py-2">{translate(j.mode)}</td>
-                  <td className="px-3 py-2 tabular-nums">{j.txns}</td>
-                  <td className="px-3 py-2 tabular-nums">{inr(j.total)}</td>
+                  <td className="px-3 py-2 text-end tabular-nums">{j.txns}</td>
+                  <td className="px-3 py-2 text-end tabular-nums">{inr(j.total)}</td>
                 </tr>
               ))}
-              {!report?.journal?.length ? (
+              {report && !report.journal?.length ? (
                 <tr>
                   <td colSpan={4} className="px-3 py-8 text-center text-zinc-400">
                     {t("No journal lines for this date.")}

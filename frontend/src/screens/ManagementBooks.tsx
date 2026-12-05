@@ -7,6 +7,10 @@ import { Button } from "../components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card"
 import { fmtMoney, taxLabel, useLocale } from "../lib/money"
 import { t as translate, useUILanguage } from "../lib/i18n"
+import { fmtDay } from "./AuditPack"
+
+// the server's tax name ("VAT") is a key like any other label
+const taxName = () => translate(taxLabel())
 
 // Management P&L (/profit-and-loss) and balance sheet (/balance-sheet),
 // from kamra.books. Not statutory accounts: the screen says so.
@@ -124,11 +128,14 @@ function ProfitAndLoss() {
       <div className="flex flex-wrap items-end gap-2">
         <Button variant="outline" onClick={() => setRange(monthRange(0))}>{translate("This month")}</Button>
         <Button variant="outline" onClick={() => setRange(monthRange(-1))}>{translate("Last month")}</Button>
-        <input type="date" className={input} value={range[0]} onChange={(e) => setRange([e.target.value, range[1]])} />
-        <span className="pb-2 text-zinc-400">{translate("to")}</span>
-        <input type="date" className={input} value={range[1]} onChange={(e) => setRange([range[0], e.target.value])} />
+        <input type="date" className={input} value={range[0]} max={range[1] || undefined} aria-label={translate("From date")}
+          onChange={(e) => setRange([e.target.value, range[1]])} />
+        <span className="pb-2 text-zinc-400" aria-hidden>{translate("to")}</span>
+        <input type="date" className={input} value={range[1]} min={range[0] || undefined} aria-label={translate("To date")}
+          onChange={(e) => setRange([range[0], e.target.value])} />
       </div>
       {err ? <p className="text-sm text-rose-600">{translate(err)}</p> : null}
+      {!data && !err ? <p className="py-6 text-center text-sm text-zinc-400">{translate("Loading…")}</p> : null}
       {data ? (
         <div className="grid gap-4 lg:grid-cols-2">
           <Card>
@@ -155,8 +162,8 @@ function ProfitAndLoss() {
           <Card className="lg:col-span-2">
             <CardContent className="pt-4 text-sm">
               <Row label={translate("Profit for the period")} amount={data.net} strong />
-              <Row label={translate("{v0} collected on bills (owed to the government)", { v0: taxLabel() })} amount={data.tax_collected} muted />
-              <Row label={translate("{v0} paid on supplier bills", { v0: taxLabel() })} amount={data.tax_on_bills} muted />
+              <Row label={translate("{v0} collected on bills (owed to the government)", { v0: taxName() })} amount={data.tax_collected} muted />
+              <Row label={translate("{v0} paid on supplier bills", { v0: taxName() })} amount={data.tax_on_bills} muted />
             </CardContent>
           </Card>
         </div>
@@ -189,6 +196,7 @@ function BalanceSheet() {
         <input type="date" className={input} value={asOf} max={iso(new Date())} onChange={(e) => setAsOf(e.target.value)} />
       </label>
       {err ? <p className="text-sm text-rose-600">{translate(err)}</p> : null}
+      {!data && !err ? <p className="py-6 text-center text-sm text-zinc-400">{translate("Loading…")}</p> : null}
       {data ? (
         <div className="grid gap-4 lg:grid-cols-2">
           <Card>
@@ -208,8 +216,8 @@ function BalanceSheet() {
           <Card className="lg:col-span-2">
             <CardContent className="pt-4 text-sm">
               <Row label={translate("Owed to the hotel, less owed by it")} amount={data.net} strong />
-              <Row label={translate("{v0} collected since {v1}", { v0: taxLabel(), v1: data.tax_month_from })} amount={data.tax_collected_month} muted />
-              <Row label={translate("{v0} paid on supplier bills since {v1}", { v0: taxLabel(), v1: data.tax_month_from })} amount={data.tax_on_bills_month} muted />
+              <Row label={translate("{v0} collected since {v1}", { v0: taxName(), v1: fmtDay(data.tax_month_from) })} amount={data.tax_collected_month} muted />
+              <Row label={translate("{v0} paid on supplier bills since {v1}", { v0: taxName(), v1: fmtDay(data.tax_month_from) })} amount={data.tax_on_bills_month} muted />
             </CardContent>
           </Card>
         </div>

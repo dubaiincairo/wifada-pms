@@ -12,6 +12,7 @@ import { Button } from "../components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card"
 import { fmtAmount } from "../lib/money"
 import { useT, t as translate } from "../lib/i18n"
+import { fmtDay } from "./AuditPack"
 
 
 const inr = (n: unknown) =>
@@ -86,7 +87,7 @@ export default function CashierBoard() {
   const [busy, setBusy] = useState(false)
 
   const termName = (id: string | null) =>
-    id ? (terminals.find((x) => x.name === id)?.terminal_name ?? id) : t("Default")
+    id ? translate(terminals.find((x) => x.name === id)?.terminal_name ?? id) : t("Default")
 
   const load = useCallback(async () => {
     try {
@@ -172,7 +173,7 @@ export default function CashierBoard() {
           <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">{t("All tills")}</h1>
           <p className="mt-1 text-sm text-zinc-500">
             {t("Business date")}{" "}
-            <span className="font-medium text-zinc-700">{board?.business_date ?? "-"}</span>
+            <span className="font-medium text-zinc-700">{board?.business_date ? fmtDay(board.business_date) : "-"}</span>
           </p>
         </div>
         <Link
@@ -189,14 +190,15 @@ export default function CashierBoard() {
         </div>
       ) : null}
 
+      {!board && !err ? <p className="py-6 text-center text-sm text-zinc-400">{t("Loading…")}</p> : null}
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {(board?.tills ?? []).map((tl) => (
           <Card key={tl.name ?? "default"}>
             <CardHeader className="pb-2">
               <CardTitle className="flex items-center justify-between gap-2 text-base">
                 <span className="flex items-center gap-2">
-                  {tl.kind === "Cash Office" ? <Landmark className="size-4" /> : null}
-                  {tl.terminal_name}
+                  {tl.kind === "Cash Office" ? <Landmark className="size-4" aria-hidden /> : null}
+                  {translate(tl.terminal_name)}
                 </span>
                 <span
                   className={
@@ -247,6 +249,7 @@ export default function CashierBoard() {
                       <input
                         className="w-full rounded-lg border border-zinc-300 px-3 py-1.5 text-sm"
                         placeholder={t("Amount to bank")}
+                        aria-label={t("Amount to bank")}
                         inputMode="decimal"
                         value={bankAmt[tl.name] ?? ""}
                         onChange={(e) => setBankAmt({ ...bankAmt, [tl.name!]: e.target.value })}
@@ -276,7 +279,8 @@ export default function CashierBoard() {
             {board.pending_transfers.map((x) => (
               <div key={x.name} className="flex items-center justify-between gap-3 text-sm">
                 <span className="text-zinc-600">
-                  {termName(x.from_terminal)} → {termName(x.to_terminal)} · {x.requested_by}
+                  {termName(x.from_terminal)} <span aria-hidden className="inline-block rtl:-scale-x-100">→</span>{" "}
+                  {termName(x.to_terminal)} · {x.requested_by}
                 </span>
                 <span className="flex items-center gap-3">
                   <span className="font-semibold tabular-nums">{inr(x.amount)}</span>
@@ -302,7 +306,7 @@ export default function CashierBoard() {
             {board.variance_review.map((v) => (
               <div key={v.name} className="flex items-center justify-between gap-3 text-sm">
                 <span className="text-zinc-600">
-                  {v.user} · {v.business_date}
+                  {v.user} · {fmtDay(v.business_date)}
                 </span>
                 <span className="flex items-center gap-3">
                   <span className="font-semibold tabular-nums text-rose-700">{inr(v.variance)}</span>
@@ -335,7 +339,8 @@ export default function CashierBoard() {
         </CardHeader>
         <CardContent className="pt-0">
           {terminals.length ? (
-            <table className="w-full text-start text-sm">
+            <div className="overflow-x-auto">
+            <table className="w-full min-w-[32rem] text-start text-sm">
               <thead className="text-xs uppercase tracking-wide text-zinc-400">
                 <tr>
                   <th className="py-2 pe-3">{t("Name")}</th>
@@ -349,7 +354,7 @@ export default function CashierBoard() {
                 {terminals.map((x) => (
                   <tr key={x.name} className="border-t border-zinc-100">
                     <td className="py-2 pe-3">
-                      {x.terminal_name}
+                      {translate(x.terminal_name)}
                       {x.disabled ? (
                         <span className="ms-2 text-xs text-zinc-400">{t("Disabled")}</span>
                       ) : null}
@@ -372,6 +377,7 @@ export default function CashierBoard() {
                 ))}
               </tbody>
             </table>
+            </div>
           ) : (
             <p className="rounded-lg border border-dashed border-zinc-200 px-4 py-6 text-center text-sm text-zinc-500">
               {t("No terminals yet. Everyone works from the Default till, as before.")}

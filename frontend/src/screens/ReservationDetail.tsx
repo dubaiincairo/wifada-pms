@@ -47,7 +47,13 @@ import StayRates from "../components/StayRates"
 import ChangeGuestDialog from "../components/ChangeGuestDialog"
 import { useAuth } from "../lib/auth"
 import { cur, fmtAmount } from "../lib/money"
-import { t as translate, tn, useUILanguage } from "../lib/i18n"
+import { t as translate, tn, useUILanguage, localName, uiDateLocale } from "../lib/i18n"
+
+/** "2026-12-05" as "5 Dec 2026" in the screen's language. */
+const fmtDate = (d?: string | null) =>
+  d ? new Date(d.slice(0, 10) + "T00:00:00").toLocaleDateString(uiDateLocale(undefined), {
+    day: "numeric", month: "short", year: "numeric",
+  }) : ""
 
 const inr = (n: number) =>
   `${cur()}` + fmtAmount(n || 0)
@@ -141,8 +147,8 @@ function IdentityCard({ d, reload }: { d: Detail; reload: () => void }) {
       }
     >
       <dl className="mb-3 grid grid-cols-2 gap-3">
-        <Field label={translate("Pre-check-in")} value={d.precheckin_status} />
-        <Field label={translate("ID captured by")} value={d.id_document_source} />
+        <Field label={translate("Pre-check-in")} value={d.precheckin_status ? translate(d.precheckin_status) : null} />
+        <Field label={translate("ID captured by")} value={d.id_document_source ? translate(d.id_document_source) : null} />
       </dl>
 
       {img ? (
@@ -487,7 +493,7 @@ export default function ReservationDetail({
             <Field
               label={translate("Guests")}
               value={`${tn(d.adults, "{n} adult", "{n} adults")}${
-                d.children ? ` · ${d.children} child` : ""
+                d.children ? ` · ${tn(d.children, "{n} child", "{n} children")}` : ""
               }`}
             />
             {d.eta && <Field label={translate("ETA")} value={d.eta} />}
@@ -504,13 +510,13 @@ export default function ReservationDetail({
               />
             )}
             {d.precheckin_status && d.precheckin_status !== "Not Started" && (
-              <Field label={translate("Pre-check-in")} value={d.precheckin_status} />
+              <Field label={translate("Pre-check-in")} value={translate(d.precheckin_status)} />
             )}
           </dl>
           <StayRates reservation={name} onSaved={() => { refresh(); reload() }} />
           {d.booked_check_out_date && (
             <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
-              {translate("Left early: booked to {date}.", { date: d.booked_check_out_date })}
+              {translate("Left early: booked to {date}.", { date: fmtDate(d.booked_check_out_date) })}
               {d.early_departure_reason ? ` ${d.early_departure_reason}` : ""}
             </p>
           )}
@@ -520,7 +526,7 @@ export default function ReservationDetail({
               <ul className="mt-1 space-y-0.5 text-sm">
                 {(d.occupants ?? []).map((o, i) => (
                   <li key={i} className="flex flex-wrap justify-between gap-x-2">
-                    <span className={o.left_at ? "text-zinc-400 line-through" : ""}>{o.full_name}</span>
+                    <span className={o.left_at ? "text-zinc-400 line-through" : ""}><bdi>{o.full_name}</bdi></span>
                     <span className="text-xs tabular-nums text-zinc-500">
                       {o.arrived_at ? translate("Arrived {time}", { time: o.arrived_at.slice(0, 16) }) : ""}
                       {o.left_at ? ` · ${translate("Left {time}", { time: o.left_at.slice(0, 16) })}` : ""}
@@ -551,10 +557,10 @@ export default function ReservationDetail({
           }
         >
           <dl className="grid grid-cols-2 gap-3">
-            <Field label={translate("Room type")} value={d.room_type_name ?? d.room_type} />
-            <Field label={translate("Room")} value={d.room_number ?? d.room ?? "Unassigned"} />
-            {d.meal_plan && <Field label={translate("Meal plan")} value={d.meal_plan_name || d.meal_plan} />}
-            {d.rate_plan && <Field label={translate("Rate plan")} value={d.rate_plan} />}
+            <Field label={translate("Room type")} value={localName(d.room_type_name ?? d.room_type)} />
+            <Field label={translate("Room")} value={d.room_number ?? (d.room ? d.room.split("-").pop() : translate("Unassigned"))} />
+            {d.meal_plan && <Field label={translate("Meal plan")} value={localName(d.meal_plan_name || d.meal_plan)} />}
+            {d.rate_plan && <Field label={translate("Rate plan")} value={localName(d.rate_plan)} />}
           </dl>
           {!d.room && d.status === "Confirmed" && (
             <p className="mt-2 text-xs text-amber-600">{translate("No room assigned yet - use Assign room above before check-in.")}</p>
@@ -589,16 +595,16 @@ export default function ReservationDetail({
           {d.guest ? (
             <dl className="grid grid-cols-2 gap-3">
               <Field label={translate("Name")} value={d.guest.full_name} />
-              <Field label={translate("Phone")} value={d.guest.phone} />
-              {d.guest.email && <Field label={translate("Email")} value={d.guest.email} />}
+              <Field label={translate("Phone")} value={d.guest.phone ? <bdi dir="ltr">{d.guest.phone}</bdi> : null} />
+              {d.guest.email && <Field label={translate("Email")} value={<bdi dir="ltr">{d.guest.email}</bdi>} />}
               <Field
                 label={translate("History")}
                 value={
                   d.guest.stays > 0
                     ? `${tn(d.guest.stays, "{n} stay", "{n} stays")}${
-                        d.guest.last_stay ? ` · last ${d.guest.last_stay}` : ""
+                        d.guest.last_stay ? ` · ${translate("last {date}", { date: fmtDate(d.guest.last_stay) })}` : ""
                       }`
-                    : "First stay"
+                    : translate("First stay")
                 }
               />
             </dl>
@@ -614,14 +620,14 @@ export default function ReservationDetail({
               {d.booker && (
                 <>
                   <Field label={translate("Booker")} value={d.booker.name} />
-                  <Field label={translate("Phone")} value={d.booker.phone} />
+                  <Field label={translate("Phone")} value={d.booker.phone ? <bdi dir="ltr">{d.booker.phone}</bdi> : null} />
                   {d.booker.relation && (
-                    <Field label={translate("Relation")} value={d.booker.relation} />
+                    <Field label={translate("Relation")} value={translate(d.booker.relation)} />
                   )}
                   {d.booker.contact_preference && (
                     <Field
                       label={translate("Send updates to")}
-                      value={d.booker.contact_preference}
+                      value={translate(d.booker.contact_preference)}
                     />
                   )}
                 </>

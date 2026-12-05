@@ -8,7 +8,7 @@ import { serverError } from "../lib/resource"
 import { useAuth } from "../lib/auth"
 import { Button } from "../components/ui/button"
 import { cn } from "../lib/utils"
-import { t as translate, useUILanguage, uiDateLocale } from "../lib/i18n"
+import { t as translate, useUILanguage, uiDateLocale, localName } from "../lib/i18n"
 import {
   defaultEntry, fmtUnitCost, receiveLine, receiveRow, type ReceiveEntry,
 } from "../lib/stockCost"
@@ -112,11 +112,14 @@ function daysSince(iso: string | null): string | null {
 }
 const fmt = (n: number) => (Math.round(n * 1000) / 1000).toString()
 
+/** "OK" here is a stock level, not the button: it has its own Arabic word. */
+const statusWord = (s: Status) => translate(s === "OK" ? "stock|OK" : s)
+
 function StatusChip({ s }: { s: Status }) {
   useUILanguage()
   return (
     <span className={cn("inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-black uppercase tracking-wide", TONE[s])}>
-      {s === "NEGATIVE" && <TriangleAlert className="size-3" />}{translate(s)}
+      {s === "NEGATIVE" && <TriangleAlert className="size-3" aria-hidden />}{statusWord(s)}
     </span>
   )
 }
@@ -260,8 +263,9 @@ export default function Inventory() {
               there is no such quantity - the bar's limes are not the
               kitchen's limes. */}
           <select className="rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-sm"
+            aria-label={translate("Outlet")}
             value={outlet} onChange={(e) => setOutlet(e.target.value)}>
-            {outlets.map((o) => <option key={o.name} value={o.name}>{o.outlet_name}</option>)}
+            {outlets.map((o) => <option key={o.name} value={o.name}>{localName(o.outlet_name)}</option>)}
           </select>
           {canWrite && (
             <>
@@ -306,7 +310,7 @@ export default function Inventory() {
           <button key={s || "all"} onClick={() => setFilter(s as Status | "")}
             className={cn("rounded-lg px-3 py-1.5 text-sm font-medium",
               filter === s ? "bg-brand-600 text-white" : "bg-white text-zinc-600 ring-1 ring-zinc-200")}>
-            {translate(s) || translate("All")}{s ? ` · ${counts[s] ?? 0}` : ` · ${rows.length}`}
+            {s ? statusWord(s) : translate("All")}{s ? ` · ${counts[s] ?? 0}` : ` · ${rows.length}`}
           </button>
         ))}
       </div>
@@ -343,7 +347,7 @@ export default function Inventory() {
                       })
                       load()
                     }}>
-                    <Ban className="size-3" />86 {d.item_name}
+                    <Ban className="size-3" aria-hidden />{translate("Take {name} off the menu", { name: d.item_name })}
                   </Button>
                 ))}
               </li>
@@ -431,7 +435,7 @@ export default function Inventory() {
       )}
       {producing !== null && (
         <ProduceModal rows={shelf} outlet={outlet} initial={producing} busy={busy} error={err}
-          outletName={outlets.find((o) => o.name === outlet)?.outlet_name ?? outlet}
+          outletName={localName(outlets.find((o) => o.name === outlet)?.outlet_name ?? outlet)}
           onClose={() => { setErr(null); setProducing(null) }}
           onSubmit={(p) => act("produce", p)} />
       )}
@@ -669,6 +673,7 @@ function WasteModal({ rows, busy, error, onClose, onSubmit }: {
           </p>
         ) : (
           <select className="min-h-11 w-full rounded-lg border border-zinc-300 px-3 text-sm"
+            aria-label={translate("Ingredient")}
             value={ingredient} onChange={(e) => setIngredient(e.target.value)}>
             <option value="">{translate("Pick an ingredient…")}</option>
             {options.map((r) => (
@@ -983,7 +988,7 @@ function LedgerModal({ row, outlet, period, canCancel, onChanged, onClose }: His
                 return (
                   <tr key={e.name} className={cn(!!e.cancelled && "text-zinc-400 [&_td:not(.keep)]:line-through")}>
                     <td className="py-1.5 whitespace-nowrap text-zinc-500">{when(e.posted_at || e.creation)}</td>
-                    <td className="py-1.5"><span className="rounded bg-zinc-100 px-1.5 py-0.5 text-xs font-bold text-zinc-600">{translate(e.reason)}</span></td>
+                    <td className="py-1.5"><span className="rounded bg-zinc-100 px-1.5 py-0.5 text-xs font-bold text-zinc-600">{translate(`ledger|${e.reason}`)}</span></td>
                     <td className={cn("py-1.5 text-end font-bold tabular-nums",
                       e.cancelled ? "text-zinc-400" : e.qty_change < 0 ? "text-rose-600" : "text-emerald-600")}>
                       {change(e) > 0 ? "+" : ""}{fmt(change(e))}
@@ -1099,7 +1104,7 @@ function Purchases({ entries, uom, when }: {
                     {when(e.posted_at || e.creation)}
                     {e.cancelled ? <span className="ms-1 text-xs font-bold text-rose-600">{translate("Cancelled")}</span> : null}
                   </td>
-                  <td className="py-1.5 pe-3">{e.outlet_name || e.outlet}</td>
+                  <td className="py-1.5 pe-3">{localName(e.outlet_name || e.outlet)}</td>
                   <td className="py-1.5 pe-3 whitespace-nowrap tabular-nums">
                     {packed
                       ? `${fmt(Number(e.purchase_qty))} ${e.purchase_uom} x ${fmt(Number(e.purchase_size))} = ${fmt(Number(e.cancelled ? e.original_qty_change : e.qty_change))} ${uom}`

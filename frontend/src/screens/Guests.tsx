@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react"
 import { Columns3, Download, Search, Star } from "lucide-react"
-import { useNavigate } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import { call } from "../lib/api"
 import { Badge } from "../components/ui/badge"
-import { cur, fmtAmount } from "../lib/money"
-import { useT } from "../lib/i18n"
+import { cur, fmtAmount, moneyLocale } from "../lib/money"
+import { useT, uiDateLocale } from "../lib/i18n"
+import { Button } from "../components/ui/button"
 import {
   Card,
   CardContent,
@@ -27,6 +28,17 @@ interface GuestRow {
 
 const inr = (n: number) =>
   fmtAmount(n)
+
+/** "2026-11-27" as "27 Nov 2026" in the screen's language. */
+const fmtDate = (d: string) =>
+  new Date(d + "T00:00:00").toLocaleDateString(uiDateLocale(moneyLocale()), {
+    day: "numeric", month: "short", year: "numeric",
+  })
+
+// columns a phone hides so the name and value stay readable (the table still
+// scrolls sideways for the rest on a wider phone)
+const WIDE_ONLY = new Set(["phone", "email", "bookings", "nights", "last_stay"])
+const cell = (id: string, cls: string) => cls + (WIDE_ONLY.has(id) ? " hidden sm:table-cell" : "")
 
 // id, header, CSV value; the cell renders below
 const COLUMNS = [
@@ -69,24 +81,37 @@ export default function Guests() {
   const shown = COLUMNS.filter((c) => !hidden.has(c.id))
   const on = (id: ColId) => !hidden.has(id)
   const [rows, setRows] = useState<GuestRow[]>([])
+  // an empty table must not say "No guests found" while the list (a few
+  // seconds on a big hotel) is still on its way
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(false)
   const [search, setSearch] = useState("")
   const [page, setPage] = useState(0)
   const PAGE = 25
   const navigate = useNavigate()
 
   useEffect(() => {
+    let live = true
+    setLoading(true)
     const timer = setTimeout(() => {
       call<GuestRow[]>("kamra.api.guests_with_stats", {
         search: search || undefined,
       }).then((r) => {
+        if (!live) return
         setRows(r)
         setPage(0)
-      })
+        setError(false)
+      }).catch(() => live && setError(true))
+        .finally(() => live && setLoading(false))
     }, 250)
-    return () => clearTimeout(timer)
+    return () => {
+      live = false
+      clearTimeout(timer)
+    }
   }, [search])
 
   const visible = rows.slice(page * PAGE, page * PAGE + PAGE)
+  const pages = Math.ceil(rows.length / PAGE)
 
   function exportCsv() {
     const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`
@@ -103,14 +128,14 @@ export default function Guests() {
 
   return (
     <Card>
-      <CardHeader>
-        <div>
+      <CardHeader className="flex-wrap gap-x-4 gap-y-2">
+        <div className="min-w-0 flex-1 basis-56">
           <CardTitle>{t("Guest History")}</CardTitle>
           <p className="mt-0.5 text-xs text-zinc-400">
             {t("Every guest, their stays and lifetime value. Click for the full journey.")}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex max-w-full flex-wrap items-center gap-2">
         <button
           onClick={exportCsv}
           disabled={rows.length === 0}
@@ -161,8 +186,10 @@ export default function Guests() {
             aria-hidden
           />
           <input
-            className="rounded-lg border border-zinc-300 py-1.5 ps-8 pe-3 text-sm focus:outline-2 focus:outline-brand-600"
+            type="search"
+            className="w-full rounded-lg border border-zinc-300 py-1.5 ps-8 pe-3 text-sm focus:outline-2 focus:outline-brand-600 sm:w-56"
             placeholder={t("Name or phone…")}
+            aria-label={t("Search guests by name or phone")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -170,12 +197,13 @@ export default function Guests() {
         </div>
       </CardHeader>
       <CardContent>
-        <div className="overflow-x-auto">
+        <div className={"overflow-x-auto transition-opacity" + (loading && rows.length ? " opacity-60" : "")}
+          aria-busy={loading}>
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-zinc-200 text-start text-xs font-medium uppercase tracking-wider text-zinc-500">
                 {shown.map((c) => (
-                  <th key={c.id} className="py-2 pe-4">
+                  <th key={c.id} className={cell(c.id, "py-2 pe-4")}>
                     {c.id === "lifetime_value" ? t("Lifetime {cur}", { cur: cur() }) : t(c.label)}
                   </th>
                 ))}
@@ -189,7 +217,14 @@ export default function Guests() {
                   onClick={() => navigate(`/guests/${encodeURIComponent(g.name)}`)}
                 >
                   {on("full_name") && <td className="py-2.5 pe-4">
-                    <span className="font-medium">{g.full_name}</span>
+                    {/* a real link: keyboard and "open in new tab" reach the journey too */}
+                    <Link
+                      to={`/guests/${encodeURIComponent(g.name)}`}
+                      onClick={(e) => e.stopPropagation()}
+                      className="font-medium hover:text-brand-700 hover:underline"
+                    >
+                      {g.full_name}
+                    </Link>
                     {Boolean(g.vip) && (
                       <Star
                         className="ms-1.5 inline size-3.5 fill-amber-400 text-amber-400"
@@ -197,19 +232,21 @@ export default function Guests() {
                       />
                     )}
                   </td>}
-                  {on("phone") && <td className="py-2.5 pe-4 text-zinc-500">
-                    {g.phone ?? "-"}
+                  {on("phone") && <td className={cell("phone", "py-2.5 pe-4 text-zinc-500")}>
+                    {g.phone ? <bdi dir="ltr">{g.phone}</bdi> : "-"}
                   </td>}
-                  {on("email") && <td className="py-2.5 pe-4 text-zinc-500">{g.email ?? "-"}</td>}
-                  {on("bookings") && <td className="py-2.5 pe-4">{g.bookings}</td>}
-                  {on("stays") && <td className="py-2.5 pe-4">{g.stays}</td>}
-                  {on("nights") && <td className="py-2.5 pe-4">{g.nights}</td>}
-                  {on("lifetime_value") && <td className="py-2.5 pe-4 font-medium">
+                  {on("email") && <td className={cell("email", "py-2.5 pe-4 text-zinc-500")}>
+                    {g.email ? <bdi dir="ltr">{g.email}</bdi> : "-"}
+                  </td>}
+                  {on("bookings") && <td className={cell("bookings", "py-2.5 pe-4 tabular-nums")}>{g.bookings}</td>}
+                  {on("stays") && <td className="py-2.5 pe-4 tabular-nums">{g.stays}</td>}
+                  {on("nights") && <td className={cell("nights", "py-2.5 pe-4 tabular-nums")}>{g.nights}</td>}
+                  {on("lifetime_value") && <td className="whitespace-nowrap py-2.5 pe-4 font-medium tabular-nums">
                     {cur()}{inr(g.lifetime_value)}
                   </td>}
-                  {on("last_stay") && <td className="py-2.5 pe-4 text-zinc-500">
+                  {on("last_stay") && <td className={cell("last_stay", "whitespace-nowrap py-2.5 pe-4 text-zinc-500")}>
                     {g.last_stay ? (
-                      g.last_stay
+                      fmtDate(g.last_stay)
                     ) : (
                       <Badge tone="zinc">{t("never")}</Badge>
                     )}
@@ -221,14 +258,40 @@ export default function Guests() {
                   <td
                     colSpan={shown.length}
                     className="py-6 text-center text-sm text-zinc-400"
+                    role="status"
                   >
-                    {t("No guests found.")}
+                    {loading
+                      ? t("Loading guests…")
+                      : error
+                        ? t("Could not load the guest list. Check the connection and try again.")
+                        : search
+                          ? t("No guests found.")
+                          : t("No guests yet. A guest profile is made with their first booking.")}
                   </td>
                 </tr>
               )}
             </tbody>
           </table>
         </div>
+        {/* the list holds up to 200 guests (the server's cap); 25 a page */}
+        {pages > 1 && (
+          <div className="mt-3 flex items-center justify-between gap-2 text-sm text-zinc-500">
+            <span>{t("Page {n} of {total}", { n: page + 1, total: pages })}</span>
+            <div className="flex gap-2">
+              <Button variant="outline" disabled={page === 0} onClick={() => setPage((p) => Math.max(0, p - 1))}>
+                {t("Prev")}
+              </Button>
+              <Button variant="outline" disabled={page >= pages - 1} onClick={() => setPage((p) => p + 1)}>
+                {t("Next")}
+              </Button>
+            </div>
+          </div>
+        )}
+        {rows.length >= 200 && !search && page >= pages - 1 && (
+          <p className="mt-2 text-xs text-zinc-400">
+            {t("Showing the 200 guests with the highest lifetime value. Search by name or phone to find anyone else.")}
+          </p>
+        )}
       </CardContent>
     </Card>
   )

@@ -68,7 +68,7 @@ const SECTIONS: { title: string; items: ReportLink[] }[] = [
     title: "Revenue",
     items: [
       { to: "/dashboard", label: "Revenue dashboard", blurb: "Today and month to date by department, or the whole portfolio.", icon: LayoutDashboard, app: "revenue" },
-      { to: "/revenue-reports", label: "Revenue reports", blurb: "Pickup, pace, source and segment mix.", icon: TrendingUp, app: "revenue" },
+      { to: "/revenue-reports", label: "Revenue reports", blurb: "Month-to-date results against your targets, and where the business comes from.", icon: TrendingUp, app: "revenue" },
       { to: "/pos-dashboard", label: "F&B dashboard", blurb: "Outlet sales, covers and top items.", icon: BarChart3, app: "fnb" },
       { to: "/banquet-registers", label: "Banquet registers", blurb: "Functions, quotations, enquiries, receipts and sales.", icon: ScrollText, app: "events" },
     ],
@@ -118,7 +118,7 @@ export default function ReportsHub() {
       )}
       {sections.map((s) => (
         <section key={s.title}>
-          <h2 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">{t(s.title)}</h2>
+          <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider text-zinc-500">{t(s.title)}</h2>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {s.items.map((r) => (
               <Link

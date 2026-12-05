@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "./ui/card"
 import { cn } from "../lib/utils"
 import { cur, moneyLocale, fmtAmount, isWeekend } from "../lib/money"
 import { t as translate, useUILanguage, uiDateLocale, localName } from "../lib/i18n"
+import { isoDate } from "../lib/stay"
 
 const inr = (n: number) =>
   fmtAmount(n)
@@ -19,7 +20,9 @@ function cellTone(available: number, total: number) {
 
 const DAYS = 14
 
-const iso = (d: Date) => d.toISOString().slice(0, 10)
+// the device's calendar day: toISOString() is UTC, a day behind in Jeddah
+// between midnight and 3 a.m.
+const iso = isoDate
 
 function shift(startIso: string, byDays: number) {
   const d = new Date(startIso + "T00:00:00")
@@ -71,18 +74,20 @@ export function CalendarView(props: {
 
   return (
     <Card>
-      <CardHeader>
-        <div>
+      <CardHeader className="flex-wrap gap-x-4 gap-y-2">
+        <div className="min-w-0 flex-1 basis-56">
           <CardTitle>{translate("Availability · ")}{rangeLabel(data.dates)}</CardTitle>
-          <span className="text-xs text-zinc-400">{translate("Click a cell to start a booking")}</span>
+          {props.onPick && (
+            <span className="text-xs text-zinc-400">{translate("Click a cell to start a booking")}</span>
+          )}
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           <Button
             variant="outline"
             aria-label={translate("Previous 14 days")}
             onClick={() => setStart((s) => shift(s, -DAYS))}
           >
-            <ChevronLeft className="size-4" aria-hidden />
+            <ChevronLeft className="size-4 rtl:rotate-180" aria-hidden />
           </Button>
           <Button
             variant="outline"
@@ -102,7 +107,7 @@ export function CalendarView(props: {
             aria-label={translate("Next 14 days")}
             onClick={() => setStart((s) => shift(s, DAYS))}
           >
-            <ChevronRight className="size-4" aria-hidden />
+            <ChevronRight className="size-4 rtl:rotate-180" aria-hidden />
           </Button>
         </div>
       </CardHeader>
@@ -111,7 +116,7 @@ export function CalendarView(props: {
           <table className="w-full border-separate border-spacing-0 text-sm">
             <thead>
               <tr>
-                <th className="sticky start-0 bg-white pe-3 text-start text-xs font-medium text-zinc-500">{translate("Room type")}</th>
+                <th className="sticky start-0 z-10 bg-white pe-3 text-start text-xs font-medium text-zinc-500">{translate("Room type")}</th>
                 {data.dates.map((d) => {
                   const l = dayLabel(d)
                   const isToday = d === iso(new Date())
@@ -132,9 +137,11 @@ export function CalendarView(props: {
               </tr>
             </thead>
             <tbody>
-              {data.room_types.map((rt) => (
+              {/* a type with no rooms (the channel manager's unmapped
+                  placeholder) has nothing to sell */}
+              {data.room_types.filter((rt) => rt.total_rooms > 0).map((rt) => (
                 <tr key={rt.room_type}>
-                  <td className="sticky start-0 whitespace-nowrap bg-white py-1 pe-3 font-medium">
+                  <td className="sticky start-0 z-10 max-w-36 bg-white py-1 pe-3 font-medium sm:max-w-none sm:whitespace-nowrap">
                     {localName(rt.room_type_name)}
                     <span className="ms-1 text-xs font-normal text-zinc-400">
                       ×{rt.total_rooms}
@@ -168,7 +175,7 @@ export function CalendarView(props: {
             </tbody>
           </table>
         </div>
-        <p className="mt-3 text-xs text-zinc-400">{translate("Number = rooms available · price = 2-adult nightly rate with seasons applied. Weekend columns in green.")}</p>
+        <p className="mt-3 text-xs text-zinc-400">{translate("Number = rooms available · price = 2-adult nightly rate with seasons applied. Weekend days are highlighted.")}</p>
       </CardContent>
     </Card>
   )

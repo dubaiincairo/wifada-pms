@@ -57,7 +57,8 @@ function raw<R>(c: Column<R>, row: R): string | number | null | undefined {
   return typeof v === "number" || typeof v === "string" ? v : v == null ? null : String(v)
 }
 
-/** A table every list in Wifada can share: centred headers, click a header
+/** A table every list in Wifada can share: headers aligned with their
+ *  column (start for text, end for figures), click a header
  *  to sort, choose the columns, export what is shown to CSV, and page
  *  through long lists. */
 export function DataTable<R>({ id, columns, rows, rowKey, onRowClick, exportName, empty, pageSize = 25 }: Props<R>) {
@@ -123,12 +124,14 @@ export function DataTable<R>({ id, columns, rows, rowKey, onRowClick, exportName
           <Download className="size-4" />{translate("Export CSV")}
         </Button>
       </div>
-      <div className="overflow-x-auto">
+      {/* focusable so a keyboard can scroll a table wider than the screen */}
+      <div className="scroll-shadow-x overflow-x-auto" tabIndex={0} role="region"
+        aria-label={translate("Data table")}>
         <table className="w-full text-sm">
           <thead className="text-xs uppercase text-zinc-400">
             <tr>
               {shown.map((c) => (
-                <th key={c.key} className="px-2 py-2 text-center font-medium">
+                <th key={c.key} className={`whitespace-nowrap px-2 py-2 font-medium ${alignCls(c)}`}>
                   {c.noSort || !c.label ? c.label : (
                     <button type="button" className="inline-flex items-center gap-1 uppercase hover:text-zinc-700"
                       onClick={() => setSort((s) => s?.key === c.key
@@ -174,9 +177,9 @@ export function DataTable<R>({ id, columns, rows, rowKey, onRowClick, exportName
             a: page * size + 1, b: Math.min(sorted.length, page * size + size), n: sorted.length })}</span>
           <div className="flex gap-1">
             <Button variant="outline" disabled={page === 0} onClick={() => setPage(page - 1)}
-              aria-label={translate("Previous page")}><ChevronLeft className="size-4" /></Button>
+              aria-label={translate("Previous page")}><ChevronLeft className="size-4 rtl:-scale-x-100" aria-hidden /></Button>
             <Button variant="outline" disabled={page >= pages - 1} onClick={() => setPage(page + 1)}
-              aria-label={translate("Next page")}><ChevronRight className="size-4" /></Button>
+              aria-label={translate("Next page")}><ChevronRight className="size-4 rtl:-scale-x-100" aria-hidden /></Button>
           </div>
         </div>
       ) : null}

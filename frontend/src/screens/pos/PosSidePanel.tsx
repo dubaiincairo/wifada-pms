@@ -16,6 +16,7 @@ import { call } from "../../lib/api"
 import { serverError } from "../../lib/resource"
 import { cur, locale, moneyLocale, fmtAmount } from "../../lib/money"
 import { useT, t as translate, uiDateLocale } from "../../lib/i18n"
+import { billLabel } from "./billLabel"
 import { cn } from "../../lib/utils"
 import { Button } from "../../components/ui/button"
 import { billHtml, printThermal, type BillData } from "../../lib/thermal"
@@ -467,7 +468,7 @@ function OrdersTab({ outlet, refreshKey, onOpenBill, onHistory }: {
                     r.stale ? "border-rose-300" : "border-zinc-200")}>
                   <div className="flex items-center justify-between gap-2">
                     <span className="min-w-0 truncate text-[15px] font-semibold text-zinc-800">
-                      {translate(r.label)}
+                      {billLabel(r.label)}
                       {r.who && r.who !== r.label && <span className="ms-1 font-normal text-zinc-500">· {r.who}</span>}
                     </span>
                     <span className={cn("shrink-0 text-sm font-semibold tabular-nums",
@@ -516,7 +517,7 @@ function OrdersTab({ outlet, refreshKey, onOpenBill, onHistory }: {
                       {!!r.carried && <span className="ms-1 text-[10px] font-semibold text-rose-600">{t("carried")}</span>}
                     </td>
                     <td className="px-3 py-2.5">
-                      <div className="font-semibold text-zinc-800">{translate(r.label)}</div>
+                      <div className="font-semibold text-zinc-800">{billLabel(r.label)}</div>
                       <div className="text-[11px] text-zinc-400">
                         {r.name}{r.kot_no ? translate(" · KOT {v0}", { v0: String(r.kot_no) }) : ""}
                       </div>
@@ -608,7 +609,7 @@ export function OrderView({ name, onBack, onOpenBill }: {
             <div>
               <h3 className="text-base font-semibold text-zinc-800">
                 {d.table_no ? t("Table {n}", { n: d.table_no })
-                  : d.room ? t("Room {n}", { n: d.room.split("-").pop() || "" }) : (d.order_type || d.name)}
+                  : d.room ? t("Room {n}", { n: d.room.split("-").pop() || "" }) : (d.order_type ? t(d.order_type) : d.name)}
               </h3>
               <p className="text-xs text-zinc-500">
                 {d.name} · {shortDay(dayOf(d.creation))} {hhmm(d.creation)}
@@ -848,7 +849,7 @@ function GuestTab({ outlet, order, draft, refreshKey, onDraftGuest, onChanged }:
                 {data.history.orders.map((o) => (
                   <li key={o.name} className="rounded-lg bg-zinc-50 px-2 py-1.5 text-xs">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-medium text-zinc-700">{shortDay(dayOf(o.time))} · {translate(o.label)}</span>
+                      <span className="font-medium text-zinc-700">{shortDay(dayOf(o.time))} · {billLabel(o.label)}</span>
                       <span className="flex items-center gap-1.5">
                         <StateBadge state={o.state} />
                         <span className="font-semibold tabular-nums">{cur()}{money(o.amount)}</span>

@@ -14,6 +14,7 @@ import { call } from "../../lib/api"
 import { serverError } from "../../lib/resource"
 import { cur, locale } from "../../lib/money"
 import { useT, t as translate, useUILanguage } from "../../lib/i18n"
+import { billLabel } from "./billLabel"
 import { cn } from "../../lib/utils"
 import { Button } from "../../components/ui/button"
 import {
@@ -232,7 +233,7 @@ export default function OrderHistory({ outlet, onClose, onOpenBill }: {
               <select value={mode} onChange={(e) => setMode(e.target.value)}
                 aria-label={t("Payment mode")} className={selectCls}>
                 <option value="">{t("All payment modes")}</option>
-                {[...locale().outlet_payment_modes, "Room"].map((m) => <option key={m} value={m}>{m === "Room" ? t("Posted to room") : m}</option>)}
+                {[...locale().outlet_payment_modes, "Room"].map((m) => <option key={m} value={m}>{m === "Room" ? t("Posted to room") : t(m)}</option>)}
               </select>
             </div>
 
@@ -356,7 +357,7 @@ export default function OrderHistory({ outlet, onClose, onOpenBill }: {
                           r.stale ? "border-rose-300" : "border-zinc-200")}>
                         <div className="flex items-center justify-between gap-2">
                           <span className="truncate text-sm font-semibold text-zinc-900">
-                            {translate(r.label)}{r.who && r.who !== r.label ? <span className="font-normal text-zinc-500"> · {r.who}</span> : null}
+                            {billLabel(r.label)}{r.who && r.who !== r.label ? <span className="font-normal text-zinc-500"> · {r.who}</span> : null}
                           </span>
                           <span className={cn("shrink-0 text-sm font-semibold tabular-nums",
                             r.state === "cancelled" && "text-zinc-400 line-through")}>

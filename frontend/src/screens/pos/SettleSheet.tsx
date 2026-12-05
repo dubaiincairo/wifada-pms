@@ -137,6 +137,7 @@ export default function SettleSheet({
                 <select
                   className={inputCls + " !w-28"}
                   value={ncBy}
+                  aria-label={t("Authorized by")}
                   onChange={(e) => onNcBy(e.target.value)}
                 >
                   {["Captain", "Chef", "Manager", "GM", "Management", "Owner"].map((w) => (
@@ -268,6 +269,7 @@ function RoomPicker({
     <select
       className={inputCls}
       value={value}
+      aria-label={placeholder}
       onFocus={onOpen}
       onChange={(e) => onChange(e.target.value)}
     >

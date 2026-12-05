@@ -11,6 +11,7 @@ import { fmtMoney, loadLocale, taxLabel, useLocale } from "../lib/money"
 import { useAuth } from "../lib/auth"
 import { downloadCsv } from "../lib/csv"
 import CityLedgerPayment from "./CityLedgerPayment"
+import { fmtDay } from "./AuditPack"
 import AllowanceRequests from "../components/AllowanceRequests"
 import { serverLang, t as translate, useUILanguage } from "../lib/i18n"
 
@@ -329,7 +330,7 @@ function AccountList() {
           </div>
         ) : null}
         <CardContent>
-          {!rows ? <p className="py-8 text-center text-sm text-zinc-400">{translate("Loading…")}</p> : (
+          {!rows ? (err ? null : <p className="py-8 text-center text-sm text-zinc-400">{translate("Loading…")}</p>) : (
           <DataTable<AccountRow>
             id="receivables.accounts.v2" exportName="receivables" rows={shown} rowKey={(r) => r.name}
             onRowClick={(r) => navigate(`/receivables/${encodeURIComponent(r.name)}`)}
@@ -343,7 +344,7 @@ function AccountList() {
                   onClick={(e) => e.stopPropagation()}>{r.company_name}</Link>
                 {r.restricted ? <span className="ms-2 rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-800">{translate("Restricted")}</span> : null}
                 {overLimit(r) ? <span className="ms-2 rounded bg-rose-50 px-1.5 py-0.5 text-[10px] font-medium text-rose-700">{translate("Over limit")}</span> : null}
-                <span className="block font-mono text-[11px] text-zinc-400">{[r.account_number, r.contact_name].filter(Boolean).join(" · ")}</span>
+                <span className="block text-[11px] text-zinc-400">{r.account_number ? <bdi className="font-mono">{r.account_number}</bdi> : null}{r.account_number && r.contact_name ? " · " : ""}{r.contact_name ? <bdi>{r.contact_name}</bdi> : null}</span>
               </div>) },
               { key: "account_number", label: translate("Account"), hidden: true },
               { key: "contact_email", label: translate("Contact email"), hidden: true },
@@ -357,7 +358,7 @@ function AccountList() {
               { key: "d90p", label: "90+", align: "right", render: (r) => late(r.d90p) },
               { key: "balance", label: translate("Balance"), align: "right", render: (r) => <span className="font-medium">{fmtMoney(r.balance)}</span> },
               { key: "last_payment_date", label: translate("Last paid"), align: "right", render: (r) => r.last_payment_date ? (
-                <span className="text-xs text-zinc-500">{fmtMoney(r.last_payment ?? 0)}<span className="block">{r.last_payment_date}</span></span>) : "-" },
+                <span className="text-xs text-zinc-500">{fmtMoney(r.last_payment ?? 0)}<span className="block whitespace-nowrap">{fmtDay(r.last_payment_date)}</span></span>) : "-" },
             ]}
           />
           )}
@@ -553,11 +554,11 @@ function AccountPage({ account }: { account: string }) {
               { key: "guest_name", label: translate("For"), render: (it) => it.folio_type === "Account"
                 ? <span className="text-zinc-500">{translate("Direct invoice")}</span>
                 : <>{it.guest_name || "-"}{it.reservation ? <span className="block font-mono text-[11px] text-zinc-400">{it.reservation}</span> : null}</> },
-              { key: "invoice_date", label: translate("Billed on") },
+              { key: "invoice_date", label: translate("Billed on"), render: (it) => <span className="whitespace-nowrap">{fmtDay(it.invoice_date)}</span> },
               { key: "due_date", label: translate("Due"), render: (it) => it.days_overdue ? (
                 <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${it.days_overdue > 30 ? "bg-rose-50 text-rose-700" : "bg-amber-50 text-amber-800"}`}>
                   {translate("{n} days late", { n: it.days_overdue })}</span>
-              ) : <span>{it.due_date || "-"}</span> },
+              ) : <span className="whitespace-nowrap">{it.due_date ? fmtDay(it.due_date) : "-"}</span> },
               { key: "billed", label: translate("Debit"), align: "right", render: (it) => fmtMoney(it.billed) },
               { key: "paid", label: translate("Credit"), align: "right", render: (it) => it.paid ? fmtMoney(it.paid) : "-" },
               { key: "outstanding", label: translate("Total Balance"), align: "right", render: (it) => it.outstanding > 0.005
@@ -629,9 +630,9 @@ function AccountPage({ account }: { account: string }) {
               {acc.payments.map((p) => (
                 <li key={p.name} className="flex flex-wrap items-center justify-between gap-2 py-2">
                   <span>
-                    {p.posting_date} · {p.reference || "-"}
+                    {fmtDay(p.posting_date)} · {p.reference ? <bdi>{p.reference}</bdi> : "-"}
                     {p.received_on && p.received_on !== p.posting_date
-                      ? <span className="ms-1 text-xs text-zinc-500">({translate("received {v0}", { v0: p.received_on })})</span>
+                      ? <span className="ms-1 text-xs text-zinc-500">({translate("received {v0}", { v0: fmtDay(p.received_on) })})</span>
                       : null}
                     {p.reversed ? <span className="ms-2 rounded bg-zinc-100 px-1.5 text-[11px] text-zinc-600">{translate("Reversed")}</span> : null}
                   </span>
@@ -660,7 +661,7 @@ function AccountPage({ account }: { account: string }) {
               rows={history.slice().reverse()} rowKey={(h) => h.name}
               empty={translate("Nothing on the account yet.")}
               columns={[
-                { key: "posting_date", label: translate("Date"), render: (h) => <span className="whitespace-nowrap">{h.posting_date}</span> },
+                { key: "posting_date", label: translate("Date"), render: (h) => <span className="whitespace-nowrap">{fmtDay(h.posting_date)}</span> },
                 { key: "kind", label: translate("Entry"), value: (h) => translate(h.kind), render: (h) => translate(h.kind) },
                 { key: "details", label: translate("Details"),
                   value: (h) => [h.invoice_number || h.folio || h.reference || h.notes || "",
@@ -1102,7 +1103,7 @@ function AccountSetup(props: { acc?: Account; onClose: () => void; onSaved: (acc
             {translate("Restricted: take no new bills")}
           </label>
           {restricted ? (
-            <input className={`${field} mt-2`} value={reason} maxLength={140}
+            <input className={`${field} mt-2`} value={reason} maxLength={140} aria-label={translate("Why (shown to whoever tries to bill it)")}
               placeholder={translate("Why (shown to whoever tries to bill it)")}
               onChange={(e) => setReason(e.target.value)} />
           ) : null}
@@ -1137,7 +1138,7 @@ function NewInvoice(props: { acc: Account; onClose: () => void; onCreated: (invo
     })
       .then((rows) => {
         const m: Record<string, string> = {}
-        for (const r of rows) if (!m[String(r.charge_type)]) m[String(r.charge_type)] = `${r.code} · ${r.description}`
+        for (const r of rows) if (!m[String(r.charge_type)]) m[String(r.charge_type)] = `${r.code} · ${translate(String(r.description))}`
         setCodes(m)
       })
       .catch(() => undefined)
@@ -1229,7 +1230,7 @@ function NewInvoice(props: { acc: Account; onClose: () => void; onCreated: (invo
                 <th className="py-2 pe-2">{translate("Description")}</th>
                 <th className="w-28 py-2 pe-2 text-end">{translate("Price")}</th>
                 <th className="w-16 py-2 pe-2 text-end">{translate("Qty")}</th>
-                <th className="w-24 py-2 pe-2">{taxLabel()}</th>
+                <th className="w-24 py-2 pe-2">{translate(taxLabel())}</th>
                 <th className="w-28 py-2 pe-2 text-end">{translate("Total")}</th>
                 <th className="w-8 py-2" />
               </tr>
@@ -1240,24 +1241,24 @@ function NewInvoice(props: { acc: Account; onClose: () => void; onCreated: (invo
                 return (
                   <tr key={i} className="border-t border-zinc-100 align-top">
                     <td className="py-2 pe-2">
-                      <select className={field} value={l.charge_type} onChange={(e) => set(i, { charge_type: e.target.value })}>
+                      <select className={field} aria-label={translate("Charge")} value={l.charge_type} onChange={(e) => set(i, { charge_type: e.target.value })}>
                         {BILLABLE.map((c) => <option key={c} value={c}>{codes[c] ?? translate(c)}</option>)}
                       </select>
                     </td>
                     <td className="py-2 pe-2">
-                      <input className={field} value={l.description} maxLength={140}
+                      <input className={field} aria-label={translate("Description")} value={l.description} maxLength={140}
                         onChange={(e) => set(i, { description: e.target.value })} />
                     </td>
                     <td className="py-2 pe-2">
                       <input className={`${field} text-end`} type="number" min="0" step="0.01" inputMode="decimal"
-                        value={l.amount} onChange={(e) => set(i, { amount: e.target.value })} />
+                        aria-label={translate("Price")} value={l.amount} onChange={(e) => set(i, { amount: e.target.value })} />
                     </td>
                     <td className="py-2 pe-2">
-                      <input className={`${field} text-end`} type="number" min="1" step="1"
-                        value={l.qty} onChange={(e) => set(i, { qty: e.target.value })} />
+                      <input className={`${field} text-end`} type="number" min="1" step="1" inputMode="numeric"
+                        aria-label={translate("Qty")} value={l.qty} onChange={(e) => set(i, { qty: e.target.value })} />
                     </td>
                     <td className="py-2 pe-2">
-                      <select className={field} value={fnb ?? l.gst_rate} disabled={fnb != null}
+                      <select className={field} aria-label={translate("Tax rate")} value={fnb ?? l.gst_rate} disabled={fnb != null}
                         title={fnb != null ? translate("Food & beverage is taxed at the hotel's F&B rate") : undefined}
                         onChange={(e) => set(i, { gst_rate: Number(e.target.value) })}>
                         {Array.from(new Set([...loc.tax_rates, ...(fnb != null ? [fnb] : [])])).map((r) =>
@@ -1284,7 +1285,7 @@ function NewInvoice(props: { acc: Account; onClose: () => void; onCreated: (invo
 
         <dl className="ms-auto max-w-xs space-y-1">
           <div className="flex justify-between"><dt className="text-zinc-500">{translate("Subtotal")}</dt><dd className="tabular-nums">{fmtMoney(subtotal)}</dd></div>
-          <div className="flex justify-between"><dt className="text-zinc-500">{taxLabel()}</dt><dd className="tabular-nums">{fmtMoney(tax)}</dd></div>
+          <div className="flex justify-between"><dt className="text-zinc-500">{translate(taxLabel())}</dt><dd className="tabular-nums">{fmtMoney(tax)}</dd></div>
           <div className="flex justify-between border-t border-zinc-200 pt-1 font-semibold"><dt>{translate("Invoice total")}</dt><dd className="tabular-nums">{fmtMoney(subtotal + tax)}</dd></div>
         </dl>
       </div>
@@ -1340,12 +1341,12 @@ function InvoiceView(props: { folio: string; company: string; onClose: () => voi
       }
     >
       {err ? <p className="text-sm text-rose-600">{translate(err)}</p> : null}
-      {!inv ? <p className="text-sm text-zinc-400">{translate("Loading…")}</p> : (
+      {!inv ? (err ? null : <p className="text-sm text-zinc-400">{translate("Loading…")}</p>) : (
         <div className="space-y-4 text-sm">
           <p className="text-zinc-500">
             {inv.folio_type === "Account" ? translate("Raised on the account") : (inv.guest_name || "")}
             {inv.reservation ? ` · ${inv.reservation}` : ""}
-            {inv.closed_on ? ` · ${inv.closed_on.slice(0, 10)}` : ""}
+            {inv.closed_on ? ` · ${fmtDay(inv.closed_on)}` : ""}
           </p>
           <table className="w-full text-start">
             <thead className="text-xs uppercase text-zinc-400">
@@ -1354,14 +1355,14 @@ function InvoiceView(props: { folio: string; company: string; onClose: () => voi
                 <th className="py-2 pe-3">{translate("Description")}</th>
                 <th className="py-2 pe-3 text-end">{translate("Qty")}</th>
                 <th className="py-2 pe-3 text-end">{translate("Amount")}</th>
-                <th className="py-2 pe-3 text-end">{taxLabel()}</th>
+                <th className="py-2 pe-3 text-end">{translate(taxLabel())}</th>
                 <th className="py-2 text-end">{translate("Total")}</th>
               </tr>
             </thead>
             <tbody>
               {inv.lines.map((l, i) => (
                 <tr key={i} className="border-t border-zinc-100">
-                  <td className="py-2 pe-3">{l.posting_date}</td>
+                  <td className="whitespace-nowrap py-2 pe-3">{fmtDay(l.posting_date)}</td>
                   <td className="py-2 pe-3">
                     {l.transaction_code ? <span className="me-1.5 font-mono text-xs text-zinc-400">{l.transaction_code}</span> : null}
                     {l.description}
@@ -1376,7 +1377,7 @@ function InvoiceView(props: { folio: string; company: string; onClose: () => voi
           </table>
           <dl className="ms-auto max-w-xs space-y-1">
             <div className="flex justify-between"><dt className="text-zinc-500">{translate("Subtotal")}</dt><dd className="tabular-nums">{fmtMoney(inv.charges_total)}</dd></div>
-            <div className="flex justify-between"><dt className="text-zinc-500">{taxLabel()}</dt><dd className="tabular-nums">{fmtMoney(inv.tax_total)}</dd></div>
+            <div className="flex justify-between"><dt className="text-zinc-500">{translate(taxLabel())}</dt><dd className="tabular-nums">{fmtMoney(inv.tax_total)}</dd></div>
             <div className="flex justify-between border-t border-zinc-200 pt-1 font-semibold"><dt>{translate("Total")}</dt><dd className="tabular-nums">{fmtMoney(inv.grand_total)}</dd></div>
           </dl>
         </div>
@@ -1509,7 +1510,7 @@ function WithheldTax({ account }: { account?: string }) {
                   {account ? null : <b>{r.company} · </b>}
                   <span className="font-mono text-xs">{r.invoice_number || r.folio}</span>
                   {" · "}{translate(r.tax_label)}{r.rate ? ` ${r.rate}%` : ""}
-                  {r.withheld_on ? <span className="text-zinc-400"> · {r.withheld_on}</span> : null}
+                  {r.withheld_on ? <span className="text-zinc-400"> · {fmtDay(r.withheld_on)}</span> : null}
                 </span>
                 <span className="flex items-center gap-2">
                   <b className="tabular-nums">{fmtMoney(r.amount)}</b>
@@ -1522,9 +1523,9 @@ function WithheldTax({ account }: { account?: string }) {
               </div>
               {open === r.name ? (
                 <div className="mt-2 flex flex-wrap gap-2">
-                  <input autoFocus className={field + " max-w-48"} placeholder={translate("Certificate number")}
+                  <input autoFocus className={field + " max-w-48"} placeholder={translate("Certificate number")} aria-label={translate("Certificate number")}
                     value={no} onChange={(e) => setNo(e.target.value)} maxLength={140} />
-                  <input className={field + " max-w-48"} placeholder={translate("Period (e.g. Q3 FY2026-27)")}
+                  <input className={field + " max-w-48"} placeholder={translate("Period (e.g. Q3 2026)")} aria-label={translate("Period (e.g. Q3 2026)")}
                     value={period} onChange={(e) => setPeriod(e.target.value)} maxLength={140} />
                   <Button disabled={!no.trim()} onClick={() => void save(r.name)}>{translate("Save")}</Button>
                   <Button variant="ghost" onClick={() => setOpen(null)}>{translate("Cancel")}</Button>

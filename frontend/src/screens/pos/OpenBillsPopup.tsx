@@ -9,6 +9,7 @@ import { Button } from "../../components/ui/button"
 import { cn } from "../../lib/utils"
 import { cur, fmtAmount } from "../../lib/money"
 import { useT, t as translate } from "../../lib/i18n"
+import { billLabel } from "./billLabel"
 
 
 export interface OpenBillRow {
@@ -151,7 +152,7 @@ export default function OpenBillsPopup({
                         selected === o.name && "ring-2 ring-brand-600 ring-offset-1",
                       )}
                     >
-                      <span className="truncate text-sm font-bold text-zinc-900">{translate(o.label)}</span>
+                      <span className="truncate text-sm font-bold text-zinc-900">{billLabel(o.label)}</span>
                       <span className="mt-1 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-zinc-600">
                         <Clock className="size-3.5" />
                         {tag}
@@ -178,7 +179,7 @@ export default function OpenBillsPopup({
               <>
                 <div className="flex shrink-0 items-start justify-between gap-3 border-b border-zinc-100 px-4 py-3 sm:px-5">
                   <div>
-                    <h3 className="text-xl font-semibold text-zinc-900">{translate(detailLabel)}</h3>
+                    <h3 className="text-xl font-semibold text-zinc-900">{detailLabel}</h3>
                     <p className="mt-0.5 text-sm text-zinc-500">
                       {detailKot ? translate("KOT #{v0} · ", { v0: String(detailKot) }) : ""}
                       {translate(detailStatus)}

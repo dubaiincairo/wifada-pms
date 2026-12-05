@@ -7,7 +7,7 @@ import { Badge } from "../components/ui/badge"
 import { call, getCurrentProperty } from "../lib/api"
 import { useAuth } from "../lib/auth"
 import { serverError } from "../lib/resource"
-import { t as translate, useUILanguage } from "../lib/i18n"
+import { t as translate, useUILanguage, localName } from "../lib/i18n"
 import { roomsConfig } from "./configs"
 import { AddRooms } from "./AdminRooms"
 
@@ -127,7 +127,7 @@ function RoomImport({ onClose, onDone }: { onClose: () => void; onDone: () => vo
       }
     >
       <div className="space-y-4">
-        {error && <p className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">{error}</p>}
+        {error && <p className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">{translate(error)}</p>}
         {report ? (
           <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-800">
             <p className="flex items-center gap-2 font-semibold">
@@ -152,7 +152,7 @@ function RoomImport({ onClose, onDone }: { onClose: () => void; onDone: () => vo
                 {preview.sample.map((r) => (
                   <tr key={r.room_number} className="border-t border-zinc-100">
                     <td className="py-1.5 font-medium">{r.room_number}</td>
-                    <td className="py-1.5">{r.room_type}</td>
+                    <td className="py-1.5">{localName(r.room_type)}</td>
                     <td className="py-1.5">{r.floor}</td>
                     <td className="py-1.5 text-end">
                       {r.existing ? <Badge tone="sky">{translate("update")}</Badge> : <Badge tone="green">{translate("new")}</Badge>}
@@ -176,7 +176,8 @@ function RoomImport({ onClose, onDone }: { onClose: () => void; onDone: () => vo
               <input ref={fileRef} type="file" accept=".csv,text/csv" className="hidden"
                 onChange={(e) => onFile(e.target.files?.[0])} />
             </div>
-            <textarea className={`${inputCls} h-56 font-mono text-xs`}
+            <textarea className={`${inputCls} h-56 font-mono text-xs`} dir="ltr"
+              aria-label={translate("Rooms, one per line")}
               placeholder={"Room Number,Room Type,Floor,Notes\n101,DLX,1,Sea view"}
               value={csv} onChange={(e) => { setCsv(e.target.value); setPreview(null) }} />
           </>

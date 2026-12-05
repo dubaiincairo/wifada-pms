@@ -16,7 +16,7 @@ import { useAuth } from "../lib/auth"
 import { Badge } from "../components/ui/badge"
 import { Button } from "../components/ui/button"
 import { cur, locale, taxLabel, useLocale } from "../lib/money"
-import { useT, t as translate, useUILanguage } from "../lib/i18n"
+import { useT, t as translate, useUILanguage, localName } from "../lib/i18n"
 import {
   Card,
   CardContent,
@@ -29,6 +29,9 @@ import { cardArgs, cardProblem, isCard } from "../lib/cardNetwork"
 
 const inr = (n: unknown) =>
   fmtAmount(n ?? 0)
+
+/** The country pack's tax name ("VAT", "GST") in the screen's language. */
+const taxName = () => translate(taxLabel())
 
 interface InvoiceData {
   folio: {
@@ -258,7 +261,7 @@ function VerifyTaxId({ taxId, name }: { taxId: string; name: string }) {
               { property: getCurrentProperty(), tax_id: taxId, business_name: name })
             setRes({
               ok: r.valid && (r.status || "").toLowerCase() === "active",
-              text: `${r.valid ? r.legal_name || t("Valid") : t("Not a valid tax ID")}${r.status ? ` · ${r.status}` : ""} · ${cur()}${r.charged}`,
+              text: `${r.valid ? r.legal_name || t("Valid") : t("Not a valid tax ID")}${r.status ? ` · ${t(r.status)}` : ""} · ${cur()}${r.charged}`,
             })
           } catch (e) {
             setRes({ ok: false, text: serverError(e) })
@@ -430,7 +433,15 @@ export default function FolioView() {
   }
 
   if (!data)
-    return <p className="py-10 text-center text-sm text-zinc-400">{t("Loading…")}</p>
+    return error ? (
+      <div className="space-y-3 py-10 text-center text-sm">
+        <p className="mx-auto max-w-md rounded-lg border border-rose-200 bg-rose-50 px-4 py-2 text-rose-700">{translate(error)}</p>
+        <div className="flex justify-center gap-2">
+          <Button variant="outline" onClick={() => { setError(null); load() }}>{t("Try again")}</Button>
+          <Link to="/billing" className="inline-flex items-center rounded-lg px-3 py-1.5 text-zinc-600 hover:text-zinc-900">{t("Billing")}</Link>
+        </div>
+      </div>
+    ) : <p className="py-10 text-center text-sm text-zinc-400">{t("Loading…")}</p>
 
   const { folio, property, stay, gst_summary } = data
   const doc = data.document
@@ -453,15 +464,15 @@ export default function FolioView() {
 
   return (
     <div>
-      <div className="mb-4 flex items-center justify-between print:hidden">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 print:hidden">
         <Link
           to="/billing"
-          className="inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-800"
+          className="inline-flex min-h-9 items-center gap-1 text-sm text-zinc-500 hover:text-zinc-800"
         >
-          <ArrowLeft className="size-4" aria-hidden />
+          <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden />
           {t("Billing")}
         </Link>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {siblings.length > 1 && (
             <div className="flex flex-wrap items-center gap-1 rounded-lg bg-zinc-100 p-1">
               {siblings.map((s) => {
@@ -525,13 +536,16 @@ export default function FolioView() {
                   navigator.clipboard.writeText(r.url)
                 })
               }
-              title={translate("Creates a payment link for the balance and copies it - send to the {v0}", { v0: String(data.stay.contact_preference === "Booker" &&
-                data.stay.booked_by_name
-                  ? `booker, ${data.stay.booked_by_name}${data.stay.booked_by_phone ? ` (${data.stay.booked_by_phone})` : ""}`
-                  : data.stay.contact_preference === "Both" &&
-                      data.stay.booked_by_name
-                    ? `guest and the booker (${data.stay.booked_by_name})`
-                    : "guest") })}
+              title={data.stay.contact_preference === "Booker" && data.stay.booked_by_name
+                ? t("Creates a payment link for the balance and copies it. Send it to the booker, {name}{phone}.", {
+                    name: data.stay.booked_by_name,
+                    phone: data.stay.booked_by_phone ? ` (${data.stay.booked_by_phone})` : "",
+                  })
+                : data.stay.contact_preference === "Both" && data.stay.booked_by_name
+                  ? t("Creates a payment link for the balance and copies it. Send it to the guest and the booker ({name}).", {
+                      name: data.stay.booked_by_name,
+                    })
+                  : t("Creates a payment link for the balance and copies it. Send it to the guest.")}
             >
               {t("Payment link")}
             </Button>
@@ -687,6 +701,7 @@ export default function FolioView() {
           </span>
           <input
             className="min-w-56 flex-1 rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-sm"
+            aria-label={t("Reason (required - goes on the record)")}
             placeholder={t("Reason (required - goes on the record)")}
             value={cancelReason}
             onChange={(e) => setCancelReason(e.target.value)}
@@ -910,12 +925,13 @@ export default function FolioView() {
               {stay.room_type && (
                 <span className="text-zinc-500">
                   {" "}
-                  · {stay.room_type.split("-").pop()}
+                  · {localName(stay.room_type.split("-").pop())}
                 </span>
               )}
             </Fact>
             <Fact label={t("Stay")}>
-              {stay.check_in} → {stay.check_out} · {tn(stay.nights, "{n} night", "{n} nights")}
+              <bdi>{stay.check_in}</bdi> <span aria-hidden className="inline-block rtl:-scale-x-100">→</span>{" "}
+              <bdi>{stay.check_out}</bdi> · {tn(stay.nights, "{n} night", "{n} nights")}
             </Fact>
             <Fact label={t("Pax / plan")}>
               {stay.pax || stay.adults || "-"}
@@ -923,15 +939,15 @@ export default function FolioView() {
               {stay.meal_plan && (
                 <span className="text-zinc-500">
                   {" "}
-                  · {stay.meal_plan.split("-").pop()}
+                  · {translate(stay.meal_plan.split("-").pop())}
                 </span>
               )}
             </Fact>
             {(stay.arrival || stay.departure) && (
               <Fact label={t("In / out")}>
-                {(stay.arrival ?? "").slice(0, 16).replace("T", " ") || "-"}
-                {" → "}
-                {(stay.departure ?? "").slice(0, 16).replace("T", " ") || "-"}
+                <bdi>{(stay.arrival ?? "").slice(0, 16).replace("T", " ") || "-"}</bdi>
+                {" "}<span aria-hidden className="inline-block rtl:-scale-x-100">→</span>{" "}
+                <bdi>{(stay.departure ?? "").slice(0, 16).replace("T", " ") || "-"}</bdi>
               </Fact>
             )}
             </>)}
@@ -1041,13 +1057,13 @@ export default function FolioView() {
                             <span>· {t("move only")}</span>
                             <input
                               className="w-24 rounded-md border border-zinc-300 bg-white px-2 py-1 text-xs"
-                              aria-label={t("Part to move (percent, or {cur} before {tax})", { cur: cur(), tax: taxLabel() })}
+                              aria-label={t("Part to move (percent, or {cur} before {tax})", { cur: cur(), tax: taxName() })}
                               placeholder={t("30% or 1500")}
                               value={partVal}
                               onChange={(e) => setPartVal(e.target.value)}
                             />
                             <span className="text-zinc-400">
-                              ({cur()} = {t("before {tax}", { tax: taxLabel() })})
+                              ({cur()} = {t("before {tax}", { tax: taxName() })})
                             </span>
                           </span>
                         )}
@@ -1066,7 +1082,7 @@ export default function FolioView() {
                           {t("Enter 1-99%, or a {cur} amount under the line's {cur}{amount} (before {tax}).", {
                             cur: cur(),
                             amount: inr(one!.amount),
-                            tax: taxLabel(),
+                            tax: taxName(),
                           })}
                         </p>
                       )}
@@ -1113,7 +1129,8 @@ export default function FolioView() {
                     </div>
                   )
                 })()}
-                <table className="mb-5 w-full text-sm">
+                <div className="mb-5 overflow-x-auto print:overflow-visible">
+                <table className="w-full min-w-[36rem] text-sm print:min-w-0">
                   <thead>
                     <tr className="border-b border-zinc-200 text-start text-xs font-medium uppercase tracking-wider text-zinc-500">
                       {open && (
@@ -1122,11 +1139,11 @@ export default function FolioView() {
                       <th className="py-2 pe-3">{t("Date")}</th>
                       <th className="py-2 pe-3">{t("Item")}</th>
                       <th className="hidden py-2 pe-3 print:table-cell">
-                        {doc?.service_code_label ?? t("SAC")}
+                        {doc?.service_code_label ? translate(doc.service_code_label) : t("SAC")}
                       </th>
                       <th className="py-2 pe-3 text-end">{t("Amount {cur}", { cur: cur() })}</th>
-                      {taxed && <th className="py-2 pe-3 text-end">{taxLabel()} %</th>}
-                      {taxed && <th className="py-2 pe-3 text-end">{taxLabel()} {cur()}</th>}
+                      {taxed && <th className="py-2 pe-3 text-end">{taxName()} %</th>}
+                      {taxed && <th className="py-2 pe-3 text-end">{taxName()} {cur()}</th>}
                       <th className="py-2 text-end">{t("Total {cur}", { cur: cur() })}</th>
                       {editable && (
                         <th className="py-2 ps-3 print:hidden" aria-label={t("Actions")} />
@@ -1158,7 +1175,7 @@ export default function FolioView() {
                               />}
                             </td>
                           )}
-                          <td className="py-2 pe-3 text-zinc-500">{c.posting_date}</td>
+                          <td className="whitespace-nowrap py-2 pe-3 text-zinc-500">{c.posting_date}</td>
                           <td className="py-2 pe-3">
                             {/* on the guest's bill an allowance reads as a discount */}
                             <span className="font-medium">{translate(c.charge_type === "Allowance" ? "Discount" : c.charge_type)}</span>
@@ -1190,6 +1207,7 @@ export default function FolioView() {
                                   <span className="me-1.5 inline-flex items-center gap-1">
                                     <input
                                       className={`${inputCls} w-52`}
+                                      aria-label={t("Reason (required - goes on the record)")}
                                       placeholder={t("Reason (required - goes on the record)")}
                                       value={voidReason}
                                       onChange={(e) => setVoidReason(e.target.value)}
@@ -1255,6 +1273,7 @@ export default function FolioView() {
                     })}
                   </tbody>
                 </table>
+                </div>
               </>
             )
           })()}
@@ -1280,7 +1299,7 @@ export default function FolioView() {
                       </td>
                       {taxed && (
                         <td className="py-1 text-end text-zinc-400">
-                          + {cur()}{inr(h.tax)} {taxLabel().toLowerCase()}
+                          + {cur()}{inr(h.tax)} {taxName()}
                         </td>
                       )}
                       <td className="py-1 text-end font-medium">
@@ -1296,7 +1315,7 @@ export default function FolioView() {
           <div className="mb-6 grid gap-6 sm:grid-cols-2">
             {taxed ? <div>
               <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-zinc-500">
-                {t("{tax} summary", { tax: taxLabel() })}
+                {t("{tax} summary", { tax: taxName() })}
               </h3>
               <table className="w-full text-sm">
                 <tbody className="divide-y divide-zinc-100">
@@ -1328,7 +1347,7 @@ export default function FolioView() {
               </p>
               {taxed && (
                 <p className="text-zinc-500">
-                  {taxLabel()}: <span className="text-zinc-900">{cur()}{inr(folio.tax_total)}</span>
+                  {taxName()}: <span className="text-zinc-900">{cur()}{inr(folio.tax_total)}</span>
                 </p>
               )}
               <p className="text-lg font-semibold">
@@ -1360,7 +1379,7 @@ export default function FolioView() {
               {data.statutory && (
                 <div className="flex items-center justify-end gap-3 pt-2">
                   <div className="text-end text-[10px] leading-tight text-zinc-400">
-                    <p>{translate("ZATCA · ICV ")}{data.statutory.icv}</p>
+                    <p>{translate("ZATCA · ICV ")}<bdi>{data.statutory.icv}</bdi></p>
                     <p className="font-mono">{data.statutory.uuid}</p>
                   </div>
                   <img
@@ -1419,12 +1438,14 @@ export default function FolioView() {
               {refund ? (
                 <div className="mt-2 flex flex-wrap items-end gap-2 rounded-lg border border-rose-200 bg-rose-50 p-2">
                   <input className={`${inputCls} w-24`} type="number" placeholder={translate(cur())}
+                    aria-label={t("Refund amount")}
                     value={refund.amount} onChange={(e) => setRefund({ ...refund, amount: e.target.value })} />
-                  <select className={inputCls} value={refund.mode}
+                  <select className={inputCls} value={refund.mode} aria-label={t("Refund by")}
                     onChange={(e) => setRefund({ ...refund, mode: e.target.value })}>
                     {PAY_MODES.map((m) => <option key={m} value={m}>{translate(m)}</option>)}
                   </select>
                   <input className={`${inputCls} flex-1`} placeholder={t("Reason (required - e.g. deposit returned)")}
+                    aria-label={t("Reason (required - e.g. deposit returned)")}
                     value={refund.reason} onChange={(e) => setRefund({ ...refund, reason: e.target.value })} />
                   <Button variant="outline" className="text-rose-600" disabled={busy || !refund.amount || !refund.reason.trim()}
                     onClick={() => act(async () => {
@@ -1436,7 +1457,7 @@ export default function FolioView() {
                     })}>
                     {t("Refund")}
                   </Button>
-                  <Button variant="ghost" onClick={() => setRefund(null)}>✕</Button>
+                  <Button variant="ghost" aria-label={t("Cancel")} onClick={() => setRefund(null)}>✕</Button>
                 </div>
               ) : folio.balance < 0 && (
                 /* only money the guest is owed goes back; a guest who still
@@ -1487,6 +1508,7 @@ export default function FolioView() {
             <CardContent className="flex flex-wrap items-end gap-2">
               <select
                 className={inputCls}
+                aria-label={t("Charge type")}
                 value={charge.charge_type}
                 onChange={(e) =>
                   setCharge({ ...charge, charge_type: e.target.value })
@@ -1498,6 +1520,7 @@ export default function FolioView() {
               </select>
               <input
                 className={`${inputCls} flex-1`}
+                aria-label={t("Description")}
                 placeholder={t("Description")}
                 value={charge.description}
                 onChange={(e) =>
@@ -1507,6 +1530,7 @@ export default function FolioView() {
               <input
                 className={`${inputCls} w-24`}
                 type="number"
+                aria-label={t("Amount")}
                 placeholder={translate(`${cur()}`)}
                 value={charge.amount}
                 onChange={(e) => setCharge({ ...charge, amount: e.target.value })}
@@ -1519,24 +1543,24 @@ export default function FolioView() {
                   className="rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-sm text-zinc-600"
                   title={t("Food & beverage is taxed at the property's F&B rate.")}
                 >
-                  {t("{tax} {rate}%", { tax: taxLabel(), rate: fixedRate })}
+                  {t("{tax} {rate}%", { tax: taxName(), rate: fixedRate })}
                   <span className="ms-1 text-xs text-zinc-400">{t("(F&B rate)")}</span>
                 </span>
               ) : (
                 <select
                   className={inputCls}
-                  aria-label={t("{tax} rate", { tax: taxLabel() })}
+                  aria-label={t("{tax} rate", { tax: taxName() })}
                   value={shownRate}
                   onChange={(e) =>
                     setCharge({ ...charge, gst_rate: e.target.value })
                   }
                 >
                   {shownRate === "" && (
-                    <option value="" disabled>{t("Pick {tax} rate", { tax: taxLabel() })}</option>
+                    <option value="" disabled>{t("Pick {tax} rate", { tax: taxName() })}</option>
                   )}
                   {rates.map((n) => String(n)).map((r) => (
                     <option key={r} value={r}>
-                      {t("{tax} {rate}%", { tax: taxLabel(), rate: r })}
+                      {t("{tax} {rate}%", { tax: taxName(), rate: r })}
                     </option>
                   ))}
                 </select>
@@ -1590,6 +1614,7 @@ export default function FolioView() {
                   <input
                     className={`${inputCls} w-24`}
                     type="number"
+                    aria-label={t("Allowance amount")}
                     placeholder={translate(`${cur()}`)}
                     value={allowance.amount}
                     onChange={(e) =>
@@ -1599,6 +1624,7 @@ export default function FolioView() {
                   {!noTax && (
                   <select
                     className={inputCls}
+                    aria-label={t("{tax} rate", { tax: taxName() })}
                     value={allowance.gst_rate}
                     onChange={(e) =>
                       setAllowance({ ...allowance, gst_rate: e.target.value })
@@ -1606,7 +1632,7 @@ export default function FolioView() {
                   >
                     {rates.map((n) => String(n)).map((r) => (
                       <option key={r} value={r}>
-                        {t("{tax} {rate}%", { tax: taxLabel(), rate: r })}
+                        {t("{tax} {rate}%", { tax: taxName(), rate: r })}
                       </option>
                     ))}
                   </select>
@@ -1626,6 +1652,7 @@ export default function FolioView() {
                   )}
                   <input
                     className={`${inputCls} min-w-40 flex-1`}
+                    aria-label={allowance.reason_code ? t("Details (optional)") : t("Reason (required)")}
                     placeholder={allowance.reason_code ? t("Details (optional)") : t("Reason (required)")}
                     value={allowance.reason}
                     onChange={(e) =>
@@ -1704,6 +1731,7 @@ export default function FolioView() {
                   <div className="flex flex-wrap items-end gap-2">
                     <input
                       className={`${inputCls} min-w-40 flex-1`}
+                      aria-label={t("Reason (required)")}
                       placeholder={t("Reason (required)")}
                       value={correction.reason}
                       onChange={(e) => setCorrection({ ...correction, reason: e.target.value })}
@@ -1714,6 +1742,7 @@ export default function FolioView() {
                       inputMode="numeric"
                       autoComplete="off"
                       placeholder={t("Your PIN")}
+                      aria-label={t("Your PIN")}
                       value={correction.pin}
                       onChange={(e) => setCorrection({ ...correction, pin: e.target.value })}
                     />
@@ -1746,6 +1775,7 @@ export default function FolioView() {
             <CardContent className="flex flex-wrap items-end gap-2">
               <select
                 className={inputCls}
+                aria-label={t("Payment type")}
                 value={payment.kind}
                 title={t("What this money is: against the bill, an advance, or a refundable deposit")}
                 onChange={(e) => setPayment({ ...payment, kind: e.target.value })}
@@ -1756,6 +1786,7 @@ export default function FolioView() {
               </select>
               <select
                 className={inputCls}
+                aria-label={t("Paid by")}
                 value={payment.mode}
                 onChange={(e) => setPayment({ ...payment, mode: e.target.value })}
               >
@@ -1771,6 +1802,7 @@ export default function FolioView() {
               {fxRates.length > 0 && (
                 <select
                   className={inputCls}
+                  aria-label={t("Currency the guest pays in")}
                   value={payment.currency}
                   title={t("Currency the guest pays in")}
                   onChange={(e) => {
@@ -1788,6 +1820,7 @@ export default function FolioView() {
               <input
                 className={`${inputCls} w-28`}
                 type="number"
+                aria-label={t("Amount")}
                 placeholder={fxRate ? payment.currency : translate(`${cur()}`)}
                 value={payment.amount}
                 onChange={(e) =>
@@ -1796,6 +1829,7 @@ export default function FolioView() {
               />
               <input
                 className={`${inputCls} flex-1`}
+                aria-label={t("Reference (optional)")}
                 placeholder={t("Reference (optional)")}
                 value={payment.reference}
                 onChange={(e) =>

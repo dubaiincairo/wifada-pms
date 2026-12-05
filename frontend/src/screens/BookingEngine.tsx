@@ -204,7 +204,7 @@ export default function BookingEngine() {
           <Card>
             <CardHeader>
               <CardTitle>{translate(sections.find((s) => s.id === section)?.label)}</CardTitle>
-              <p className="mt-1 text-xs text-zinc-400">{translate("Customize settings visible on the booking flow.")}</p>
+              <p className="mt-1 text-xs text-zinc-500">{translate("Customize settings visible on the booking flow.")}</p>
             </CardHeader>
             <CardContent className="space-y-4">
               {section === "profile" && (
@@ -252,6 +252,8 @@ export default function BookingEngine() {
                       <span className="mb-1 block text-sm font-medium text-zinc-600">{translate("Phone")}</span>
                       <input
                         className={inputCls}
+                        type="tel"
+                        dir="ltr"
                         value={doc.phone ?? ""}
                         onChange={(e) => updateField("phone", e.target.value)}
                       />
@@ -261,6 +263,7 @@ export default function BookingEngine() {
                       <input
                         className={inputCls}
                         type="email"
+                        dir="ltr"
                         value={doc.email ?? ""}
                         onChange={(e) => updateField("email", e.target.value)}
                       />
@@ -269,6 +272,8 @@ export default function BookingEngine() {
                       <span className="mb-1 block text-sm font-medium text-zinc-600">{translate("Website")}</span>
                       <input
                         className={inputCls}
+                        type="url"
+                        dir="ltr"
                         value={doc.website ?? ""}
                         onChange={(e) => updateField("website", e.target.value)}
                       />
@@ -296,7 +301,7 @@ export default function BookingEngine() {
                           />
                         </label>
                         <label className="block">
-                          <span className="mb-1 block text-sm font-medium text-zinc-600">{translate("State")}</span>
+                          <span className="mb-1 block text-sm font-medium text-zinc-600">{translate("State / region")}</span>
                           <input
                             className={inputCls}
                             value={doc.state ?? ""}
@@ -316,7 +321,7 @@ export default function BookingEngine() {
                         />
                       </label>
                       <label className="block">
-                        <span className="mb-1 block text-sm font-medium text-zinc-600">{translate("PIN Code")}</span>
+                        <span className="mb-1 block text-sm font-medium text-zinc-600">{translate("Postal code")}</span>
                         <input
                           className={inputCls}
                           value={doc.pincode ?? ""}
@@ -372,7 +377,7 @@ export default function BookingEngine() {
                       />
                     </label>
 
-                    {doc.latitude && doc.longitude && (
+                    {Number(doc.latitude) && Number(doc.longitude) ? (
                       <div className="mt-4">
                         <span className="mb-1.5 block text-xs font-semibold text-zinc-500 uppercase tracking-wider">{translate("Map Preview")}</span>
                         <iframe
@@ -383,7 +388,7 @@ export default function BookingEngine() {
                           className="rounded-lg border border-zinc-200"
                         />
                       </div>
-                    )}
+                    ) : null}
                   </div>
 
                   <div className="border-t border-zinc-100 pt-4 grid gap-4 sm:grid-cols-2">
@@ -391,6 +396,8 @@ export default function BookingEngine() {
                       <span className="mb-1 block text-sm font-medium text-zinc-600">{translate("Google Reviews URL")}</span>
                       <input
                         className={inputCls}
+                        type="url"
+                        dir="ltr"
                         value={doc.google_reviews_url ?? ""}
                         onChange={(e) => updateField("google_reviews_url", e.target.value)}
                       />
@@ -399,6 +406,8 @@ export default function BookingEngine() {
                       <span className="mb-1 block text-sm font-medium text-zinc-600">{translate("TripAdvisor URL")}</span>
                       <input
                         className={inputCls}
+                        type="url"
+                        dir="ltr"
                         value={doc.tripadvisor_url ?? ""}
                         onChange={(e) => updateField("tripadvisor_url", e.target.value)}
                       />
@@ -453,11 +462,13 @@ export default function BookingEngine() {
                       />
                       <input
                         className={inputCls + " !w-32 font-mono"}
+                        dir="ltr"
+                        aria-label={translate("Accent colour code")}
                         placeholder="#0f6b54"
                         value={doc.brand_accent ?? ""}
                         onChange={(e) => updateField("brand_accent", e.target.value)}
                       />
-                      <span className="text-xs text-zinc-400">{translate("or a quick preset:")}</span>
+                      <span className="text-xs text-zinc-500">{translate("or a quick preset:")}</span>
                       {PRESETS.map((p) => (
                         <button
                           key={p.name}
@@ -475,12 +486,12 @@ export default function BookingEngine() {
                         />
                       ))}
                     </div>
-                    <p className="mt-1 text-xs text-zinc-400">{translate("Buttons, links and highlights on the guest page take this colour - pick any hex to match the hotel's branding.")}</p>
+                    <p className="mt-1 text-xs text-zinc-500">{translate("Buttons, links and highlights on the guest page take this colour - pick any hex to match the hotel's branding.")}</p>
                   </div>
 
                   <div className="border-t border-zinc-100 pt-4">
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm font-semibold text-zinc-700">{translate("Photo & Video Gallery")}<span className="ms-2 text-xs font-normal text-zinc-400">{translate("Images 1600×900px (16:9) JPG/WebP, or a video (MP4, up to ~10 MB)")}</span>
+                      <span className="text-sm font-semibold text-zinc-700">{translate("Photo & Video Gallery")}<span className="ms-2 text-xs font-normal text-zinc-500">{translate("Images 1600×900px (16:9) JPG/WebP, or a video (MP4, up to ~10 MB)")}</span>
                       </span>
                       <Button
                         variant="outline"
@@ -494,8 +505,8 @@ export default function BookingEngine() {
 
                     <div className="space-y-2">
                       {(doc.gallery || []).map((photo: any, index: number) => (
-                        <div key={index} className="flex gap-2">
-                          <div className="min-w-0 flex-1">
+                        <div key={index} className="flex flex-wrap gap-2 sm:flex-nowrap">
+                          <div className="min-w-0 flex-1 basis-full sm:basis-auto">
                             <ImageField
                               hint=""
                               accept="image/*,video/*"
@@ -516,7 +527,8 @@ export default function BookingEngine() {
                             />
                           </div>
                           <input
-                            className="w-48 rounded-lg border border-zinc-300 px-3 py-1.5 text-sm"
+                            className="min-w-0 flex-1 rounded-lg border border-zinc-300 px-3 py-1.5 text-sm sm:w-48 sm:flex-none"
+                            aria-label={translate("Caption")}
                             placeholder={translate("Caption")}
                             value={photo.caption ?? ""}
                             onChange={(e) => {
@@ -527,13 +539,16 @@ export default function BookingEngine() {
                             }}
                           />
                           <button
+                            type="button"
+                            aria-label={translate("Remove")}
+                            title={translate("Remove")}
                             onClick={() => {
                               const gallery = (doc.gallery || []).filter((_: any, idx: number) => idx !== index)
                               updateField("gallery", gallery)
                             }}
-                            className="rounded-lg px-2 text-rose-500 hover:bg-rose-50"
+                            className="grid size-9 place-items-center rounded-lg text-rose-600 hover:bg-rose-50"
                           >
-                            <Trash2 className="size-4" />
+                            <Trash2 className="size-4" aria-hidden />
                           </button>
                         </div>
                       ))}
@@ -583,7 +598,7 @@ export default function BookingEngine() {
                         value={doc.advance_percent ?? ""}
                         onChange={(e) => updateField("advance_percent", Number(e.target.value))}
                       />
-                      <span className="mt-1 block text-xs text-zinc-400">{translate("Collected upfront; the rest is paid at the hotel.")}</span>
+                      <span className="mt-1 block text-xs text-zinc-500">{translate("Collected upfront; the rest is paid at the hotel.")}</span>
                     </label>
                   )}
                   {doc.booking_payment_mode === "Registration fee" && (
@@ -597,7 +612,7 @@ export default function BookingEngine() {
                       />
                     </label>
                   )}
-                  <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">{translate("Online collection uses the payment gateway set under Settings → Payments, where your country offers one (India: Razorpay or Cashfree). Until a gateway is connected, the advance is recorded as due and settled at the desk.")}</div>
+                  <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">{translate("Online collection uses the payment gateway set under Settings → Payments, where your country offers one. Until a gateway is connected, the advance is recorded as due and settled at the desk.")}</div>
                 </div>
               )}
 
@@ -791,7 +806,7 @@ export default function BookingEngine() {
                     <span className="mb-1 block text-sm font-medium text-zinc-600">{translate("Meta Title")}</span>
                     <input
                       className={inputCls}
-                      placeholder={translate("Grand Wifada Palace | Luxury Stay in Udaipur")}
+                      placeholder={translate("e.g. Hotel name | Stay in the city centre")}
                       value={doc.meta_title ?? ""}
                       onChange={(e) => updateField("meta_title", e.target.value)}
                     />
@@ -802,7 +817,7 @@ export default function BookingEngine() {
                     <textarea
                       rows={3}
                       className={inputCls}
-                      placeholder={translate("Book directly for best rates at Grand Wifada Palace, Udaipur. Located right on Lake Pichola with luxury amenities, rooftop pool, and five-star dine-in options.")}
+                      placeholder={translate("e.g. Book direct for the best rate. One or two lines on the location, the rooms and what guests love.")}
                       value={doc.meta_description ?? ""}
                       onChange={(e) => updateField("meta_description", e.target.value)}
                     />
@@ -837,11 +852,12 @@ export default function BookingEngine() {
                       <span className="mb-1 block text-sm font-medium text-zinc-600">{translate("Page Slug Prefix")}</span>
                       <input
                         className={inputCls}
+                        dir="ltr"
                         placeholder={translate("e.g. grand-kamra-palace")}
                         value={doc.page_slug ?? ""}
                         onChange={(e) => updateField("page_slug", e.target.value)}
                       />
-                      <p className="mt-1 text-xs text-zinc-400">{translate("Used when several properties share one site: guests reach this property at /book?property=your-slug or /stay/your-slug. Room types have their own /stay/listing-slug.")}</p>
+                      <p className="mt-1 text-xs text-zinc-500">{translate("Used when several properties share one site: guests reach this property at /book?property=your-slug or /stay/your-slug. Room types have their own /stay/listing-slug.")}</p>
                     </label>
                   </div>
                 </div>

@@ -7,9 +7,9 @@
 
 import { useCallback, useEffect, useState } from "react"
 import { call, getCurrentProperty, serverError, setCurrentProperty } from "../lib/api"
-import { displaySymbol, fmtAmount } from "../lib/money"
+import { cur, displaySymbol, fmtAmount } from "../lib/money"
 import { useAuth } from "../lib/auth"
-import { tn, useT, localName } from "../lib/i18n"
+import { tn, useT, localName, uiDateLocale } from "../lib/i18n"
 
 const ADMIN = ["Hotel Admin", "System Manager", "Administrator"]
 
@@ -101,6 +101,14 @@ interface Overview {
 const inputCls =
   "w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm " +
   "focus:outline-2 focus:outline-offset-1 focus:outline-brand-600"
+const labelCls = "mb-1 block text-xs font-medium text-zinc-600"
+
+/** "2026-12-05" -> "5 Dec 2026" / "5 ديسمبر 2026" */
+const dayLabel = (iso: string) =>
+  iso ? new Date(`${iso.slice(0, 10)}T00:00:00`).toLocaleDateString(uiDateLocale(undefined), {
+    day: "numeric", month: "short", year: "numeric",
+  }) : ""
+const money = (n: number | null | undefined) => `${cur()}${fmtAmount(n ?? 0)}`
 
 function iso(offset: number) {
   const d = new Date()
@@ -132,7 +140,7 @@ export default function UnitOwners() {
 
 function Tab({ on, children, onClick }: { on: boolean; children: string; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick}
+    <button type="button" onClick={onClick} aria-pressed={on}
       className={on
         ? "rounded-full bg-zinc-900 px-3 py-1 text-sm text-white"
         : "rounded-full border border-zinc-300 px-3 py-1 text-sm text-zinc-700"}>
@@ -216,33 +224,45 @@ function DeskPanel() {
       <p className="text-sm text-zinc-500">
         {t("Each owner gets a login that sees only their units. Guest contact stays off unless you turn it on. Identity documents are never shown.")}
       </p>
-      {error && <p className="text-sm text-red-700">{error}</p>}
+      {error && <p className="text-sm text-red-700">{t(error)}</p>}
       <div className="space-y-2 rounded-2xl border border-zinc-200 bg-white p-4">
-        <input className={inputCls} placeholder={t("Owner name")} value={ownerName}
-          onChange={(e) => setOwnerName(e.target.value)} />
-        <select className={inputCls} value={access} onChange={(e) => setAccess(e.target.value)}>
-          <option value="Read only">{t("Read only")}</option>
-          <option value="Manage">{t("Manage")}</option>
-        </select>
-        <label className="flex items-center gap-2 text-sm text-zinc-700">
-          <input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} />
+        <label className="block">
+          <span className={labelCls}>{t("Owner name")}</span>
+          <input className={inputCls} value={ownerName}
+            onChange={(e) => setOwnerName(e.target.value)} />
+        </label>
+        <div className="grid gap-2 sm:grid-cols-2">
+          <label className="block">
+            <span className={labelCls}>{t("Access")}</span>
+            <select className={inputCls} value={access} onChange={(e) => setAccess(e.target.value)}>
+              <option value="Read only">{t("Read only")}</option>
+              <option value="Manage">{t("Manage")}</option>
+            </select>
+          </label>
+          <label className="block">
+            <span className={labelCls}>{t("Commission %")}</span>
+            <input className={inputCls} inputMode="decimal"
+              value={commission} onChange={(e) => setCommission(e.target.value)} />
+          </label>
+        </div>
+        <label className="flex min-h-9 items-center gap-2 text-sm text-zinc-700">
+          <input type="checkbox" className="size-4" checked={show} onChange={(e) => setShow(e.target.checked)} />
           {t("Show guest name and phone")}
         </label>
-        <input className={inputCls} inputMode="decimal" placeholder={t("Commission %")}
-          value={commission} onChange={(e) => setCommission(e.target.value)} />
         <p className="text-xs text-zinc-500">
           {t("A new email is created as a login. Set the password in Staff & Access. Manage can hold and book their own units and price a unit type they own outright. Read only cannot.")}
         </p>
+        <p className={labelCls}>{t("Units")}</p>
         <div className="flex flex-wrap gap-2">
           {(desk?.rooms ?? []).map((r) => (
-            <label key={r.name} className="flex items-center gap-1 rounded-full border border-zinc-200 px-2 py-1 text-sm">
-              <input type="checkbox" checked={rooms.includes(r.name)}
+            <label key={r.name} className="flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-zinc-200 px-3 py-1 text-sm has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
+              <input type="checkbox" className="size-4" checked={rooms.includes(r.name)}
                 onChange={(e) => setRooms(e.target.checked
                   ? [...rooms, r.name]
                   : rooms.filter((x) => x !== r.name))} />
-              {r.room_number}
+              <bdi>{r.room_number}</bdi>
               {rooms.includes(r.name) && (
-                <input className="w-14 rounded border border-zinc-200 px-1 text-xs" inputMode="decimal"
+                <input className="w-14 rounded border border-zinc-200 px-1 py-0.5 text-xs" inputMode="decimal"
                   placeholder="%" aria-label={t("Commission % for {unit}", { unit: r.room_number })}
                   value={unitCut[r.name] ?? ""}
                   onChange={(e) => setUnitCut({ ...unitCut, [r.name]: e.target.value })} />
@@ -255,49 +275,59 @@ function DeskPanel() {
             <p className="text-xs text-zinc-500">{t("Or whole unit types: every unit of the type, including ones added later.")}</p>
             <div className="flex flex-wrap gap-2">
               {(desk?.room_types ?? []).map((rt) => (
-                <label key={rt.name} className="flex items-center gap-1 rounded-full border border-zinc-200 px-2 py-1 text-sm">
-                  <input type="checkbox" checked={types.includes(rt.name)}
+                <label key={rt.name} className="flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border border-zinc-200 px-3 py-1 text-sm has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
+                  <input type="checkbox" className="size-4" checked={types.includes(rt.name)}
                     onChange={(e) => setTypes(e.target.checked ? [...types, rt.name] : types.filter((x) => x !== rt.name))} />
-                  {rt.room_type_name || rt.name}
+                  {localName(rt.room_type_name || rt.name)}
                 </label>
               ))}
             </div>
           </div>
         )}
-        <textarea className={inputCls} rows={2} placeholder={t("Login emails, one per line")}
-          value={users} onChange={(e) => setUsers(e.target.value)} />
+        <label className="block">
+          <span className={labelCls}>{t("Login emails, one per line")}</span>
+          <textarea className={inputCls} rows={2} dir="ltr"
+            value={users} onChange={(e) => setUsers(e.target.value)} />
+        </label>
         <button type="button" disabled={busy || !ownerName || (!rooms.length && !types.length)}
           onClick={save}
           className="rounded-lg bg-zinc-900 px-3 py-2 text-sm text-white disabled:opacity-50">
           {name ? t("Save owner") : t("Add owner")}
         </button>
       </div>
+      {desk && desk.owners.length === 0 && (
+        <p className="rounded-2xl border border-dashed border-zinc-300 p-4 text-center text-sm text-zinc-500">
+          {t("No owners yet. Add one above: name, units and a login email.")}
+        </p>
+      )}
       <ul className="space-y-2">
         {(desk?.owners ?? []).map((row) => (
           <li key={row.name} className="flex flex-wrap items-center justify-between rounded-2xl border border-zinc-200 bg-white p-3 text-sm">
             <div>
-              <div className="font-medium">{row.owner_name}</div>
+              <div className="font-medium"><bdi>{row.owner_name}</bdi></div>
               <div className="text-zinc-500">
-                {t(row.access)} · {row.commission_percent}% · {row.units.length} {t("units")}{row.room_types?.length ? ` + ${row.room_types.length} ${t("unit types")}` : ""} · {row.users.join(", ")}
+                {t(row.access)} · {row.commission_percent}% · {tn(row.units.length, "{n} unit", "{n} units")}
+                {row.room_types?.length ? ` · ${t("Unit types: {n}", { n: row.room_types.length })}` : ""}
+                {row.users.length > 0 && <> · <bdi dir="ltr">{row.users.join(", ")}</bdi></>}
                 {row.show_guest_contact ? ` · ${t("guest contact on")}` : ""}
               </div>
             </div>
-            <div className="flex gap-3">
-              <button type="button" className="text-sm text-zinc-700 underline" onClick={() => edit(row)}>
+            <div className="flex gap-1">
+              <button type="button" className="min-h-9 px-2 text-sm text-zinc-700 underline" onClick={() => edit(row)}>
                 {t("Edit")}
               </button>
-              <button type="button" className="text-sm text-zinc-700 underline"
+              <button type="button" className="min-h-9 px-2 text-sm text-zinc-700 underline"
                 onClick={() => setCostFor(costFor === row.name ? "" : row.name)}>
                 {t("Add cost")}
               </button>
             </div>
             {costFor === row.name && (
               <div className="mt-2 flex w-full flex-wrap gap-2">
-                <input type="date" className={inputCls + " max-w-40"} value={cost.date}
+                <input type="date" aria-label={t("Date")} className={inputCls + " max-w-40"} value={cost.date}
                   onChange={(e) => setCost({ ...cost, date: e.target.value })} />
-                <input className={inputCls + " max-w-60"} placeholder={t("What the cost is for")}
+                <input className={inputCls + " max-w-60"} aria-label={t("What the cost is for")} placeholder={t("What the cost is for")}
                   value={cost.description} onChange={(e) => setCost({ ...cost, description: e.target.value })} />
-                <input className={inputCls + " max-w-28"} inputMode="decimal" placeholder={t("Amount")}
+                <input className={inputCls + " max-w-28"} inputMode="decimal" aria-label={t("Amount")} placeholder={t("Amount")}
                   value={cost.amount} onChange={(e) => setCost({ ...cost, amount: e.target.value })} />
                 <button type="button" disabled={busy || !cost.description.trim() || !Number(cost.amount)}
                   className="rounded-lg bg-zinc-900 px-3 py-2 text-sm text-white disabled:opacity-50"
@@ -548,33 +578,33 @@ function PortalPanel() {
   return (
     <div className="space-y-4">
       <div className="flex gap-2">
-        <input type="date" className={inputCls} value={from} onChange={(e) => setFrom(e.target.value)} />
-        <input type="date" className={inputCls} value={to} onChange={(e) => setTo(e.target.value)} />
+        <input type="date" aria-label={t("From")} className={inputCls} value={from} onChange={(e) => setFrom(e.target.value)} />
+        <input type="date" aria-label={t("To")} className={inputCls} value={to} onChange={(e) => setTo(e.target.value)} />
       </div>
-      {error && <p className="text-sm text-red-700">{error}</p>}
+      {error && <p className="text-sm text-red-700">{t(error)}</p>}
       {data && (
         <>
           <p className="text-sm text-zinc-500">
-            {data.owner_name} · {t(data.access)}
+            <bdi>{data.owner_name}</bdi> · {t(data.access)}
             {data.show_guest_contact ? "" : ` · ${t("Guest names are hidden")}`}
           </p>
           <div className="grid grid-cols-3 gap-2">
             <Stat label={t("Occupancy")} value={`${data.occupancy_pct}%`} />
             <Stat label={t("Room nights")} value={String(data.room_nights)} />
-            <Stat label={t("Room revenue")} value={String(data.revenue)} />
+            <Stat label={t("Room revenue")} value={money(data.revenue)} />
           </div>
           {data.units.map((unit) => (
             <section key={unit.room} className="rounded-2xl border border-zinc-200 bg-white p-3">
               <div className="mb-2 text-sm font-medium">
-                {unit.room_number}
-                <span className="ms-2 font-normal text-zinc-500">{unit.occupancy_status}</span>
+                <bdi>{unit.room_number}</bdi>
+                <span className="ms-2 font-normal text-zinc-500">{t(unit.occupancy_status)}</span>
               </div>
               <div className="grid grid-cols-7 gap-1">
                 {days.map((day) => {
                   const stay = data.bookings.some((b) => b.room_number === unit.room_number && covers(day, b.check_in, b.check_out))
                   const held = blocks.some((b) => b.room === unit.room && covers(day, b.from_date, b.to_date))
                   return (
-                    <div key={day} title={day}
+                    <div key={day} title={dayLabel(day)}
                       className={"rounded px-1 py-1 text-center text-[10px] " +
                         (stay ? "bg-zinc-900 text-white" : held ? "bg-amber-100 text-amber-900" : "bg-zinc-100 text-zinc-500")}>
                       {day.slice(8)}
@@ -587,10 +617,10 @@ function PortalPanel() {
           <ul className="space-y-2">
             {data.bookings.map((b) => (
               <li key={b.reservation} className="rounded-2xl border border-zinc-200 bg-white p-3 text-sm">
-                <div className="font-medium">{b.room_number} · {b.guest}</div>
+                <div className="font-medium"><bdi>{b.room_number}</bdi> · <bdi>{b.guest}</bdi></div>
                 <div className="text-zinc-500">
-                  {b.check_in} – {b.check_out} · {b.status}
-                  {b.phone ? ` · ${b.phone}` : ""}
+                  {t("{from} to {to}", { from: dayLabel(b.check_in), to: dayLabel(b.check_out) })} · {t(b.status)}
+                  {b.phone ? <> · <bdi dir="ltr">{b.phone}</bdi></> : ""}
                 </div>
               </li>
             ))}
@@ -601,14 +631,14 @@ function PortalPanel() {
               <p className="text-xs text-zinc-500">
                 {t("This takes one of your units off sale. It does not create a guest booking or change a price.")}
               </p>
-              <select className={inputCls} value={holdRoom} onChange={(e) => setHoldRoom(e.target.value)}>
+              <select className={inputCls} aria-label={t("Unit")} value={holdRoom} onChange={(e) => setHoldRoom(e.target.value)}>
                 {data.units.map((unit) => (
                   <option key={unit.room} value={unit.room}>{unit.room_number}</option>
                 ))}
               </select>
               <div className="flex gap-2">
-                <input type="date" className={inputCls} value={holdFrom} onChange={(e) => setHoldFrom(e.target.value)} />
-                <input type="date" className={inputCls} value={holdTo} onChange={(e) => setHoldTo(e.target.value)} />
+                <input type="date" aria-label={t("From")} className={inputCls} value={holdFrom} onChange={(e) => setHoldFrom(e.target.value)} />
+                <input type="date" aria-label={t("To")} className={inputCls} value={holdTo} onChange={(e) => setHoldTo(e.target.value)} />
               </div>
               <button type="button" disabled={busy || !holdRoom}
                 className="rounded-lg bg-zinc-900 px-3 py-2 text-sm text-white disabled:opacity-50"
@@ -620,7 +650,7 @@ function PortalPanel() {
               <ul className="space-y-1">
                 {blocks.filter((b) => b.mine).map((b) => (
                   <li key={b.name} className="flex items-center justify-between text-sm">
-                    <span>{b.room_number} · {b.from_date} – {b.to_date}</span>
+                    <span><bdi>{b.room_number}</bdi> · {t("{from} to {to}", { from: dayLabel(b.from_date), to: dayLabel(b.to_date) })}</span>
                     <button type="button" className="underline" disabled={busy}
                       onClick={() => act(() => call("kamra.owners.release_block", { name: b.name }))}>
                       {t("Release")}
@@ -636,16 +666,16 @@ function PortalPanel() {
               <p className="text-xs text-zinc-500">
                 {t("A stay in one of your units, priced and checked like a booking at the desk.")}
               </p>
-              <select className={inputCls} value={book.room} onChange={(e) => setBook({ ...book, room: e.target.value })}>
+              <select className={inputCls} aria-label={t("Unit")} value={book.room} onChange={(e) => setBook({ ...book, room: e.target.value })}>
                 <option value="">{t("Unit")}</option>
                 {data.units.map((unit) => <option key={unit.room} value={unit.room}>{unit.room_number}</option>)}
               </select>
               <div className="flex gap-2">
-                <input type="date" className={inputCls} value={book.from} onChange={(e) => setBook({ ...book, from: e.target.value })} />
-                <input type="date" className={inputCls} value={book.to} onChange={(e) => setBook({ ...book, to: e.target.value })} />
+                <input type="date" aria-label={t("Check-in")} className={inputCls} value={book.from} onChange={(e) => setBook({ ...book, from: e.target.value })} />
+                <input type="date" aria-label={t("Check-out")} className={inputCls} value={book.to} onChange={(e) => setBook({ ...book, to: e.target.value })} />
               </div>
               <div className="flex gap-2">
-                <input className={inputCls} placeholder={t("Guest name")} value={book.guest}
+                <input className={inputCls} aria-label={t("Guest name")} placeholder={t("Guest name")} value={book.guest}
                   onChange={(e) => setBook({ ...book, guest: e.target.value })} />
                 <input className={inputCls + " max-w-24"} inputMode="numeric" aria-label={t("Adults")}
                   value={book.adults} onChange={(e) => setBook({ ...book, adults: e.target.value })} />
@@ -666,14 +696,14 @@ function PortalPanel() {
               <p className="text-xs text-zinc-500">
                 {t("For a unit type whose units are all yours. The property's floor and ceiling still apply.")}
               </p>
-              <select className={inputCls} value={price.type} onChange={(e) => setPrice({ ...price, type: e.target.value })}>
+              <select className={inputCls} aria-label={t("Unit type")} value={price.type} onChange={(e) => setPrice({ ...price, type: e.target.value })}>
                 <option value="">{t("Unit type")}</option>
-                {(data.priceable_types ?? []).map((rt) => <option key={rt.room_type} value={rt.room_type}>{rt.name}</option>)}
+                {(data.priceable_types ?? []).map((rt) => <option key={rt.room_type} value={rt.room_type}>{localName(rt.name)}</option>)}
               </select>
               <div className="flex gap-2">
-                <input type="date" className={inputCls} value={price.from} onChange={(e) => setPrice({ ...price, from: e.target.value })} />
-                <input type="date" className={inputCls} value={price.to} onChange={(e) => setPrice({ ...price, to: e.target.value })} />
-                <input className={inputCls + " max-w-32"} inputMode="decimal" placeholder={t("Nightly rate")}
+                <input type="date" aria-label={t("From")} className={inputCls} value={price.from} onChange={(e) => setPrice({ ...price, from: e.target.value })} />
+                <input type="date" aria-label={t("To")} className={inputCls} value={price.to} onChange={(e) => setPrice({ ...price, to: e.target.value })} />
+                <input className={inputCls + " max-w-32"} inputMode="decimal" aria-label={t("Nightly rate")} placeholder={t("Nightly rate")}
                   value={price.rate} onChange={(e) => setPrice({ ...price, rate: e.target.value })} />
               </div>
               <button type="button" disabled={busy || !price.type || !Number(price.rate)}
@@ -691,7 +721,7 @@ function PortalPanel() {
             <p className="text-xs text-zinc-500">
               {t("Room revenue per unit, minus commission and your costs that month. Guest names are not on this file.")}
             </p>
-            <input type="month" className={inputCls} value={month} onChange={(e) => setMonth(e.target.value)} />
+            <input type="month" aria-label={t("Month")} className={inputCls} value={month} onChange={(e) => setMonth(e.target.value)} />
             <button type="button" disabled={busy || !month}
               className="rounded-lg border border-zinc-300 px-3 py-2 text-sm"
               onClick={() => act(async () => {
@@ -701,12 +731,12 @@ function PortalPanel() {
             </button>
             {statement && (
               <div className="space-y-2 text-sm">
-                <div>{statement.from_date} – {statement.to_date}</div>
+                <div>{t("{from} to {to}", { from: dayLabel(statement.from_date), to: dayLabel(statement.to_date) })}</div>
                 <div className="grid grid-cols-2 gap-2">
-                  <Stat label={t("Room revenue")} value={String(statement.revenue)} />
-                  <Stat label={t("Commission")} value={String(statement.commission)} />
-                  <Stat label={t("Costs")} value={String(statement.costs)} />
-                  <Stat label={t("Payout")} value={String(statement.payout)} />
+                  <Stat label={t("Room revenue")} value={money(statement.revenue)} />
+                  <Stat label={t("Commission")} value={money(statement.commission)} />
+                  <Stat label={t("Costs")} value={money(statement.costs)} />
+                  <Stat label={t("Payout")} value={money(statement.payout)} />
                 </div>
                 <button type="button" className="underline" onClick={() => download(statement)}>
                   {t("Download statement")}
@@ -724,7 +754,7 @@ function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-2xl border border-zinc-200 bg-white p-3">
       <div className="text-xs text-zinc-500">{label}</div>
-      <div className="text-lg font-semibold tabular-nums">{value}</div>
+      <div className="text-lg font-semibold tabular-nums"><bdi>{value}</bdi></div>
     </div>
   )
 }

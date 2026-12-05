@@ -28,8 +28,17 @@
   /* Kamra brand: deep hotel green, warm neutrals */
   --color-brand-50: #f1f5ff;
   --color-brand-100: #e6edff;
+  /* 200-500 and 800 are used across the app (borders, hovers, the setup bar,
+     the featured nav item) but were never defined, so Tailwind emitted no
+     utility for them: borders fell back to the text colour (a black rule
+     under the setup bar) and text-brand-800 inherited. Same hue as 600. */
+  --color-brand-200: #ccd9ff;
+  --color-brand-300: #a3b9ff;
+  --color-brand-400: #6f8fff;
+  --color-brand-500: #4169ff;
   --color-brand-600: #1b4dff;
   --color-brand-700: #123acc;
+  --color-brand-800: #0f2fa8;
   --color-brand-900: #0d268a;
 
   /* CJK fallbacks. Tailwind's default sans stack stops at system-ui, which on
@@ -50,6 +59,12 @@
   --color-zinc-50: #f8f7f5;
   --color-zinc-100: #f1efec;
   --color-zinc-200: #e6e3de;
+  /* Secondary text. Stock zinc-400 (#9f9fa9) is 2.6:1 on white and failed
+     WCAG AA on ~1,000 nodes (hints, table headers, nav group titles);
+     these clear 4.5:1 on white, zinc-50, zinc-100 and brand-50 while
+     keeping 400 lighter than 500 lighter than 600. */
+  --color-zinc-400: #6b6b74;
+  --color-zinc-500: #5f5f68;
 }
 
 html {
@@ -75,8 +90,13 @@ html {
   --color-zinc-950: #ffffff;
   --color-brand-50: #0b1536;
   --color-brand-100: #121e47;
+  --color-brand-200: #1c2f6b;
+  --color-brand-300: #2a4396;
+  --color-brand-400: #3d61d6;
+  --color-brand-500: #4d74f0;
   --color-brand-600: #5c85ff;
   --color-brand-700: #8fb0ff;
+  --color-brand-800: #b8ccff;
   --color-brand-900: #e6edff;
   --color-rose-50: #391521;
   --color-rose-200: #5c2537;
@@ -88,6 +108,7 @@ html {
   --color-amber-50: #3b2c0a;
   --color-amber-200: #6b4e0e;
   --color-amber-600: #fbbf24;
+  --color-amber-700: #fbbf24; /* badge text on the dark amber-50 */
   --color-amber-800: #fcd34d;
   --color-amber-900: #fde68a;
   --color-emerald-50: #0e3323;
@@ -113,8 +134,8 @@ html {
     --color-zinc-100: #f4f4f5;
     --color-zinc-200: #e4e4e7;
     --color-zinc-300: #d4d4d8;
-    --color-zinc-400: #a1a1aa;
-    --color-zinc-500: #71717a;
+    --color-zinc-400: #6b6b74;
+    --color-zinc-500: #5f5f68;
     --color-zinc-600: #52525b;
     --color-zinc-700: #3f3f46;
     --color-zinc-800: #27272a;
@@ -122,8 +143,13 @@ html {
     --color-zinc-950: #09090b;
     --color-brand-50: #f1f5ff;
     --color-brand-100: #e6edff;
+    --color-brand-200: #ccd9ff;
+    --color-brand-300: #a3b9ff;
+    --color-brand-400: #6f8fff;
+    --color-brand-500: #4169ff;
     --color-brand-600: #1b4dff;
     --color-brand-700: #123acc;
+    --color-brand-800: #0f2fa8;
     --color-brand-900: #0d268a;
     --color-rose-50: #fff1f2;
     --color-rose-200: #fecdd3;
@@ -135,6 +161,7 @@ html {
     --color-amber-50: #fffbeb;
     --color-amber-200: #fde68a;
     --color-amber-600: #d97706;
+    --color-amber-700: #b45309;
     --color-amber-800: #92400e;
     --color-amber-900: #78350f;
     --color-emerald-50: #ecfdf5;
@@ -200,6 +227,17 @@ select:disabled {
   }
 }
 
+/* The drawer sits on the inline end, so in Arabic it is on the left and
+   must slide in from the left, not sweep across the page from the right. */
+@keyframes sheet-in-rtl {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
 @keyframes fade-in {
   from {
     opacity: 0;
@@ -217,8 +255,35 @@ select:disabled {
   animation: fade-in 0.18s ease-out;
 }
 
+[dir="rtl"] .animate-sheet-in {
+  animation-name: sheet-in-rtl;
+}
+
+/* Arabic is a joined script: letter-spacing pulls the letters of a word
+   apart. The tracking-* utilities are for Latin caps labels, so drop them
+   on right-to-left pages (unlayered, so it outranks the utilities). */
+[dir="rtl"] :is(.tracking-wide, .tracking-wider, .tracking-widest, [class*="tracking-["]) {
+  letter-spacing: normal;
+}
+
+/* A table wider than its card scrolls sideways. Shadows on the edge that
+   has more columns say so: the white covers scroll with the content and
+   hide the shadow once that edge is reached (works in both directions). */
+.scroll-shadow-x {
+  background:
+    linear-gradient(to right, var(--color-white) 30%, transparent) left center / 2.5rem 100% no-repeat local,
+    linear-gradient(to left, var(--color-white) 30%, transparent) right center / 2.5rem 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgb(0 0 0 / 0.14), transparent) left center / 0.875rem 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgb(0 0 0 / 0.14), transparent) right center / 0.875rem 100% no-repeat scroll;
+}
+.scroll-shadow-x:focus-visible {
+  outline: 2px solid var(--color-brand-600);
+  outline-offset: 2px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-sheet-in,
+  [dir="rtl"] .animate-sheet-in,
   .animate-fade-in {
     animation: none;
   }

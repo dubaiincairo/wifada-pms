@@ -339,7 +339,8 @@ export default function HousekeepingBoard() {
                           </div>
                         )}
                         {r.guest_name && (
-                          <div className="mt-1 truncate text-xs opacity-80">{r.guest_name}</div>
+                          // dir=auto: a Latin name loses its end, not its start, to the ellipsis
+                          <div className="mt-1 truncate text-xs opacity-80 rtl:text-right" dir="auto">{r.guest_name}</div>
                         )}
                         {r.day_use && (
                           <div className="mt-1 inline-flex items-center gap-1 rounded bg-violet-100/80 px-1.5 py-0.5 text-[11px] font-medium text-violet-800">

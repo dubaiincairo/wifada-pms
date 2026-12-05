@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import { WifiOff } from "lucide-react"
 import { replayOffline, whoami } from "../lib/api"
 import * as offline from "../lib/offline"
-import { useT } from "../lib/i18n"
+import { useT, uiDateLocale } from "../lib/i18n"
 
 const store = (): offline.Store | null => {
   try {
@@ -68,7 +68,7 @@ export default function ConnectionBanner() {
     return () => clearInterval(id)
   }, [offlineNow])
 
-  const time = (at: number) => new Date(at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+  const time = (at: number) => new Date(at).toLocaleTimeString(uiDateLocale(), { hour: "2-digit", minute: "2-digit" })
 
   if (!offlineNow && !refused.length) return null
   return (
