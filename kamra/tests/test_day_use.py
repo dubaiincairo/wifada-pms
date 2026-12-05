@@ -180,6 +180,18 @@ class DayUsePricingTestCase(AuditTestCase):
 		self.assertEqual(incoming.planned_check_in_time, "08:00")
 		self.assertEqual(outgoing.planned_check_out_time, "10:00")
 
+	def test_tape_chart_shows_a_stay_that_has_left(self):
+		"""Scrolling back shows who slept where: a checked-out stay is a bar,
+		and a guest who has left can't clash with the next arrival."""
+		gone = make_reservation(PROP_A, self.rt, d(-1), TODAY, status="Checked Out",
+		                        room=self.room, planned_check_out_time="10:00:00")
+		make_reservation(PROP_A, self.rt, TODAY, d(1), room=self.room,
+		                 planned_check_in_time="08:00:00")
+		chart = api.tape_chart(PROP_A, start_date=d(-1), days=3)
+		bars = next(r for r in chart["rooms"] if r.name == self.room).bookings
+		self.assertIn(gone.name, [b.name for b in bars])
+		self.assertFalse([c for c in chart["conflicts"] if c["out_res"] == gone.name])
+
 	def test_position_briefing_flags_a_morning_arrival_before_the_departure(self):
 		"""The briefing compares the same two times: "8:00:" sorted after "10:00"."""
 		self._morning_changeover()

@@ -28,7 +28,7 @@ interface TapeBooking {
   name: string
   room: string
   guest_name: string
-  status: "Confirmed" | "Checked In"
+  status: "Confirmed" | "Checked In" | "Checked Out"
   check_in_date: string
   check_out_date: string
   is_day_use: 0 | 1
@@ -358,6 +358,7 @@ export default function TapeChart() {
      dates filled in. Nothing changes until the desk confirms there. */
   function beginDrag(e: React.PointerEvent, b: TapeBooking, mode: DragMode) {
     if (e.pointerType === "touch" || e.button !== 0) return
+    if (b.status === "Checked Out") return // a past stay is a record, not a plan
     e.stopPropagation()
     dragRef.current = {
       b, mode, x0: e.clientX, y0: e.clientY, dy: 0, days: 0, room: b.room, active: false,
@@ -640,7 +641,8 @@ export default function TapeChart() {
                           const inConflict = data.conflicts?.some(
                             (c) => c.in_res === b.name || c.out_res === b.name)
                           const roomDrop = dd?.mode === "move" && dd.room !== b.room
-                          const resizable = !b.is_day_use
+                          const past = b.status === "Checked Out"
+                          const resizable = !b.is_day_use && !past
                           return (
                             <button key={b.name}
                               type="button"
@@ -658,6 +660,7 @@ export default function TapeChart() {
                               className={cn(
                                 "group absolute top-1.5 flex h-8 cursor-pointer select-none items-center gap-1 truncate rounded-md px-1.5 text-start text-xs font-medium text-white",
                                 b.status === "Checked In" ? "bg-brand-600 hover:bg-brand-700"
+                                  : past ? "bg-zinc-400 hover:bg-zinc-500"
                                   : "bg-sky-500 hover:bg-sky-600",
                                 inConflict && "ring-2 ring-rose-500 ring-offset-1",
                                 dd && "pointer-events-none z-20 cursor-grabbing opacity-90 shadow-lg ring-2 ring-white",
@@ -702,6 +705,7 @@ export default function TapeChart() {
         <span className="flex items-center gap-1.5">
           <Badge tone="sky">{t("Confirmed")}</Badge>
           <Badge tone="brand">{t("Checked in")}</Badge>
+          <Badge tone="zinc">{t("Checked out")}</Badge>
         </span>
         <span className="flex items-center gap-1">
           <Star className="size-3 fill-amber-400 text-amber-400" /> {t("VIP")}
@@ -859,6 +863,7 @@ export default function TapeChart() {
 
             {/* what the desk can do with it - always visible */}
             <div className="grid grid-cols-2 gap-2" role="group" aria-label={t("Stay actions")}>
+              {sel.status !== "Checked Out" && (<>
               <Button variant="outline" disabled={busy} className="justify-start"
                 onClick={() => setMoving({ reservation: sel.name, roomNumber: roomNumber(sel.room) })}>
                 <ArrowLeftRight className="size-4" aria-hidden />
@@ -874,6 +879,7 @@ export default function TapeChart() {
                 <CalendarRange className="size-4" aria-hidden />
                 {t("Change dates")}
               </Button>
+              </>)}
               {checkInDue && (
                 <Button className="justify-start" onClick={() => {
                   setCheckingIn(sel.name)

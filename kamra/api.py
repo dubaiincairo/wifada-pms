@@ -6190,7 +6190,10 @@ def tape_chart(property: str, start_date: str | None = None, days: int = 14):
 		"Reservation",
 		filters={
 			"property": property, "room": ("is", "set"),
-			"status": ("in", ["Confirmed", "Checked In"]),
+			# past stays too: scrolling back shows who slept where. Leaving
+			# early moves check_out_date to the day they left, so a
+			# checked-out bar never reaches into nights still for sale.
+			"status": ("in", ["Confirmed", "Checked In", "Checked Out"]),
 			"check_in_date": ("<", end), "check_out_date": (">", start),
 		},
 		fields=["name", "room", "guest", "guest_name", "status",
@@ -6228,8 +6231,9 @@ def tape_chart(property: str, start_date: str | None = None, days: int = 14):
 	# guest lands before (or within the hk buffer of) the outgoing one
 	conflicts = []
 	for r in rooms:
+		# a guest who has left can't clash with the next arrival
 		by_date_out = {str(b.check_out_date): b for b in r["bookings"]
-		               if b.planned_check_out_time}
+		               if b.planned_check_out_time and b.status != "Checked Out"}
 		for b in r["bookings"]:
 			out = by_date_out.get(str(b.check_in_date))
 			if not out or out.name == b.name or not b.planned_check_in_time:
@@ -6259,11 +6263,15 @@ def tape_chart(property: str, start_date: str | None = None, days: int = 14):
 	from kamra.pricing import demand_tier, forecast_occupancy
 	prop_ob = float(frappe.get_cached_doc("Property", property)
 	                .get("overbooking_pct") or 0)
+	from kamra.business_date import get_business_date
 	capacity = len(rooms)
+	today = str(get_business_date(property))
 	position = []
 	for i in range(days):
 		d = str(add_days(start, i))
-		occ = forecast_occupancy(property, d)
+		# a night already past is what was slept, not what is on the books
+		occ = (_slept_occupancy(property, d, capacity) if d < today
+		       else forecast_occupancy(property, d))
 		sold = round(occ * capacity / 100) if capacity else 0
 		tier = demand_tier(property, "", d, occupancy=occ)
 		position.append({
@@ -6282,6 +6290,19 @@ def tape_chart(property: str, start_date: str | None = None, days: int = 14):
 		"position": position,
 		"conflicts": conflicts,
 	}
+
+
+def _slept_occupancy(property: str, date: str, capacity: int) -> float:
+	"""Occupancy of a past night: stays that were in house that night."""
+	if not capacity:
+		return 0.0
+	slept = frappe.db.sql(
+		"""SELECT COUNT(*) FROM `tabReservation`
+		   WHERE property = %(p)s AND status IN ('Checked In', 'Checked Out')
+		     AND is_day_use = 0
+		     AND check_in_date <= %(d)s AND check_out_date > %(d)s""",
+		{"p": property, "d": date})[0][0]
+	return round(slept / capacity * 100, 1)
 
 
 @frappe.whitelist(methods=["POST"])
