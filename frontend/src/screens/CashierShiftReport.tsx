@@ -143,7 +143,7 @@ export default function CashierShiftReport() {
       </div>
       {err ? <p className="text-sm text-rose-600">{translate(err)}</p> : null}
 
-      <div className="overflow-x-auto rounded-xl border border-zinc-200 bg-white">
+      <div className="overflow-x-auto rounded-xl border border-zinc-200 bg-white" tabIndex={0} role="region" aria-label={translate("Shift report")}>
         <table className="w-full min-w-[36rem] table-fixed text-start text-sm">
           <thead className="border-b text-xs uppercase text-zinc-400">
             <tr>
@@ -251,7 +251,7 @@ export default function CashierShiftReport() {
         <h2 className="mb-2 text-sm font-semibold text-zinc-700">
           {t("Journal by kind / mode")}
         </h2>
-        <div className="overflow-x-auto rounded-xl border border-zinc-200 bg-white">
+        <div className="overflow-x-auto rounded-xl border border-zinc-200 bg-white" tabIndex={0} role="region" aria-label={translate("Shift report")}>
           <table className="w-full min-w-[28rem] table-fixed text-start text-sm">
             <thead className="border-b text-xs uppercase text-zinc-400">
               <tr>

@@ -197,7 +197,7 @@ export default function KitchenPrinters() {
           </p>
           <p className="mt-1 text-xs text-zinc-400">
             {t("On a kitchen device, open")}{" "}
-            <Link to="/kitchen" className="text-brand-700 underline-offset-2 hover:underline">
+            <Link to="/kitchen" className="text-brand-700 underline underline-offset-2">
               {t("Kitchen Display")}
             </Link>{" "}
             {t("and choose Print for this printer.")}
@@ -483,7 +483,7 @@ export default function KitchenPrinters() {
                 {outlets.length === 0 ? (
                   <p className="text-sm text-zinc-500">
                     {t("Add an outlet first.")}{" "}
-                    <Link to="/outlets" className="text-brand-700 underline-offset-2 hover:underline">
+                    <Link to="/outlets" className="text-brand-700 underline underline-offset-2">
                       {t("Outlets")}
                     </Link>
                   </p>

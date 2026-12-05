@@ -271,8 +271,8 @@ Bills still open,فواتير ما زالت مفتوحة
 Use Check out to check a guest out: it makes sure every bill is cleared first.,استخدم «تسجيل المغادرة» لإخراج النزيل: يتأكد أولاً من تسوية كل الفواتير.
 Check out,تسجيل المغادرة
 Discounts and allowances,الخصومات والتسويات
-"{0} is not a Kamra language.","{0} ليست لغة في Kamra."
-"{0} is switched off. Turn it on from Languages in Settings.","{0} متوقفة. فعّلها من اللغات في الإعدادات."
+{0} is not a Kamra language.,{0} ليست لغة في Kamra.
+{0} is switched off. Turn it on from Languages in Settings.,{0} متوقفة. فعّلها من اللغات في الإعدادات.
 A price cannot be below zero.,لا يمكن أن يكون السعر أقل من صفر.
 {0} has no buying unit.,{0} ليس له وحدة شراء.
 A buying unit must hold more than zero {0}.,يجب أن تحتوي وحدة الشراء على أكثر من صفر {0}.
@@ -521,7 +521,7 @@ Confirm tonight's rate and meal plan before collecting.,أكّد سعر اللي
 Confirm with the guest: {0}.,أكّد مع الضيف: {0}.
 Confirm you are cancelling {0}.,أكّد أنك تريد إلغاء {0}.
 Confirm {0} in restaurant / minibar charges with the guest.,أكّد مع الضيف رسوم المطعم / الميني بار البالغة {0}.
-Connect your channel manager so OTA bookings arrive and rates and availability go out.,اربط مدير القنوات لتصلك حجوزات OTA وتُرسل الأسعار والتوفر.
+Connect your channel manager so OTA bookings arrive and rates and availability go out.,اربط مدير القنوات لتصلك حجوزات منصات الحجز وتُرسل الأسعار والتوفر.
 Contact from {0} could not be saved on the guest profile and is kept here: {1},تعذّر حفظ بيانات التواصل الواردة من {0} في ملف الضيف، وهي محفوظة هنا: {1}
 "Corporate stay for {0}, confirm which charges the company pays.",إقامة شركة لـ {0}، أكّد الرسوم التي تتحملها الشركة.
 "Correcting charged nights is off. Choose Correct back-dated rates under Settings, Stay policies, Rate changes in house.",تصحيح الليالي المحمّلة غير مفعّل. فعّل «تصحيح الأسعار بأثر رجعي» من الإعدادات، سياسات الإقامة، تغيير الأسعار أثناء الإقامة.
@@ -542,7 +542,7 @@ Damages of {0} exceed the {1} held. Bill the difference as a charge instead of o
 Damages were settled at the first close-out ({0}). Bill anything further as a charge on the function.,سُوّيت الأضرار عند الإقفال الأول ({0}). سجّل أي مبالغ إضافية كرسوم على المناسبة.
 Date range cannot exceed {0} days.,لا يمكن أن يتجاوز نطاق التاريخ {0} يوماً.
 Day-use stays check out the same day.,إقامات الاستخدام النهاري تُسجَّل مغادرتها في اليوم نفسه.
-Decline it on the OTA's extranet too ({0}).,ارفضه أيضاً في لوحة تحكم OTA ({0}).
+Decline it on the OTA's extranet too ({0}).,ارفضه أيضاً في لوحة تحكم منصات الحجز ({0}).
 Delivery needs the customer's name or phone.,طلب التوصيل يحتاج إلى اسم العميل أو رقم هاتفه.
 Departure must be after arrival.,يجب أن يكون تاريخ المغادرة بعد تاريخ الوصول.
 Departures are closed on {0}.,المغادرة مغلقة في {0}.
@@ -556,7 +556,7 @@ Describe the charge (e.g. 'Rooftop bar - check 1042').,صف الرسوم (مثا
 Discount,خصم
 Dishes and prices per outlet.,الأطباق والأسعار لكل منفذ.
 District,الحي
-Don't put credentials in the URL - verify the signature instead.,لا تضع بيانات الاعتماد في عنوان URL، وتحقق من التوقيع بدلًا من ذلك.
+Don't put credentials in the URL - verify the signature instead.,لا تضع بيانات الاعتماد في الرابط، وتحقق من التوقيع بدلًا من ذلك.
 Double Booking Blocked,تم منع الحجز المزدوج
 Double booking blocked,تم منع الحجز المزدوج
 ERPNext is not installed on this site.,ERPNext غير مثبّت على هذا الموقع.
@@ -581,7 +581,7 @@ Enter the amount to withhold.,أدخل المبلغ المراد استقطاع�
 Enter the amount to write off.,أدخل المبلغ المراد شطبه.
 Enter the certificate number.,أدخل رقم الشهادة.
 Enter the deposit amount.,أدخل مبلغ العربون.
-Enter the endpoint URL.,أدخل عنوان URL لنقطة الاستقبال.
+Enter the endpoint URL.,أدخل رابط نقطة الاستقبال.
 Enter the first and last room number as whole numbers.,أدخل رقمَي الغرفة الأول والأخير كأعداد صحيحة.
 Enter the guest's name.,أدخل اسم الضيف.
 Enter the new nightly rate.,أدخل سعر الليلة الجديد.
@@ -695,7 +695,7 @@ Nightly prices changed: {0}. The other nights keep their price.,تم تغيير 
 Nightly prices need an overnight stay; a day-use stay is priced by its time slot.,أسعار الليالي تتطلب إقامة بمبيت؛ أما إقامة الاستخدام النهاري فتُسعَّر حسب الفترة الزمنية.
 "Nightly prices typed by hand cannot be combined with {0}. Clear the typed prices, or remove {0}.",لا يمكن الجمع بين أسعار الليالي المُدخلة يدويًا و{0}. امسح الأسعار المُدخلة، أو أزِل {0}.
 Nights can't be below zero.,لا يمكن أن يكون عدد الليالي أقل من صفر.
-No ZATCA record for {0}.,لا يوجد سجل ZATCA لـ {0}.
+No ZATCA record for {0}.,لا يوجد سجل زاتكا لـ {0}.
 No audit pack was saved for this run. Rebuild it to print the night's reports.,لم تُحفظ حزمة تدقيق لهذا التشغيل. أعد إنشاءها لطباعة تقارير الليلة.
 No booking {0} made through this connection.,لا يوجد حجز {0} تم عبر هذا الاتصال.
 No checked-in guest in that room.,لا يوجد ضيف مسجَّل الوصول في هذه الغرفة.
@@ -750,9 +750,9 @@ Nothing to receive.,لا يوجد ما يُستلم.
 Nothing was collected on this order.,لم يُستلم شيء في هذا الطلب.
 Nothing was scanned.,لم يتم مسح أي شيء ضوئيًا.
 Nothing was sent — check channels and guest contact.,لم يُرسل شيء — تحقّق من القنوات وبيانات تواصل الضيف.
-OTA Daily Rate cannot be negative.,لا يمكن أن يكون السعر اليومي لـ OTA سالبًا.
-OTA booking {0} is already reservation {1}.,حجز OTA رقم {0} مسجّل بالفعل كحجز {1}.
-OTA prepaid stay with nothing held for extras. Blocking charges to the room is safer.,إقامة مدفوعة مسبقًا عبر وكالة سفر إلكترونية (OTA) دون مبلغ محجوز للإضافات. يُفضَّل حظر تحميل الرسوم على الغرفة.
+OTA Daily Rate cannot be negative.,لا يمكن أن يكون السعر اليومي لمنصات الحجز سالبًا.
+OTA booking {0} is already reservation {1}.,حجز منصة الحجز رقم {0} مسجّل بالفعل كحجز {1}.
+OTA prepaid stay with nothing held for extras. Blocking charges to the room is safer.,إقامة مدفوعة مسبقًا عبر منصة حجز إلكترونية دون مبلغ محجوز للإضافات. يُفضَّل حظر تحميل الرسوم على الغرفة.
 On completion,عند الإتمام
 One of these guests also has records at a property you don't manage. Ask an admin with access to every property to merge them.,لأحد هؤلاء الضيوف سجلات في عقار لا تديره. اطلب الدمج من مسؤول لديه صلاحية على جميع العقارات.
 Online booking page,صفحة الحجز عبر الإنترنت
@@ -939,7 +939,7 @@ Room {0} is {1}: ready for walk-in.,حالة الغرفة {0}: {1}، جاهزة 
 Room {0} not found.,لم يُعثر على الغرفة {0}.
 Room {0} selected.,تم اختيار الغرفة {0}.
 SUPERVISOR_REQUIRED: a cash refund above {0} needs a supervisor's approval.,SUPERVISOR_REQUIRED: الاسترداد النقدي الذي يتجاوز {0} يتطلب موافقة المشرف.
-SUPERVISOR_REQUIRED: the kitchen already has items on this bill. A supervisor approves voiding them with their PIN.,SUPERVISOR_REQUIRED: لدى المطبخ أصناف من هذه الفاتورة. يعتمد المشرف إبطالها برمز PIN الخاص به.
+SUPERVISOR_REQUIRED: the kitchen already has items on this bill. A supervisor approves voiding them with their PIN.,SUPERVISOR_REQUIRED: لدى المطبخ أصناف من هذه الفاتورة. يعتمد المشرف إبطالها برمز الرمز السري الخاص به.
 Sales summary,ملخص المبيعات
 "Save as waived: no folio charge, stay time still updates.",احفظ كمُعفى: لن تُقيَّد رسوم على الفاتورة، مع تحديث وقت الإقامة.
 Say how it was paid.,اذكر طريقة الدفع.
@@ -1003,7 +1003,7 @@ Still due {0} before arrival (or at check-in). Tell the guest clearly.,يتبق�
 "Still pending: {0}. Return everything, or deliver with a shortage note.",ما زال معلّقًا: {0}. أعد كل الأصناف، أو سلّم الطلب مع ملاحظة بالنقص.
 Still to take: {0}.,المتبقي للتحصيل: {0}.
 Street,الشارع
-Switch the webhook on first.,فعّل الـ Webhook أولًا.
+Switch the webhook on first.,فعّل خطاف الويب أولًا.
 "Taking or giving back money needs an open till, and your role can't open one. Ask {0} to settle the bill.",استلام المال أو ردّه يتطلب صندوقاً مفتوحاً، ودورك لا يسمح بفتحه. اطلب من {0} تسوية الفاتورة.
 Taking the levy off nights already billed needs the right to correct charges.,إزالة الرسم عن الليالي المفوترة مسبقًا تتطلب صلاحية تصحيح الرسوم.
 Task {0},المهمة {0}
@@ -1036,7 +1036,7 @@ That guest profile was not found.,ملف الضيف هذا غير موجود.
 That instruction is not on this stay.,هذه التعليمات غير موجودة في هذه الإقامة.
 That is already the guest on this booking.,هذا هو الضيف المسجّل على هذا الحجز بالفعل.
 That is not a recreation pass.,هذه ليست تذكرة دخول لمرافق الترفيه.
-That is not a valid URL.,عنوان URL غير صالح.
+That is not a valid URL.,رابط غير صالح.
 That is the last item on the bill. Cancel the bill instead.,هذا آخر صنف في الفاتورة. ألغِ الفاتورة بدلًا من ذلك.
 That is the same stay. Use to_folio.,هذه هي الإقامة نفسها. استخدم to_folio.
 That line is already voided.,هذا البند مُبطَل مسبقًا.
@@ -1070,15 +1070,15 @@ That unit is already booked for those dates.,هذه الوحدة محجوزة م
 That unit is not free for those dates.,هذه الوحدة غير متاحة في هذه التواريخ.
 That vendor belongs to another property.,هذا المورد يتبع عقارًا آخر.
 That visit is already closed.,هذه الزيارة مغلقة بالفعل.
-That webhook belongs to another property.,هذا الـ Webhook يتبع عقارًا آخر.
+That webhook belongs to another property.,هذا خطاف الويب يتبع عقارًا آخر.
 That {0} is not at this property.,{0} المحدد ليس في هذا العقار.
-The CSV needs a header row and at least one data row.,يجب أن يحتوي ملف CSV على صف عناوين وصف بيانات واحد على الأقل.
-The CSV needs a header row and at least one rate.,يجب أن يحتوي ملف CSV على صف عناوين وسعر واحد على الأقل.
+The CSV needs a header row and at least one data row.,يجب أن يحتوي جدول البيانات على صف عناوين وصف بيانات واحد على الأقل.
+The CSV needs a header row and at least one rate.,يجب أن يحتوي جدول البيانات على صف عناوين وسعر واحد على الأقل.
 The ID cannot expire before the day it was issued.,لا يمكن أن يكون تاريخ انتهاء الهوية قبل تاريخ إصدارها.
 The ID didn't read cleanly. Scan it again.,لم تُقرأ الهوية بوضوح. امسحها مرة أخرى.
-The OTA,وكالة OTA
-The URL has no host.,عنوان URL لا يحتوي على اسم مضيف.
-The URL is too long.,عنوان URL طويل جدًا.
+The OTA,منصة حجز
+The URL has no host.,رابط لا يحتوي على اسم مضيف.
+The URL is too long.,رابط طويل جدًا.
 The account is restricted{0}.,الحساب مقيَّد{0}.
 The advance and interim add up to more than the bill.,مجموع الدفعة المقدمة والدفعة المرحلية يتجاوز قيمة الفاتورة.
 The advance isn't paid yet - send the payment link.,لم تُدفع الدفعة المقدّمة بعد - أرسل رابط الدفع.
@@ -1205,7 +1205,7 @@ This booking has no nightly rates to change.,لا توجد أسعار ليلية
 This booking is no longer active.,هذا الحجز لم يعد نشطًا.
 This booking is not arriving early.,هذا الحجز ليس وصولًا مبكرًا.
 This booking is not part of a group.,هذا الحجز ليس ضمن مجموعة.
-"This booking is priced as a whole (an OTA total, or an amount typed by the desk), not night by night.",هذا الحجز مسعّر كإجمالي واحد (إجمالي من OTA، أو مبلغ أدخله الاستقبال)، لا بالليلة.
+"This booking is priced as a whole (an OTA total, or an amount typed by the desk), not night by night.",هذا الحجز مسعّر كإجمالي واحد (إجمالي من منصة الحجز، أو مبلغ أدخله الاستقبال)، لا بالليلة.
 This booking is priced by hand; change its amount instead.,هذا الحجز مسعّر يدويًا؛ غيّر مبلغه بدلًا من ذلك.
 This booking is {0}.,حالة هذا الحجز: {0}.
 This case is already closed.,هذه الحالة مغلقة بالفعل.
@@ -1327,14 +1327,14 @@ Waiving a deposit needs a reason.,التنازل عن مبلغ التأمين ي
 Wastage needs a reason.,الهدر يتطلب ذكر السبب.
 Wasted quantity must be above zero.,يجب أن تكون الكمية المهدرة أكبر من صفر.
 We will serve:,سنقدّم لكم:
-Webhook URLs must use https://.,يجب أن تستخدم عناوين URL الخاصة بالـ Webhook البروتوكول https://.
-Webhooks can't be sent to internal hosts.,لا يمكن إرسال Webhooks إلى مضيفين داخليين.
-"Webhooks can't be sent to private, loopback or internal addresses.",لا يمكن إرسال Webhooks إلى عناوين خاصة أو عناوين الاسترجاع (loopback) أو عناوين داخلية.
+Webhook URLs must use https://.,يجب أن تستخدم روابط خطاف الويب البروتوكول https://.
+Webhooks can't be sent to internal hosts.,لا يمكن إرسال خطافات الويب إلى مضيفين داخليين.
+"Webhooks can't be sent to private, loopback or internal addresses.",لا يمكن إرسال خطافات الويب إلى عناوين خاصة أو عناوين الاسترجاع (loopback) أو عناوين داخلية.
 "Welcome, please let us know if you need anything.",أهلًا وسهلًا بكم، لا تترددوا في إخبارنا إن احتجتم إلى أي شيء.
 What was asked for can't change. Reject it and ask again.,لا يمكن تغيير المطلوب. ارفضه وقدّم طلبًا جديدًا.
 What was proposed can't change. Reject it and record it again.,لا يمكن تغيير المقترح. ارفضه وسجّله من جديد.
 What was withheld can't change. Reverse the payment instead.,لا يمكن تغيير المبلغ المستقطع. اعكس الدفعة بدلًا من ذلك.
-What you sell and the base rate (BAR) for each.,ما تبيعه والسعر الأساسي (BAR) لكل منها.
+What you sell and the base rate (BAR) for each.,ما تبيعه والسعر الأساسي لكل منها.
 "Which station prints which tickets, and where bills print.",أي محطة تطبع أي تذاكر، وأين تُطبع الفواتير.
 Who authorized the NC? (captain / chef / GM…),من اعتمد الضيافة المجانية (NC)؟ (الكابتن / الشيف / المدير العام…)
 Whole place,المكان بالكامل
@@ -1378,7 +1378,7 @@ a rate plan,خطة سعر
 a voucher,قسيمة
 acknowledge must be a list of check keys.,يجب أن يكون acknowledge قائمة بمفاتيح الفحوصات.
 advance {0},دفعة مقدمة {0}
-"an OTA total, which already sets the price",إجمالي من OTA يحدد السعر مسبقًا
+"an OTA total, which already sets the price",إجمالي من منصة الحجز يحدد السعر مسبقًا
 an agreed rate,سعر متفق عليه
 and,و
 billing,الفوترة

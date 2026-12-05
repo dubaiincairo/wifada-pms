@@ -242,7 +242,7 @@ export default function Billing() {
                           {t("{v} credit", { v: `${cur()}${inr(-Number(f.balance))}` })}
                         </span>
                       ) : (
-                        <span className="text-emerald-600">{cur()}{inr(0)}</span>
+                        <span className="text-emerald-700">{cur()}{inr(0)}</span>
                       )}
                     </td>
                   </tr>

@@ -242,7 +242,7 @@ export default function PettyCash() {
         </CardContent>
       </Card>
 
-      <div className="overflow-x-auto rounded-xl border border-zinc-200 bg-white">
+      <div className="overflow-x-auto rounded-xl border border-zinc-200 bg-white" tabIndex={0} role="region" aria-label={translate("Petty cash")}>
         <div className="flex items-center justify-between border-b border-zinc-100 px-3 py-2">
           <h2 className="text-sm font-semibold text-zinc-800">
             {t("Vouchers")}

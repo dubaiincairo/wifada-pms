@@ -190,7 +190,7 @@ export default function Payables() {
             </select>
           ) : null}
         </CardHeader>
-        <CardContent className="overflow-x-auto">
+        <CardContent className="overflow-x-auto" tabIndex={0} role="region" aria-label={translate("Payables")}>
           {tab === "bills" ? (
             <table className="w-full min-w-[48rem] text-start text-sm">
               <thead className="text-xs uppercase text-zinc-400">

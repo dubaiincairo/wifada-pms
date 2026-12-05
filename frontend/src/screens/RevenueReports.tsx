@@ -150,7 +150,7 @@ function BudgetVsActual() {
           </div>
         )}
         {data && (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={translate("Revenue reports")}>
           <table className="w-full min-w-[28rem] text-sm">
             <thead>
               <tr className="border-b border-zinc-200 text-start text-xs font-medium uppercase tracking-wider text-zinc-500">
@@ -337,7 +337,7 @@ function Contribution() {
           <p className="py-6 text-center text-sm text-zinc-500">{translate("No bookings in this window.")}</p>
         )}
         {data && data.rows.length > 0 && (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={translate("Revenue reports")}>
           <table className="w-full min-w-[34rem] text-sm">
             <thead>
               <tr className="border-b border-zinc-200 text-start text-xs font-medium uppercase tracking-wider text-zinc-500">
