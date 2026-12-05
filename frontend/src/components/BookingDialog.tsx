@@ -27,7 +27,7 @@ import { typedNights, type NightPrice } from "../lib/nightPrices"
 import PhoneInput from "./PhoneInput"
 import { CountInput } from "./CountInput"
 import { clampGuests, sleeps } from "../lib/occupancy"
-import { useT, t as translate, useUILanguage } from "../lib/i18n"
+import { useT, t as translate, useUILanguage, localName } from "../lib/i18n"
 import { petChargeBasis } from "../lib/pets"
 import { useCashierAuth } from "../lib/cashierAuth"
 import DepositPanel, { type DepositState } from "./DepositPanel"
@@ -1460,7 +1460,7 @@ export function BookingDialog(props: {
                   >
                     {options?.room_types.map((rt) => (
                       <option key={rt.name} value={rt.name}>
-                        {rt.room_type_name} · {cur()}
+                        {localName(rt.room_type_name)} · {cur()}
                         {inr(rt.base_price)}/{t("night")}
                         {saleSuffix(rt.name)}
                       </option>
@@ -1802,12 +1802,12 @@ export function BookingDialog(props: {
                       >
                         <option value="">
                           {companyPlan
-                            ? `${t("Company rate")}: ${companyPlan.rate_plan_name}`
+                            ? `${t("Company rate")}: ${localName(companyPlan.rate_plan_name)}`
                             : t("Standard rate (no plan)")}
                         </option>
                         {options?.rate_plans.map((rp) => (
                           <option key={rp.name} value={rp.name}>
-                            {rp.rate_plan_name}
+                            {localName(rp.rate_plan_name)}
                             {rp.code ? ` (${rp.code})` : ""}
                           </option>
                         ))}
@@ -1955,7 +1955,7 @@ export function BookingDialog(props: {
                     >
                       {options?.room_types.map((rt) => (
                         <option key={rt.name} value={rt.name}>
-                          {rt.room_type_name}
+                          {localName(rt.room_type_name)}
                           {saleSuffix(rt.name)}
                         </option>
                       ))}

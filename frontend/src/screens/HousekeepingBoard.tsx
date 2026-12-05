@@ -11,7 +11,7 @@ import { Button } from "../components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card"
 import { cn } from "../lib/utils"
 import { sortFloors, type FloorOrder } from "../lib/floors"
-import { useT, t as translate, uiDateLocale } from "../lib/i18n"
+import { useT, t as translate, uiDateLocale, localName } from "../lib/i18n"
 import { InspectionQuality, RoomStatusCases } from "../components/HkQuality"
 
 
@@ -260,7 +260,7 @@ export default function HousekeepingBoard() {
               <option value="All">{t("All room types")}</option>
               {roomTypes.map((rt) => (
                 <option key={rt.name} value={rt.name}>
-                  {rt.room_type_name}
+                  {localName(rt.room_type_name)}
                 </option>
               ))}
             </select>

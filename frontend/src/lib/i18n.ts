@@ -13,11 +13,43 @@ function interpolate(template: string, vars?: Vars): string {
   )
 }
 
+/** English name -> Arabic name of the hotel's own things: room types, rate
+ * plans and the hotel itself (kamra.data_names). Loaded per signed-in user;
+ * a name without an Arabic one simply isn't here. */
+let hotelNames: Record<string, string> = {}
+let hotelNamesVersion = 0
+const NAMES_EVENT = "kamra:names"
+
+export function setHotelNames(names: Record<string, string>) {
+  hotelNames = names ?? {}
+  hotelNamesVersion += 1
+  window.dispatchEvent(new Event(NAMES_EVENT))
+}
+
+const subscribeNames = (onChange: () => void) => {
+  window.addEventListener(NAMES_EVENT, onChange)
+  return () => window.removeEventListener(NAMES_EVENT, onChange)
+}
+
+/** Re-render when the hotel's Arabic names arrive or change. */
+export function useHotelNamesVersion() {
+  return useSyncExternalStore(subscribeNames, () => hotelNamesVersion, () => 0)
+}
+
+/** A hotel record's name (room type, rate plan, hotel) in the screen's
+ * language: the Arabic name on an Arabic screen when it has one. */
+export function localName<T>(name: T): T {
+  return typeof name === "string" && name ? (t(name) as T) : name
+}
+
 /** Exact dictionary lookup only; never infer a translation from runtime text.
  * A key may name its sense, "Open" vs "Open" (the button), when one
  * English word needs two translations; without a translation the sense
  * prefix is dropped. */
 function translated(source: string, language: string): string {
+  // the hotel's own names (room types, rate plans, the hotel) come first:
+  // what staff typed beats any stock translation of the same word
+  if (language === "ar" && Object.hasOwn(hotelNames, source)) return hotelNames[source]
   const dictionary = dictionaryFor(language)
   return Object.hasOwn(dictionary, source) ? dictionary[source] : source.replace(/^[a-z]+\|/, "")
 }
@@ -70,11 +102,13 @@ export function uiDateLocale(locales?: string | string[]) {
 /** Subscribe to the language and return its translators. */
 export function useT() {
   const lang = useUILanguage()
+  const names = useHotelNamesVersion()
   const t = useCallback(
     (s: string, vars?: Vars) => {
       return interpolate(translated(s, lang), vars)
     },
-    [lang],
+    // names: a new hotel name list means new answers
+    [lang, names],
   )
   const tnBound = useCallback(
     (n: number, one: string, other: string, vars?: Vars) =>

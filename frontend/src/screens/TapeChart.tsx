@@ -13,7 +13,7 @@ import { Sheet } from "../components/ui/sheet"
 import { cn } from "../lib/utils"
 import { parseDate, shiftDate } from "../lib/stay"
 import { cur, moneyLocale } from "../lib/money"
-import { useT, t as translate, uiDateLocale } from "../lib/i18n"
+import { useT, t as translate, uiDateLocale, localName } from "../lib/i18n"
 import CheckOutDialog from "../components/CheckOutDialog"
 import CheckInDialog from "../components/CheckInDialog"
 import RoomChangeDialog from "../components/RoomChangeDialog"
@@ -1056,7 +1056,7 @@ function TapeHourly({
             <div className="w-[130px] shrink-0 px-3 py-3">
               <span className="text-sm font-semibold">{room.room_number}</span>
               <span className="ms-1.5 text-[9px] uppercase text-zinc-400">
-                {room.room_type_name}
+                {localName(room.room_type_name)}
               </span>
             </div>
             {hours.map((h) => (

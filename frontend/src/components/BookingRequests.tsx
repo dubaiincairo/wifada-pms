@@ -11,7 +11,7 @@ import { Button } from "./ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card"
 import { serverError } from "../lib/resource"
 import { cur, fmtAmount } from "../lib/money"
-import { useT, t as translate } from "../lib/i18n"
+import { useT, t as translate, localName } from "../lib/i18n"
 import { useAuth } from "../lib/auth"
 
 
@@ -149,7 +149,7 @@ export default function BookingRequests({
                     )}
                   </div>
                   <div className="mt-0.5 text-xs text-zinc-500">
-                    {r.room_type_name} · {r.check_in_date} → {r.check_out_date} ·{" "}
+                    {localName(r.room_type_name)} · {r.check_in_date} → {r.check_out_date} ·{" "}
                     {tn(r.nights, "{n} night", "{n} nights")} ·{" "}
                     {t("{n} ad", { n: r.adults })}
                     {r.children ? translate(" + {v0} ch", { v0: String(r.children) }) : ""}

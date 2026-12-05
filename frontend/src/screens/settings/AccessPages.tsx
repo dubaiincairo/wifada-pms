@@ -7,7 +7,7 @@ import { Card } from "../../components/ui/card"
 import { Sheet } from "../../components/ui/sheet"
 import { myProperties, type PropertyRow } from "../../lib/api"
 import { APPS } from "../../lib/apps"
-import { useT, t as translate, uiDateLocale } from "../../lib/i18n"
+import { useT, t as translate, uiDateLocale, localName } from "../../lib/i18n"
 import { serverError } from "../../lib/resource"
 import { cn } from "../../lib/utils"
 import {
@@ -412,7 +412,7 @@ function StaffSheet({
                       checked={(f.properties ?? []).includes(p.name)}
                       onChange={() => toggleProp(p.name)}
                     />
-                    {p.property_name}
+                    {localName(p.property_name)}
                     {p.city && <span className="text-xs text-zinc-400">· {p.city}</span>}
                   </label>
                 ))}

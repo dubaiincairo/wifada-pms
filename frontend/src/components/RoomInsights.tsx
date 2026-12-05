@@ -7,7 +7,7 @@ import { BarChart3, BedDouble, Clock, Wallet, Wrench } from "lucide-react"
 import { getRoomInsights, type InsightRoom, type RoomInsights as Data } from "../lib/rooms"
 import { serverError } from "../lib/resource"
 import { fmtMoney } from "../lib/money"
-import { useT, t as translate } from "../lib/i18n"
+import { useT, t as translate, localName } from "../lib/i18n"
 import { cn } from "../lib/utils"
 import { StatCard } from "./ui/stat-card"
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card"
@@ -184,7 +184,7 @@ export default function RoomInsights(props: { onOpenRoom: (room: string) => void
                     >
                       <span className="w-14 shrink-0 text-base font-semibold">{r.room_number}</span>
                       <span className="min-w-0 flex-1 text-xs text-zinc-500">
-                        <span className="block truncate">{r.room_type_name}</span>
+                        <span className="block truncate">{localName(r.room_type_name)}</span>
                         <span className="block">
                           {t("{n} nights · {pct}%", { n: r.nights, pct: r.occupancy_pct })}
                           {r.out_of_service_nights
@@ -224,7 +224,7 @@ export default function RoomInsights(props: { onOpenRoom: (room: string) => void
                         onClick={() => props.onOpenRoom(r.room)}
                       >
                         <td className="py-2 font-semibold">{r.room_number}</td>
-                        <td className="py-2 text-zinc-600">{r.room_type_name}</td>
+                        <td className="py-2 text-zinc-600">{localName(r.room_type_name)}</td>
                         <td className="py-2 text-end tabular-nums">{r.nights}</td>
                         <td className="py-2 text-end tabular-nums">
                           <OccBar pct={r.occupancy_pct} />
@@ -285,7 +285,7 @@ function TopList(props: { title: string; rows: InsightRoom[]; onOpen: (room: str
                 >
                   <span className="w-14 shrink-0 text-base font-semibold">{r.room_number}</span>
                   <span className="min-w-0 flex-1 truncate text-sm text-zinc-500">
-                    {r.room_type_name}
+                    {localName(r.room_type_name)}
                   </span>
                   <span className="shrink-0 text-sm tabular-nums text-zinc-700">
                     {t("{n} nights · {pct}%", { n: r.nights, pct: r.occupancy_pct })}

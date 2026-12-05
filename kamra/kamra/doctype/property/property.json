@@ -9,6 +9,7 @@
  "engine": "InnoDB",
  "field_order": [
   "property_name",
+  "property_name_ar",
   "legal_name",
   "short_code",
   "property_kind",
@@ -129,6 +130,12 @@
    "label": "Property Name",
    "reqd": 1,
    "unique": 1
+  },
+  {
+   "description": "Shown on Arabic screens. Leave empty to show the English name.",
+   "fieldname": "property_name_ar",
+   "fieldtype": "Data",
+   "label": "Property Name (Arabic)"
   },
   {
    "fieldname": "legal_name",
@@ -826,7 +833,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-12-04 13:00:00.000000",
+ "modified": "2026-12-05 22:00:00.000000",
  "modified_by": "Administrator",
  "module": "Kamra",
  "name": "Property",

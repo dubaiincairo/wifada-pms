@@ -19,7 +19,7 @@ import { Badge } from "../components/ui/badge"
 import { Button } from "../components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card"
 import { cur, fmtAmount } from "../lib/money"
-import { useT, t as translate } from "../lib/i18n"
+import { useT, t as translate, localName } from "../lib/i18n"
 import { fmtDay } from "./AuditPack"
 import { downloadCsv } from "../lib/csv"
 
@@ -126,7 +126,7 @@ export default function EndOfDay() {
           <Card key={r.property}>
             <CardHeader>
               <div>
-                <CardTitle>{r.property_name}</CardTitle>
+                <CardTitle>{localName(r.property_name)}</CardTitle>
                 <p className="mt-0.5 text-xs text-zinc-500">
                   {t("Business date {bd} · property time {now}", {
                     bd: fmtDay(r.business_date),
@@ -228,7 +228,7 @@ export default function EndOfDay() {
                 aria-label={t("Property")}
               >
                 {rows!.map((r) => (
-                  <option key={r.property} value={r.property}>{r.property_name}</option>
+                  <option key={r.property} value={r.property}>{localName(r.property_name)}</option>
                 ))}
               </select>
             )}

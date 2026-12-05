@@ -7,7 +7,7 @@ import EditableNationality from "../components/EditableNationality"
 import { Button } from "../components/ui/button"
 import { chargesTax, cur, locale, taxLabel, useLocale, fmtAmount } from "../lib/money"
 import { serverError } from "../lib/resource"
-import { useT, t as translate, useUILanguage } from "../lib/i18n"
+import { useT, t as translate, useUILanguage, localName } from "../lib/i18n"
 import { cn } from "../lib/utils"
 import RoomChangeDialog from "../components/RoomChangeDialog"
 
@@ -555,7 +555,7 @@ export default function RegistrationCard() {
 
   const r = d.reservation
   const roomLabel = r.room_number
-    ? `${r.room_number} · ${r.room_type_name ?? r.room_type}`
+    ? `${r.room_number} · ${localName(r.room_type_name ?? r.room_type)}`
     : t("Unassigned")
   const canMove = r.status === "Confirmed" || r.status === "Checked In"
   const rd = d.readiness
@@ -644,7 +644,7 @@ export default function RegistrationCard() {
                 <img src={d.property.logo_url} alt="" className="size-12 shrink-0 rounded object-contain" />
               )}
               <div>
-                <p className="text-lg font-bold">{d.property.property_name}</p>
+                <p className="text-lg font-bold">{localName(d.property.property_name)}</p>
                 <p className="text-xs text-zinc-500">{d.property.address}</p>
                 <p className="text-xs text-zinc-500">
                   {d.property.gstin && (

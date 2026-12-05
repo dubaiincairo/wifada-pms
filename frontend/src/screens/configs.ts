@@ -74,6 +74,7 @@ export const roomTypesConfig: ScreenConfig = {
   orderBy: "base_price asc",
   columns: [
     { field: "room_type_name", label: "Name" },
+    { field: "room_type_name_ar", label: "Arabic name" },
     { field: "room_type_code", label: "Code", badge: true },
     { field: "room_category", label: "Unit kind" },
     { field: "base_price", label: "Base {cur}/night" },
@@ -83,6 +84,7 @@ export const roomTypesConfig: ScreenConfig = {
   ],
   form: [
     { field: "room_type_name", label: "Name", type: "data", required: true },
+    { field: "room_type_name_ar", label: "Arabic name", type: "data" },
     { field: "room_type_code", label: "Code (e.g. DLX)", type: "data", required: true },
     { field: "listing_slug", label: "Public listing URL slug (/stay/…)", type: "data" },
     { field: "room_category", label: "Unit kind", type: "select", options: ["Villa", "Private", "Shared"] },
@@ -126,6 +128,7 @@ export const ratePlansConfig: ScreenConfig = {
   propertyScoped: true,
   columns: [
     { field: "rate_plan_name", label: "Name" },
+    { field: "rate_plan_name_ar", label: "Arabic name" },
     { field: "code", label: "Code", badge: true },
     { field: "billing_basis", label: "Day-use" },
     { field: "modifier_type", label: "Modifier" },
@@ -135,6 +138,7 @@ export const ratePlansConfig: ScreenConfig = {
   ],
   form: [
     { field: "rate_plan_name", label: "Name", type: "data", required: true },
+    { field: "rate_plan_name_ar", label: "Arabic name", type: "data" },
     { field: "code", label: "Code", type: "data", required: true },
     { field: "modifier_type", label: "Modifier type", type: "select", options: ["Percent", "Amount", "Absolute"] },
     { field: "modifier_value", label: "Modifier value (-10 = 10% off)", type: "float" },

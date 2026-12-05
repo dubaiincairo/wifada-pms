@@ -9,7 +9,7 @@ import { useCallback, useEffect, useState } from "react"
 import { call, getCurrentProperty, serverError, setCurrentProperty } from "../lib/api"
 import { displaySymbol, fmtAmount } from "../lib/money"
 import { useAuth } from "../lib/auth"
-import { tn, useT } from "../lib/i18n"
+import { tn, useT, localName } from "../lib/i18n"
 
 const ADMIN = ["Hotel Admin", "System Manager", "Administrator"]
 
@@ -437,7 +437,7 @@ function AllPropertiesPanel({ onOpen }: { onOpen: (property: string) => void }) 
               <li key={p.property}>
                 <button type="button" onClick={() => onOpen(p.property)}
                   className="w-full rounded-2xl border border-zinc-200 bg-white p-3 text-start hover:border-zinc-400">
-                  <div className="text-sm font-medium">{p.property_name}</div>
+                  <div className="text-sm font-medium">{localName(p.property_name)}</div>
                   <div className="text-sm text-zinc-500">
                     {tn(p.units, "{n} unit", "{n} units")} · {p.occupancy_pct}% · {tn(p.room_nights, "{n} room night", "{n} room nights")}
                     {" · "}{money(p.revenue, p.currency, p.currency_symbol)}
@@ -461,7 +461,7 @@ function AllPropertiesPanel({ onOpen }: { onOpen: (property: string) => void }) 
             <ul className="space-y-1 text-sm">
               {data.properties.map((p) => (
                 <li key={p.property} className="flex justify-between gap-2">
-                  <span className="truncate">{p.property_name}</span>
+                  <span className="truncate">{localName(p.property_name)}</span>
                   <span className="tabular-nums">{t("Payout")}: {money(p.statement?.payout ?? 0, p.currency, p.currency_symbol)}</span>
                 </li>
               ))}

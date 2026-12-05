@@ -12,7 +12,7 @@ import { Button } from "../components/ui/button"
 import { Card } from "../components/ui/card"
 import { Badge } from "../components/ui/badge"
 import { cur, fmtAmount, instantLabel, moneyLocale } from "../lib/money"
-import { useT, t as translate, useUILanguage, uiDateLocale } from "../lib/i18n"
+import { useT, t as translate, useUILanguage, uiDateLocale, localName } from "../lib/i18n"
 import { cn } from "../lib/utils"
 import { downloadCsv } from "../lib/csv"
 
@@ -701,7 +701,7 @@ function ReportSheet({ p, report, first }: { p: Pack; report: (typeof REPORTS)[n
     <section className={cn("audit-sheet", !first && "print:break-before-page")}>
       <div className="mb-3 flex flex-wrap items-end justify-between gap-2 border-b border-zinc-200 pb-2">
         <div>
-          <div className="text-xs text-zinc-500">{p.property_name}{p.city ? ` · ${p.city}` : ""}</div>
+          <div className="text-xs text-zinc-500">{localName(p.property_name)}{p.city ? ` · ${p.city}` : ""}</div>
           <h3 className="text-base font-semibold text-zinc-900">{t(report.title)}</h3>
         </div>
         <div className="text-end text-xs text-zinc-500">

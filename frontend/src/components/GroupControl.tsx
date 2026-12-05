@@ -9,7 +9,7 @@ import LinkedRecords from "./LinkedRecords"
 import { Badge } from "./ui/badge"
 import { Button } from "./ui/button"
 import { cur, useLocale, fmtAmount } from "../lib/money"
-import { t as translate, useUILanguage } from "../lib/i18n"
+import { t as translate, useUILanguage, localName } from "../lib/i18n"
 import { useCashierAuth } from "../lib/cashierAuth"
 import CheckInDialog from "./CheckInDialog"
 import CheckOutDialog from "./CheckOutDialog"
@@ -723,7 +723,7 @@ export default function GroupControl({
                       )}
                     </td>
                     <td className="py-2 pe-3 text-zinc-600">
-                      {r.room_type_name}
+                      {localName(r.room_type_name)}
                       <div className={`text-xs ${r.room ? "text-zinc-500" : "text-amber-700"}`}>
                         {r.room ? translate("Room {v0}", { v0: String(r.room_number ?? short(r.room)) }) : translate("No room number yet")}
                       </div>
@@ -766,7 +766,7 @@ export default function GroupControl({
                 <select className={inputSm} value={pick.room_type} onChange={(e) => setPick({ ...pick, room_type: e.target.value })}>
                   {d.pickup.filter((p) => p.remaining > 0).map((p) => (
                     <option key={p.room_type} value={p.room_type}>
-                      {translate("{v0} ({v1} free)", { v0: p.room_type_name, v1: String(p.remaining) })}
+                      {translate("{v0} ({v1} free)", { v0: String(localName(p.room_type_name)), v1: String(p.remaining) })}
                     </option>
                   ))}
                 </select>
@@ -811,7 +811,7 @@ export default function GroupControl({
                       onChange={(e) => setBlocks((bs) => bs.map((x, j) => (j === i ? { ...x, room_type: e.target.value } : x)))}
                     >
                       <option value="">{translate("Room type…")}</option>
-                      {d.room_types.map((rt) => <option key={rt.name} value={rt.name}>{rt.room_type_name}</option>)}
+                      {d.room_types.map((rt) => <option key={rt.name} value={rt.name}>{localName(rt.room_type_name)}</option>)}
                     </select>
                     <label className="flex items-center gap-1 text-xs text-zinc-500">
                       {translate("Rooms")}

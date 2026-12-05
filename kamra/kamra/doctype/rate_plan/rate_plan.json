@@ -10,6 +10,7 @@
  "field_order": [
   "property",
   "rate_plan_name",
+  "rate_plan_name_ar",
   "code",
   "column_break_a",
   "modifier_type",
@@ -38,6 +39,12 @@
    "in_list_view": 1,
    "label": "Rate Plan Name",
    "reqd": 1
+  },
+  {
+   "description": "Shown on Arabic screens. Leave empty to show the English name.",
+   "fieldname": "rate_plan_name_ar",
+   "fieldtype": "Data",
+   "label": "Rate Plan Name (Arabic)"
   },
   {
    "fieldname": "code",
@@ -127,7 +134,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-10-30 12:32:21.000000",
+ "modified": "2026-12-05 22:00:00.000000",
  "modified_by": "Administrator",
  "module": "Kamra",
  "name": "Rate Plan",

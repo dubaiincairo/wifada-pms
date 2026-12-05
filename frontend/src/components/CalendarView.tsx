@@ -5,7 +5,7 @@ import { Button } from "./ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card"
 import { cn } from "../lib/utils"
 import { cur, moneyLocale, fmtAmount } from "../lib/money"
-import { t as translate, useUILanguage, uiDateLocale } from "../lib/i18n"
+import { t as translate, useUILanguage, uiDateLocale, localName } from "../lib/i18n"
 
 const inr = (n: number) =>
   fmtAmount(n)
@@ -135,7 +135,7 @@ export function CalendarView(props: {
               {data.room_types.map((rt) => (
                 <tr key={rt.room_type}>
                   <td className="sticky start-0 whitespace-nowrap bg-white py-1 pe-3 font-medium">
-                    {rt.room_type_name}
+                    {localName(rt.room_type_name)}
                     <span className="ms-1 text-xs font-normal text-zinc-400">
                       ×{rt.total_rooms}
                     </span>
@@ -145,7 +145,7 @@ export function CalendarView(props: {
                       <button
                         onClick={() => props.onPick?.(rt.room_type, c.date)}
                         disabled={c.available === 0 || !props.onPick}
-                        title={translate("{v0} · {v1} · {v2} left · {v3}{v4}", { v0: String(rt.room_type_name), v1: String(c.date), v2: String(c.available), v3: String(cur()), v4: String(inr(c.rate)) })}
+                        title={translate("{v0} · {v1} · {v2} left · {v3}{v4}", { v0: String(localName(rt.room_type_name)), v1: String(c.date), v2: String(c.available), v3: String(cur()), v4: String(inr(c.rate)) })}
                         className={cn(
                           "w-full rounded-md border border-zinc-200 px-1 py-1.5 text-center transition-colors",
                           props.onPick && "hover:border-brand-600",

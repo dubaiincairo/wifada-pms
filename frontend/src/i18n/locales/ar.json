@@ -7327,5 +7327,7 @@
   "Closing cash {cur}": "النقد عند الإغلاق {cur}",
   "Floor {cur}": "الحد الأدنى {cur}",
   "Ceiling {cur}": "الحد الأقصى {cur}",
-  "Advance {cur}": "الدفعة المقدمة {cur}"
+  "Advance {cur}": "الدفعة المقدمة {cur}",
+  "Arabic name": "الاسم بالعربية",
+  "Property Name (Arabic)": "اسم العقار بالعربية"
 }

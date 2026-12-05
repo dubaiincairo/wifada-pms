@@ -12,6 +12,7 @@
   "room_type_code",
   "column_break_a",
   "room_type_name",
+  "room_type_name_ar",
   "listing_slug",
   "room_category",
   "description",
@@ -87,6 +88,12 @@
    "in_list_view": 1,
    "label": "Room Type Name",
    "reqd": 1
+  },
+  {
+   "description": "Shown on Arabic screens. Leave empty to show the English name.",
+   "fieldname": "room_type_name_ar",
+   "fieldtype": "Data",
+   "label": "Room Type Name (Arabic)"
   },
   {
    "description": "Public URL slug for this listing (e.g. waterfront-ac-room). Used at /stay/your-slug on the booking engine.",
@@ -382,7 +389,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-12-04 10:00:00.000000",
+ "modified": "2026-12-05 22:00:00.000000",
  "modified_by": "Administrator",
  "module": "Kamra",
  "name": "Room Type",

@@ -21,7 +21,7 @@ import {
 import { serverError } from "../lib/resource"
 import { Button } from "../components/ui/button"
 import { taxLabel } from "../lib/money"
-import { useT, t as translate, useUILanguage } from "../lib/i18n"
+import { useT, t as translate, useUILanguage, localName } from "../lib/i18n"
 import { Empty, ErrorNote, inrExact } from "./banquet/shared"
 
 
@@ -321,7 +321,7 @@ function Letterhead({ doc }: { doc: Doc }) {
               {p.legal_name || p.property_name}
             </h1>
             {p.legal_name && p.legal_name !== p.property_name && (
-              <p className="text-sm text-zinc-500">{p.property_name}</p>
+              <p className="text-sm text-zinc-500">{localName(p.property_name)}</p>
             )}
             <p className="mt-1 text-xs leading-relaxed text-zinc-500">
               {p.address}
@@ -827,7 +827,7 @@ function MenuCardSheet({ name, card }: { name: string; card: MenuCard }) {
       <article className="rounded-xl border border-zinc-200 bg-white px-10 py-8 print:border-0 print:px-0">
         <header className="border-b border-zinc-200 pb-4 text-center">
           <h1 className="text-lg font-semibold tracking-wide">
-            {card.property.property_name ?? card.property.legal_name}
+            {localName(card.property.property_name ?? card.property.legal_name)}
           </h1>
           <p className="mt-0.5 text-xs text-zinc-500">
             {[card.property.address_line, card.property.city]

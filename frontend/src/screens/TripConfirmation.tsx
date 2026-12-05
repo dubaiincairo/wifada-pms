@@ -6,7 +6,7 @@ import { serverError } from "../lib/resource"
 import { Button } from "../components/ui/button"
 import { useLocale } from "../lib/money"
 import { amt, mixedCurrency, moneyOf, tripMoney } from "../lib/tripMoney"
-import { useT } from "../lib/i18n"
+import { useT, localName } from "../lib/i18n"
 import type { Itinerary } from "./CRS"
 
 /** Printable confirmation for a whole trip: one reference, every stay in
@@ -59,7 +59,7 @@ export default function TripConfirmation() {
               <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full border border-zinc-300 text-xs font-semibold">{i + 1}</span>
               <div className="flex-1">
                 <div className="flex justify-between gap-2">
-                  <span className="font-semibold">{l.property_name}{l.city ? `, ${l.city}` : ""}</span>
+                  <span className="font-semibold">{localName(l.property_name)}{l.city ? `, ${l.city}` : ""}</span>
                   <span className={l.status === "Cancelled" ? "text-zinc-400 line-through" : ""}>
                     {amt(l.amount_after_tax, moneyOf(l), mixed)}
                   </span>

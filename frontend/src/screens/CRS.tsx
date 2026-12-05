@@ -10,7 +10,7 @@ import { Button } from "../components/ui/button"
 import { Sheet } from "../components/ui/sheet"
 import { useLocale } from "../lib/money"
 import { amt, deskFirst, mixedCurrency, moneyOf, tripMoney } from "../lib/tripMoney"
-import { useT, t as translate } from "../lib/i18n"
+import { useT, t as translate, localName } from "../lib/i18n"
 import { useCashierAuth } from "../lib/cashierAuth"
 import { shiftDate } from "../lib/stay"
 
@@ -319,8 +319,8 @@ export default function CRS() {
                 return (
                   <li key={i} className="flex flex-wrap items-center gap-2 rounded-lg bg-zinc-50 px-3 py-2 text-sm">
                     <span className="flex size-5 items-center justify-center rounded-full bg-brand-600 text-[11px] font-semibold text-white">{i + 1}</span>
-                    <span className="font-medium">{leg.property_name}</span>
-                    <span className="text-zinc-500">{leg.room_type_name} · {leg.check_in_date} → {leg.check_out_date}</span>
+                    <span className="font-medium">{localName(leg.property_name)}</span>
+                    <span className="text-zinc-500">{localName(leg.room_type_name)} · {leg.check_in_date} → {leg.check_out_date}</span>
                     {q && q.available < 1 && <Badge tone="rose">{t("No room free")}</Badge>}
                     <span className="ms-auto font-medium">{q ? amt(q.amount_after_tax, moneyOf(q), newTripMixed) : "…"}</span>
                     <Button variant="ghost" aria-label={t("Remove stay")}
@@ -379,7 +379,7 @@ export default function CRS() {
               <CardContent className="p-4">
                 <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
                   <div>
-                    <span className="text-base font-semibold text-zinc-800">{p.property_name}</span>
+                    <span className="text-base font-semibold text-zinc-800">{localName(p.property_name)}</span>
                     <span className="ms-2 inline-flex items-center gap-1 text-xs text-zinc-400">
                       <MapPin className="size-3" />{p.city}
                     </span>
@@ -396,7 +396,7 @@ export default function CRS() {
                     <div key={rt.room_type} className="flex flex-wrap items-center gap-3 py-2.5">
                       <BedDouble className="size-4 shrink-0 text-zinc-400" />
                       <div className="min-w-0 flex-1">
-                        <div className="text-sm font-medium text-zinc-800">{rt.room_type_name}</div>
+                        <div className="text-sm font-medium text-zinc-800">{localName(rt.room_type_name)}</div>
                         <div className="text-xs text-zinc-500">
                           {t("{avail} left · sleeps {cap} · {rate}/night", {
                             avail: rt.available,
@@ -463,7 +463,7 @@ export default function CRS() {
       {booking && (
         <Sheet
           title={t("Book {type}", { type: booking.rt.room_type_name })}
-          description={(`${booking.property_name} · ${checkIn} → ${checkOut} · ${amt(booking.rt.total, booking.money)} ${t("total")}`)}
+          description={(`${localName(booking.property_name)} · ${checkIn} → ${checkOut} · ${amt(booking.rt.total, booking.money)} ${t("total")}`)}
           onClose={() => setBooking(null)}
           footer={
             <div className="flex justify-end gap-2">
@@ -610,13 +610,13 @@ function TripSheet({ name, onClose, onChanged }: { name: string; onClose: () => 
               <li key={l.reservation} className="rounded-lg border border-zinc-200 p-3 text-sm">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="flex size-5 items-center justify-center rounded-full bg-zinc-800 text-[11px] font-semibold text-white">{i + 1}</span>
-                  <span className="font-semibold">{l.property_name}</span>
+                  <span className="font-semibold">{localName(l.property_name)}</span>
                   {l.city && <span className="text-xs text-zinc-400">{l.city}</span>}
                   <Badge className="ms-auto" tone={STATUS_TONE[l.status] ?? "zinc"}>{statusLabel(l.status)}</Badge>
                 </div>
                 <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-zinc-600">
                   <span>{l.check_in_date} → {l.check_out_date}</span>
-                  <span>{l.room_type_name}{l.room ? ` · ${l.room}` : ""}</span>
+                  <span>{localName(l.room_type_name)}{l.room ? ` · ${l.room}` : ""}</span>
                   <span>{amt(l.amount_after_tax, moneyOf(l), mixed)}</span>
                   {l.advance_paid > 0 && <span>{t("Paid {amount}", { amount: amt(l.advance_paid, moneyOf(l), mixed) })}</span>}
                   {l.deposit_due > 0 && <span className="text-amber-700">{t("Advance due {amount} ({pct}%)", { amount: amt(l.deposit_due, moneyOf(l), mixed), pct: String(l.advance_percent) })}</span>}
@@ -649,7 +649,7 @@ function TripSheet({ name, onClose, onChanged }: { name: string; onClose: () => 
                   </p>
                   {adv.plan.legs.map((l) => (
                     <div key={l.reservation} className="flex justify-between gap-2">
-                      <span>{l.property_name} · {l.check_in_date} · {t("due {amount} ({pct}%)", {
+                      <span>{localName(l.property_name)} · {l.check_in_date} · {t("due {amount} ({pct}%)", {
                         amount: amt(l.advance_due, moneyOf(adv.plan!), mixed), pct: String(l.advance_percent) })}</span>
                       <span className="font-medium">{amt(l.share, moneyOf(adv.plan!), mixed)}</span>
                     </div>

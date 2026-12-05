@@ -4,7 +4,7 @@ import { Link, useParams } from "react-router-dom"
 import { call } from "../lib/api"
 import { Button } from "../components/ui/button"
 import { cur, fmtAmount } from "../lib/money"
-import { t as translate, useUILanguage } from "../lib/i18n"
+import { t as translate, useUILanguage, localName } from "../lib/i18n"
 
 /** Printable cancellation confirmation - the guest's proof, with the
  * cancellation number front and center. */
@@ -68,7 +68,7 @@ export default function CancellationLetter() {
       <div className="rounded-xl border border-zinc-200 bg-white p-8 print:border-0">
         <div className="mb-6 flex items-start justify-between border-b border-zinc-300 pb-4">
           <div>
-            <h1 className="text-lg font-bold">{d.property.property_name}</h1>
+            <h1 className="text-lg font-bold">{localName(d.property.property_name)}</h1>
             <p className="text-xs text-zinc-500">{d.property.address}</p>
             <p className="text-xs text-zinc-500">
               {d.property.phone}
@@ -132,7 +132,7 @@ export default function CancellationLetter() {
 
         <p className="mt-8 text-sm text-zinc-500">{translate("Warm regards,")}<br />
           <span className="font-medium text-zinc-900">
-            {d.property.property_name}
+            {localName(d.property.property_name)}
           </span>
         </p>
       </div>

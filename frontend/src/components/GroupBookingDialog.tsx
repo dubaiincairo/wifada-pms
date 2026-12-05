@@ -11,7 +11,7 @@ import {
 import { serverError } from "../lib/resource"
 import { cur, fmtAmount } from "../lib/money"
 import { freeCounts, type RoomSales } from "../lib/roomsToSell"
-import { useT } from "../lib/i18n"
+import { useT, localName } from "../lib/i18n"
 import { Button } from "./ui/button"
 import PhoneInput from "./PhoneInput"
 
@@ -520,7 +520,7 @@ export default function GroupBookingDialog(props: {
                     <label className="block">
                       <span className="mb-1 block text-xs text-zinc-500">{t("Room type")}</span>
                       <select className={inputCls} value={b.room_type} onChange={(e) => setBlock(i, { room_type: e.target.value })}>
-                        {options?.room_types.map((rt) => <option key={rt.name} value={rt.name}>{rt.room_type_name}</option>)}
+                        {options?.room_types.map((rt) => <option key={rt.name} value={rt.name}>{localName(rt.room_type_name)}</option>)}
                       </select>
                     </label>
                     <label className="block">
@@ -718,7 +718,7 @@ export default function GroupBookingDialog(props: {
                   <tbody>
                     {prices.rows.map((r) => (
                       <tr key={r.room_type} className="border-t border-zinc-100">
-                        <td className="py-1 pe-2">{r.room_type_name}{r.group_rate && <span className="ms-1 text-xs text-brand-700">{t("group rate")}</span>}</td>
+                        <td className="py-1 pe-2">{localName(r.room_type_name)}{r.group_rate && <span className="ms-1 text-xs text-brand-700">{t("group rate")}</span>}</td>
                         <td className="py-1 pe-2 text-end">{r.room_nights}</td>
                         <td className="py-1 pe-2 text-end">{money(r.rate)}</td>
                         <td className="py-1 text-end">{money(r.total)}</td>

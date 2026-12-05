@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState } from "react"
 import { callGuest, call } from "../lib/api"
 import { serverError } from "../lib/resource"
 import { fmtMoney } from "../lib/money"
-import { t as translate, useUILanguage } from "../lib/i18n"
+import { t as translate, useUILanguage, localName } from "../lib/i18n"
 import { Button } from "./ui/button"
 
 const inputCls =
@@ -77,7 +77,7 @@ export default function BookingLinks({ property, slug }: { property: string; slu
           <span className="mb-1 block text-sm font-medium text-zinc-600">{translate("Room type")}</span>
           <select className={inputCls} value={room} onChange={(e) => setRoom(e.target.value)}>
             <option value="">{translate("Any room type")}</option>
-            {(show?.room_types ?? []).map((r) => <option key={r.name} value={r.name}>{r.room_type_name}</option>)}
+            {(show?.room_types ?? []).map((r) => <option key={r.name} value={r.name}>{localName(r.room_type_name)}</option>)}
           </select>
         </label>
         <label className="block">

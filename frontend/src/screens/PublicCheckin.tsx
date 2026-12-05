@@ -10,7 +10,7 @@ import NationalityList from "../components/NationalityList"
 import { normalizeNationality } from "../lib/nationalities"
 import { GuestLaundryCard } from "./laundry/GuestLaundryCard"
 import { adoptUiLocale } from "../lib/money"
-import { useT, t as translate } from "../lib/i18n"
+import { useT, t as translate, localName } from "../lib/i18n"
 import { adoptGuestLanguage } from "../lib/dir"
 import { LanguageSwitcher } from "../components/LanguageSwitcher"
 
@@ -244,7 +244,7 @@ export default function PublicCheckin() {
             )}
           </div>
           <div className="min-w-0 flex-1">
-            <h1 className="text-lg font-semibold">{p.property_name}</h1>
+            <h1 className="text-lg font-semibold">{localName(p.property_name)}</h1>
             <p className="text-sm text-zinc-500">{t("Online check-in")} · {p.city}</p>
           </div>
           <LanguageSwitcher />

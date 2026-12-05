@@ -11,7 +11,7 @@ import { todayPlus } from "../lib/stay"
 import { call, getCurrentProperty, serverError } from "../lib/api"
 import { listResource } from "../lib/resource"
 import { useAuth } from "../lib/auth"
-import { useT } from "../lib/i18n"
+import { useT, localName } from "../lib/i18n"
 
 const ADMIN = ["Hotel Admin", "System Manager", "Administrator"]
 
@@ -652,7 +652,7 @@ function Receipt({ name, onClose }: { name: string; onClose: () => void }) {
   if (!r) return null
   return (
     <div className="rounded-2xl border border-zinc-300 bg-white p-4 text-sm print:border-0">
-      <div className="font-semibold">{r.property.property_name}</div>
+      <div className="font-semibold">{localName(r.property.property_name)}</div>
       <div className="text-xs text-zinc-500">{[r.property.address, r.property.city].filter(Boolean).join(", ")}</div>
       <div className="mt-2 flex justify-between"><span>{t("Receipt")} {r.number}</span><span>{r.date}</span></div>
       <div className="mt-1">{r.who}</div>

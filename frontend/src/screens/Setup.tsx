@@ -9,7 +9,7 @@ import { Button } from "../components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card"
 import { cn } from "../lib/utils"
 import { cur, loadLocale } from "../lib/money"
-import { useT, t as translate } from "../lib/i18n"
+import { useT, t as translate, localName } from "../lib/i18n"
 import GoLiveImport from "./GoLiveImport"
 import { UsageSetupCard } from "./settings/UsageReportingPage"
 
@@ -1064,7 +1064,7 @@ export default function Setup() {
           {step === reviewStep && (
             <div className="space-y-2 text-sm">
               <p>
-                <span className="font-medium">{prop.property_name}</span>
+                <span className="font-medium">{localName(prop.property_name)}</span>
                 {prop.city && <span className="text-zinc-500"> · {prop.city}</span>}
               </p>
               <div className="flex flex-wrap gap-1.5">

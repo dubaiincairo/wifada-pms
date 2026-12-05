@@ -9,7 +9,7 @@ import { BedDouble, Lock, LogIn, LogOut, RefreshCw, Search } from "lucide-react"
 import type { ShellContext } from "../AppShell"
 import { getRoomsBoard, type BoardRoom, type RoomsBoard } from "../lib/rooms"
 import { serverError } from "../lib/resource"
-import { useT, t as translate } from "../lib/i18n"
+import { useT, t as translate, localName } from "../lib/i18n"
 import { cn } from "../lib/utils"
 import { Button } from "../components/ui/button"
 import RoomDrawer, { HK_TONE } from "../components/RoomDrawer"
@@ -225,7 +225,7 @@ export default function Rooms() {
               <option value="all">{t("All room types")}</option>
               {(board?.room_types ?? []).map((rt) => (
                 <option key={rt.name} value={rt.name}>
-                  {rt.room_type_name}
+                  {localName(rt.room_type_name)}
                 </option>
               ))}
             </select>
@@ -354,7 +354,7 @@ function RoomTile({ r, onOpen }: { r: BoardRoom; onOpen: () => void }) {
           {occupied && <BedDouble className="size-4" aria-label={t("Occupied")} />}
         </span>
       </div>
-      <div className="mt-1 w-full truncate text-xs opacity-80">{r.room_type_name}</div>
+      <div className="mt-1 w-full truncate text-xs opacity-80">{localName(r.room_type_name)}</div>
       <div className="mt-auto w-full pt-1">
         {who && <div className="truncate text-sm font-semibold">{who}</div>}
         <div className="flex flex-wrap items-center gap-1">

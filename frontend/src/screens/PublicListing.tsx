@@ -20,7 +20,7 @@ import { Sheet } from "../components/ui/sheet"
 import { cur, adoptUiLocale, fmtAmount } from "../lib/money"
 import { formatPhoneDisplay, formatPhoneTel } from "../lib/phone"
 import { petChargeBasis } from "../lib/pets"
-import { useT, t as translate } from "../lib/i18n"
+import { useT, t as translate, localName } from "../lib/i18n"
 import { adoptGuestLanguage } from "../lib/dir"
 import { LanguageSwitcher } from "../components/LanguageSwitcher"
 import { addDays, nightsBetween, stayFromParams, todayPlus } from "../lib/stay"
@@ -444,7 +444,7 @@ export default function PublicListing() {
             {isSite ? t("All properties") : t("Back to property")}
           </Link>
           <span className="ms-auto truncate text-sm font-medium text-zinc-500">
-            {p.property_name}
+            {localName(p.property_name)}
           </span>
           <LanguageSwitcher />
         </div>
@@ -564,7 +564,7 @@ export default function PublicListing() {
                         <div className="flex flex-col justify-between gap-3 p-4 sm:col-span-3 sm:p-5">
                           <div>
                             <h3 className="text-lg font-semibold text-zinc-900">
-                              {rt.room_type_name}
+                              {localName(rt.room_type_name)}
                             </h3>
                             <p className="mt-1 text-sm text-zinc-500">
                               {t("Up to {n} guests", { n: rt.max_total_occupants || rt.adults_capacity })} · {t("From {amount} per night", { amount: `${cur()}${inr(rt.base_price)}` })}

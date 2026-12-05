@@ -10,7 +10,7 @@ import { serverError } from "../lib/resource"
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card"
 import { StatCard } from "../components/ui/stat-card"
 import { cur, moneyLocale } from "../lib/money"
-import { useT, t as translate, useUILanguage } from "../lib/i18n"
+import { useT, t as translate, useUILanguage, localName } from "../lib/i18n"
 
 
 const inr = (n: unknown) =>
@@ -274,7 +274,7 @@ export default function Dashboard() {
                   <tbody className="divide-y divide-zinc-100">
                     {port.properties.map((p) => (
                       <tr key={p.property}>
-                        <td className="py-2 pe-3 font-medium">{p.property_name}</td>
+                        <td className="py-2 pe-3 font-medium">{localName(p.property_name)}</td>
                         <td className="py-2 pe-3 text-end tabular-nums">{p.occupancy_pct}%</td>
                         <td className="py-2 pe-3 text-end tabular-nums">{p.arrivals}</td>
                         <td className="py-2 pe-3 text-end tabular-nums">{p.departures}</td>

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react"
+import { refreshHotelNames } from "../lib/hotelNames"
 import { useParams } from "react-router-dom"
 import { Globe, Plus, Trash2, Eye } from "lucide-react"
 
@@ -65,6 +66,7 @@ export default function BookingEngine() {
 
       const payload: Record<string, unknown> = {
         property_name: doc?.property_name,
+        property_name_ar: doc?.property_name_ar,
         legal_name: doc?.legal_name,
         showcase_description: doc?.showcase_description,
         phone: doc?.phone,
@@ -113,6 +115,7 @@ export default function BookingEngine() {
       }
 
       await updateResource("Property", property, payload)
+      refreshHotelNames()
       setState("saved")
       load()
     } catch (e) {
@@ -213,6 +216,15 @@ export default function BookingEngine() {
                         className={inputCls}
                         value={doc.property_name ?? ""}
                         onChange={(e) => updateField("property_name", e.target.value)}
+                      />
+                    </label>
+                    <label className="block">
+                      <span className="mb-1 block text-sm font-medium text-zinc-600">{translate("Property Name (Arabic)")}</span>
+                      <input
+                        className={inputCls}
+                        dir="rtl"
+                        value={doc.property_name_ar ?? ""}
+                        onChange={(e) => updateField("property_name_ar", e.target.value)}
                       />
                     </label>
                     <label className="block">

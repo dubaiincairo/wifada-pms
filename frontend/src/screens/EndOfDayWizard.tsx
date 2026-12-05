@@ -39,7 +39,7 @@ import { Badge } from "../components/ui/badge"
 import { Button } from "../components/ui/button"
 import { Card } from "../components/ui/card"
 import { cur, fmtAmount } from "../lib/money"
-import { useT, t as translate } from "../lib/i18n"
+import { useT, t as translate, localName } from "../lib/i18n"
 import { cn } from "../lib/utils"
 import { AuditPackView, sessionCols, DataTable, fmtDay } from "./AuditPack"
 
@@ -846,7 +846,7 @@ export default function EndOfDayWizard() {
               : t("Close {d}", { d: fmtDay(state.business_date) })}
           </h1>
           <p className="text-sm text-zinc-500">
-            {state.property_name} · {t("property time {now}", { now: state.property_now.slice(11, 16) })}
+            {localName(state.property_name)} · {t("property time {now}", { now: state.property_now.slice(11, 16) })}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">

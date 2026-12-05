@@ -14,7 +14,7 @@ import { amendStayPreview, call, type RepricePreview } from "../lib/api"
 import { serverError } from "../lib/resource"
 import { toFullPath } from "../lib/routing"
 import { fmtMoney, sellsAlcohol } from "../lib/money"
-import { useT, t as translateUI, useUILanguage } from "../lib/i18n"
+import { useT, t as translateUI, useUILanguage, localName } from "../lib/i18n"
 import { cn } from "../lib/utils"
 import { Button } from "./ui/button"
 import { Badge } from "./ui/badge"
@@ -610,7 +610,7 @@ export default function CheckInDialog(props: {
   const r = flow?.reservation
   const title = r ? t("Check in {name}", { name: r.guest_name }) : t("Check in")
   const description = r
-    ? `${flow?.room.room_type_name ?? ""} · ${r.check_in_date} → ${r.check_out_date} · ${tn(r.adults, "{n} adult", "{n} adults")}${r.children ? ` + ${r.children}` : ""}`
+    ? `${localName(flow?.room.room_type_name ?? "")} · ${r.check_in_date} → ${r.check_out_date} · ${tn(r.adults, "{n} adult", "{n} adults")}${r.children ? ` + ${r.children}` : ""}`
     : undefined
 
   if (finished && flow) {

@@ -5,7 +5,7 @@ import { call, getCurrentProperty } from "../lib/api"
 import { serverError } from "../lib/resource"
 import { Button } from "./ui/button"
 import ConnectedAppIcon from "./ConnectedAppIcon"
-import { useT, t as translate } from "../lib/i18n"
+import { useT, t as translate, localName } from "../lib/i18n"
 
 interface Preview {
   app_id: string
@@ -215,7 +215,7 @@ export default function ConnectApp() {
                     checked={props.includes(p.name)}
                     onChange={() => setProps((x) => toggle(x, p.name))}
                   />
-                  {p.property_name}
+                  {localName(p.property_name)}
                 </label>
               ))}
             </fieldset>

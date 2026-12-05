@@ -7,6 +7,7 @@ import {
   type ComponentType,
   type ReactNode,
 } from "react"
+import { refreshHotelNames } from "../lib/hotelNames"
 import { useSearchParams } from "react-router-dom"
 import { Columns3, Download, Plus, Search, Trash2 } from "lucide-react"
 import { Sheet } from "./ui/sheet"
@@ -31,13 +32,16 @@ import MadeRecipe from "./MadeRecipe"
 import { cur as currencySign, fmtAmount } from "../lib/money"
 import { fmtUnitCost } from "../lib/stockCost"
 import { formPayload, isLocked } from "../lib/formPayload"
-import { useT, t as translate, useUILanguage } from "../lib/i18n"
+import { useT, t as translate, useUILanguage, localName } from "../lib/i18n"
 import { useAuth } from "../lib/auth"
 import { downloadCsv } from "../lib/csv"
 
 /** A config label may name the currency as {cur} ("Total {cur}"): the
  * dictionary keys it that way, and the sign is filled in when shown. */
 const labelVars = () => ({ cur: currencySign() })
+
+/** Saving one of these may change an Arabic name the screens show. */
+const NAMED_DOCTYPES = new Set(["Room Type", "Rate Plan", "Property"])
 
 const BACKDATE_ROLES = ["Finance", "Hotel Admin", "System Manager", "Administrator"]
 
@@ -101,7 +105,8 @@ function loadOptions(src: OptionSource): Promise<Opt[]> {
     limit: 500,
     orderBy: src.orderBy ?? `${lf} asc`,
   }).then((r) =>
-    r.map((x) => ({ value: String(x[vf] ?? ""), label: String(x[lf] ?? x[vf] ?? "") })),
+    // a room type or rate plan shows its Arabic name on an Arabic screen
+    r.map((x) => ({ value: String(x[vf] ?? ""), label: localName(String(x[lf] ?? x[vf] ?? "")) })),
   )
 }
 
@@ -709,6 +714,7 @@ export function ResourceScreen({
       } else if (editing) {
         await updateResource(config.doctype, editing.name, payload)
       }
+      if (NAMED_DOCTYPES.has(config.doctype)) refreshHotelNames()
       setEditing(null)
       load()
     } catch (e) {

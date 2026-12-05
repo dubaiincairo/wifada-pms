@@ -5,7 +5,7 @@ import { call } from "../lib/api"
 import { Button } from "../components/ui/button"
 import { cur, fmtAmount } from "../lib/money"
 import { serverError } from "../lib/resource"
-import { t as translate, useUILanguage } from "../lib/i18n"
+import { t as translate, useUILanguage, localName } from "../lib/i18n"
 
 /** Printable group quotation / proforma - what the group's rooms cost per
  *  type and night, the deposit asked, and the terms - to send the client
@@ -92,7 +92,7 @@ export default function GroupQuotation() {
         <header className="flex items-start justify-between gap-6">
           <div>
             {p.logo_url && <img src={p.logo_url} alt="" className="mb-2 h-12 object-contain" />}
-            <div className="text-lg font-semibold text-zinc-900">{p.property_name}</div>
+            <div className="text-lg font-semibold text-zinc-900">{localName(p.property_name)}</div>
             <div className="text-zinc-500">{p.address}</div>
             <div className="text-zinc-500">{[p.phone, p.email, p.website].filter(Boolean).join(" · ")}</div>
             {p.tax_id && <div className="text-zinc-500">{translate(p.tax_id_label)}: {p.tax_id}</div>}
@@ -131,7 +131,7 @@ export default function GroupQuotation() {
             {prices.rows.map((r) => (
               <tr key={r.room_type} className="border-b border-zinc-100 align-top">
                 <td className="py-2 pe-2">
-                  {r.room_type_name}
+                  {localName(r.room_type_name)}
                   {r.group_rate && <span className="ms-1 text-xs text-brand-700">{translate("group rate")}</span>}
                   {Object.keys(r.nightly).length > 0 && (
                     <div className="text-xs text-zinc-500">

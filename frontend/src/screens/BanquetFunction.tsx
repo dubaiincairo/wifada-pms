@@ -65,7 +65,7 @@ import {
 import { Steps, stepsFor, type StepId } from "./banquet/Steps"
 import Economics from "./banquet/Economics"
 import MenuComposer from "./banquet/MenuComposer"
-import { t as translate, tn, useUILanguage } from "../lib/i18n"
+import { t as translate, tn, useUILanguage, localName } from "../lib/i18n"
 
 export default function BanquetFunction() {
   useUILanguage()
@@ -2580,7 +2580,7 @@ function ReceiptPrint({
         <article className="mx-auto max-w-xl rounded-xl border border-zinc-200 px-8 py-6 text-sm print:border-0">
           <header className="border-b border-zinc-200 pb-3 text-center">
             <h1 className="text-base font-semibold">
-              {doc.property.property_name ?? doc.property.legal_name}
+              {localName(doc.property.property_name ?? doc.property.legal_name)}
             </h1>
             <p className="mt-0.5 text-xs text-zinc-500">
               {[doc.property.address_line, doc.property.city]

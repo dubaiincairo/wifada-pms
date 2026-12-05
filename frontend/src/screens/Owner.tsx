@@ -13,7 +13,7 @@ import { useRealtime } from "../lib/realtime"
 import { useAuth } from "../lib/auth"
 import { visibleApps } from "../lib/apps"
 import type { ShellContext } from "../AppShell"
-import { useT } from "../lib/i18n"
+import { useT, localName } from "../lib/i18n"
 import { cn } from "../lib/utils"
 
 interface Day {
@@ -168,11 +168,11 @@ export default function Owner() {
             }}
             className="mt-2 min-h-11 w-full rounded-xl border border-zinc-200 bg-white px-3 text-base font-medium"
           >
-            {props.map((p) => <option key={p.name} value={p.name}>{p.property_name}</option>)}
+            {props.map((p) => <option key={p.name} value={p.name}>{localName(p.property_name)}</option>)}
             {chainWide && <option value="">{t("All properties, today")}</option>}
           </select>
         ) : (
-          <p className="truncate text-sm text-zinc-500">{snap?.property_name}</p>
+          <p className="truncate text-sm text-zinc-500">{localName(snap?.property_name)}</p>
         )}
       </div>
 
@@ -203,7 +203,7 @@ export default function Owner() {
       {scope === "all" && port && (
         <div className="space-y-3">
           {port.map((p) => (
-            <Section key={p.property} title={p.property_name}>
+            <Section key={p.property} title={localName(p.property_name)}>
               <div className="grid grid-cols-2 gap-3">
                 <Figure label={t("Occupancy")} value={`${p.occupancy_pct}%`} />
                 <Figure label={t("Revenue")} value={money(p.revenue_today)} />

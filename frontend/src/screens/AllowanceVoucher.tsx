@@ -5,7 +5,7 @@ import { call } from "../lib/api"
 import { serverError } from "../lib/resource"
 import { Button } from "../components/ui/button"
 import { cur, fmtAmount } from "../lib/money"
-import { useT, t as translate } from "../lib/i18n"
+import { useT, t as translate, localName } from "../lib/i18n"
 
 /** The printable allowance voucher: the digital form of the paper slip,
  * numbered, with the manager who signed it off with their PIN. Data from
@@ -81,7 +81,7 @@ export default function AllowanceVoucher() {
       <div className="rounded-xl border border-zinc-200 bg-white p-8 text-sm print:border-0">
         <div className="mb-5 flex items-start justify-between border-b border-zinc-300 pb-4">
           <div>
-            <h1 className="text-lg font-bold">{v.property.property_name}</h1>
+            <h1 className="text-lg font-bold">{localName(v.property.property_name)}</h1>
             <p className="text-xs text-zinc-500">{v.property.address}</p>
             {v.property.phone && <p className="text-xs text-zinc-500">{v.property.phone}</p>}
           </div>

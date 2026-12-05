@@ -44,7 +44,8 @@ import { useAuth } from "./lib/auth"
 import { subscribeRealtime } from "./lib/realtime"
 import { getTheme, setTheme } from "./lib/theme"
 import { setLang } from "./lib/dir"
-import { useOfferedLanguages, useT } from "./lib/i18n"
+import { useOfferedLanguages, useT, localName } from "./lib/i18n"
+import { refreshHotelNames } from "./lib/hotelNames"
 import { loadLocale } from "./lib/money"
 import { cn } from "./lib/utils"
 import { useKiosk } from "./lib/kiosk"
@@ -417,6 +418,10 @@ export default function AppShell() {
   const [navOpen, setNavOpen] = useState(false)
 
   useEffect(() => {
+    refreshHotelNames()
+  }, [])
+
+  useEffect(() => {
     getSiteInfo().then((info) => {
       setBuild(versionLabel(info))
       setBrand({ name: info.brand_name ?? null, logo: info.brand_logo ?? null })
@@ -749,14 +754,14 @@ export default function AppShell() {
             >
               {properties.map((p) => (
                 <option key={p.name} value={p.name}>
-                  {p.property_name}
+                  {localName(p.property_name)}
                   {p.city ? ` · ${p.city}` : ""}
                 </option>
               ))}
             </select>
           ) : (
             <span className="min-w-0 truncate text-sm font-medium text-zinc-600">
-              {properties[0]?.property_name ?? ""}
+              {localName(properties[0]?.property_name ?? "")}
             </span>
           )}
           <div className="flex min-w-0 flex-1 justify-center px-2">

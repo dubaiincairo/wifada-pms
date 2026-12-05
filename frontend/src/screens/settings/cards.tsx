@@ -10,7 +10,7 @@ import {
 } from "../../lib/resource"
 import { getTheme, setTheme, type Theme } from "../../lib/theme"
 import { getLang, setLang, langDef, type Lang } from "../../lib/dir"
-import { useOfferedLanguages, useT, t as translateUI, useUILanguage } from "../../lib/i18n"
+import { useOfferedLanguages, useT, t as translateUI, useUILanguage, localName } from "../../lib/i18n"
 import { probeSocket } from "../../lib/realtime"
 import { Button } from "../../components/ui/button"
 import ImageField from "../../components/ImageField"
@@ -1152,7 +1152,7 @@ export function HurdleRatesCard({ property }: { property: string }) {
               >
                 <option value="">{translateUI("All room types")}</option>
                 {roomTypes.map((rt) => (
-                  <option key={rt.name} value={rt.name}>{rt.room_type_name}</option>
+                  <option key={rt.name} value={rt.name}>{localName(rt.room_type_name)}</option>
                 ))}
                 {form.room_type && !roomTypes.some((rt) => rt.name === form.room_type) && (
                   <option value={form.room_type}>{form.room_type}</option>
