@@ -76,7 +76,9 @@ MONTHS = {m: i + 1 for i, m in enumerate(
 
 
 def _norm(s: str) -> str:
-	return re.sub(r"[^a-z0-9]", "", (s or "").lower())
+	# letters and digits of every script: an Arabic company, guest or room
+	# type name must not collapse to "" and match every other one
+	return re.sub(r"[\W_]+", "", (s or "").casefold())
 
 
 def _map_headers(headers, synonyms=None):

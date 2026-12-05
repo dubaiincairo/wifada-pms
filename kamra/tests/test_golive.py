@@ -60,6 +60,16 @@ class TestCompaniesFile(unittest.TestCase):
 		self.assertEqual([i["row"] for i in issues], [6])
 		self.assertIn("Credit Days", golive.TEMPLATES["companies"][1])
 
+	def test_arabic_names_are_distinct(self):
+		csv = ("Company Name,Credit Allowed\n"
+		       "شركة الدار البيضاء,Yes\n"
+		       "شركة الراجحي,Yes\n"
+		       "شركة  الدار البيضاء,Yes\n")  # listed twice (extra space)
+		_h, _m, rows, issues = golive._normalize_companies(csv)
+		self.assertEqual([r["company_name"] for r in rows],
+		                 ["شركة الدار البيضاء", "شركة الراجحي"])
+		self.assertEqual([i["row"] for i in issues], [3])
+
 	def test_missing_name_column(self):
 		_h, _m, rows, issues = golive._normalize_companies("Phone\n123\n")
 		self.assertEqual(rows, [])

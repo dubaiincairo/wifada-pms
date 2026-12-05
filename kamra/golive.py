@@ -208,6 +208,8 @@ def _find_company(name: str) -> str | None:
 	if frappe.db.exists("Corporate Account", name):
 		return name
 	key = _norm(name)
+	if not key:
+		return None
 	for c in frappe.get_all("Corporate Account", pluck="name",
 	                        limit_page_length=0):
 		if _norm(c) == key:
