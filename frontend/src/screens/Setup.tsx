@@ -428,7 +428,7 @@ export default function Setup() {
             )}
             <label className="block">
               <span className="mb-1.5 block text-sm font-medium text-zinc-600">{t("Property name *")}</span>
-              <input className={inputCls} placeholder="Sunrise Residency" value={prop.property_name}
+              <input className={inputCls} placeholder={t("Sunrise Residency")} value={prop.property_name}
                 onChange={(e) => setProp({ ...prop, property_name: e.target.value })} />
             </label>
             <label className="block">
@@ -891,7 +891,7 @@ export default function Setup() {
                     }
                   />
                   <span className="w-40 text-sm">
-                    {translate(mp.label)} ({mp.code})
+                    {translate(mp.label)} (<bdi dir="ltr">{mp.code}</bdi>)
                   </span>
                   <input
                     className={cn(inputCls, "w-32")}
@@ -984,7 +984,7 @@ export default function Setup() {
                   <div key={i} className="flex gap-2">
                     <input className={inputCls} placeholder={t("Outlet name")} value={o.name}
                       onChange={(e) => setOutlets((r) => r.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} />
-                    <select className={cn(inputCls, "w-40 bg-white")} value={o.type}
+                    <select className={cn(inputCls, "w-40 bg-white")} value={o.type} aria-label={t("Outlet type")}
                       onChange={(e) => setOutlets((r) => r.map((x, j) => (j === i ? { ...x, type: e.target.value } : x)))}>
                       {["Restaurant", "Room Service", "Bar", "Spa", "Shop", "Other"].map((x) => <option key={x} value={x}>{translate(x)}</option>)}
                     </select>
@@ -1033,11 +1033,11 @@ export default function Setup() {
                   <div key={i} className="flex gap-2">
                     <input className={inputCls} placeholder={t("Till name")} value={x.name}
                       onChange={(e) => setTills((r) => r.map((y, j) => (j === i ? { ...y, name: e.target.value } : y)))} />
-                    <select className={cn(inputCls, "w-36 bg-white")} value={x.kind}
+                    <select className={cn(inputCls, "w-36 bg-white")} value={x.kind} aria-label={t("Till type")}
                       onChange={(e) => setTills((r) => r.map((y, j) => (j === i ? { ...y, kind: e.target.value } : y)))}>
                       {TILL_KINDS.map((k) => <option key={k} value={k}>{translate(k)}</option>)}
                     </select>
-                    <select className={cn(inputCls, "w-40 bg-white")} value={x.outlet}
+                    <select className={cn(inputCls, "w-40 bg-white")} value={x.outlet} aria-label={t("Outlet")}
                       onChange={(e) => setTills((r) => r.map((y, j) => (j === i ? { ...y, outlet: e.target.value } : y)))}>
                       <option value="">{t("No outlet")}</option>
                       {outlets.filter((o) => o.name.trim()).map((o) => <option key={o.name}>{o.name}</option>)}
@@ -1098,7 +1098,7 @@ export default function Setup() {
                     .filter((m) => m.on)
                     .map((m) => (
                       <Badge key={m.code} tone="brand">
-                        {m.code}
+                        {translate(m.label)}
                       </Badge>
                     ))}
               </div>

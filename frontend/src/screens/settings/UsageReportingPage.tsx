@@ -78,8 +78,8 @@ export function UsageReportingPage() {
           )}
           <details>
             <summary className="cursor-pointer font-medium text-brand-700">{t("See exactly what we send")}</summary>
-            <p className="mt-2 text-xs text-zinc-500">{status.endpoint}</p>
-            <pre className="mt-1 overflow-x-auto rounded-lg bg-zinc-900 p-3 font-mono text-xs text-zinc-100">
+            <p className="mt-2 text-xs text-zinc-500" dir="ltr">{status.endpoint}</p>
+            <pre dir="ltr" tabIndex={0} className="mt-1 overflow-x-auto rounded-lg bg-zinc-900 p-3 font-mono text-xs text-zinc-100">
               {JSON.stringify(status.payload, null, 2)}
             </pre>
           </details>
@@ -228,7 +228,7 @@ export function UsageSetupCard({ prefill }: { prefill: Partial<Registration> }) 
       </div>
       <details>
         <summary className="cursor-pointer font-medium text-brand-700">{t("See exactly what we send")}</summary>
-        <pre className="mt-2 overflow-x-auto rounded-lg bg-zinc-900 p-3 font-mono text-xs text-zinc-100">
+        <pre dir="ltr" tabIndex={0} className="mt-2 overflow-x-auto rounded-lg bg-zinc-900 p-3 font-mono text-xs text-zinc-100">
           {JSON.stringify(status.payload, null, 2)}
         </pre>
       </details>

@@ -10,7 +10,7 @@ import { useOfferedLanguages, useT, t as translate } from "../lib/i18n"
 
 const inputCls =
   "w-full rounded border border-[#E2E8F0] bg-[#ffffff] px-3 py-2 text-sm " +
-  "text-[#191c1e] placeholder:text-[#6f7a71] " +
+  "text-[#191c1e] placeholder:text-[#5c665e] " +
   "focus:outline-2 focus:outline-offset-1 focus:outline-[#1b4dff]"
 
 const DEMO_ACCOUNTS = [
@@ -94,8 +94,8 @@ export default function Login(props: { onSuccess: () => void }) {
         <div className="mb-6 flex flex-col items-center gap-2">
           <img src={asset("gulfotel-mark.svg")} alt="" className="size-14" />
           <img src={asset("gulfotel-logo.png")} alt="Gulfotel" className="h-7 w-auto" />
-          <h1 className="text-xs font-semibold tracking-[0.3em] text-[#6f7a71] rtl:text-sm rtl:tracking-normal">{t("WIFADA PMS")}</h1>
-          <label className="mt-1 flex items-center gap-2 text-xs text-[#6f7a71]">
+          <h1 className="text-xs font-semibold tracking-[0.3em] text-[#5c665e] rtl:text-sm rtl:tracking-normal">{t("WIFADA PMS")}</h1>
+          <label className="mt-1 flex items-center gap-2 text-xs text-[#5c665e]">
             <span>{t("Language")}</span>
             <select
               className="rounded border border-[#E2E8F0] bg-white px-2 py-1 text-xs text-[#3f4941]"
@@ -187,7 +187,7 @@ export default function Login(props: { onSuccess: () => void }) {
           }}
         >
           <h1 className="text-base font-semibold text-[#0d268a]">{t("Reset password")}</h1>
-          <p className="text-sm text-[#6f7a71]">
+          <p className="text-sm text-[#5c665e]">
             {t("Enter the email or username for your Wifada account. If it is registered, we will send a reset link.")}
           </p>
           <label className="block">
@@ -228,7 +228,7 @@ export default function Login(props: { onSuccess: () => void }) {
           </Button>
           <button
             type="button"
-            className="w-full text-center text-sm text-[#6f7a71] hover:text-[#1b4dff]"
+            className="w-full text-center text-sm text-[#5c665e] hover:text-[#1b4dff]"
             onClick={() => {
               setMode("sign-in")
               setError(null)
@@ -245,7 +245,7 @@ export default function Login(props: { onSuccess: () => void }) {
           <p className="mb-3 rounded bg-[#fffbeb] px-3 py-2 text-center text-xs leading-relaxed text-[#92400e]">
             {t("Shared playground, not a live hotel. Play data is wiped every night and the sample hotel is seeded again. Don't put real guests, payments or API keys here.")}
           </p>
-          <p className="mb-2 text-center text-xs text-[#6f7a71]">
+          <p className="mb-2 text-center text-xs text-[#5c665e]">
             {t("Demo accounts - one tap to try each role")}
           </p>
           <div className="grid grid-cols-2 gap-2">
@@ -263,7 +263,7 @@ export default function Login(props: { onSuccess: () => void }) {
         </div>
         )}
         {version && (
-          <p className="mt-6 text-center text-[11px] text-[#6f7a71]">
+          <p className="mt-6 text-center text-[11px] text-[#5c665e]">
             Wifada PMS v{version}
           </p>
         )}

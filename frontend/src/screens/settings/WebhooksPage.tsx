@@ -68,7 +68,7 @@ function SecretOnce({ secret, onDone }: { secret: string; onDone: () => void }) 
         {t("Signing secret - copy it now. It won't be shown again.")}
       </p>
       <div className="flex items-stretch gap-2">
-        <code className="flex-1 overflow-x-auto rounded-md bg-white px-3 py-2 font-mono text-xs text-zinc-800">
+        <code dir="ltr" className="flex-1 overflow-x-auto rounded-md bg-white px-3 py-2 font-mono text-xs text-zinc-800">
           {secret}
         </code>
         <Button
@@ -156,7 +156,7 @@ function HookForm({
                 }
               />
               <span>
-                <code className="font-mono text-xs text-zinc-800">{ev.event}</code>
+                <code dir="ltr" className="font-mono text-xs text-zinc-800">{ev.event}</code>
                 <span className="block text-xs text-zinc-500">{t(ev.description)}</span>
               </span>
             </label>
@@ -387,7 +387,7 @@ export function WebhooksPage({ property }: { property: string }) {
                 <div key={d.name} className="px-3 py-2 text-sm">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <Badge tone={STATUS_TONE[d.status]}>{t(d.status)}</Badge>
-                    <code className="font-mono text-xs text-zinc-800">{d.event}</code>
+                    <code dir="ltr" className="font-mono text-xs text-zinc-800">{d.event}</code>
                     <span className="text-xs text-zinc-500">{hookLabel(d.webhook)}</span>
                     <span className="ms-auto text-xs text-zinc-400">
                       {d.creation.slice(0, 16)}
@@ -433,7 +433,7 @@ export function WebhooksPage({ property }: { property: string }) {
                     )}
                   </div>
                   {open === d.name && (
-                    <pre className={cn("mt-2 max-h-72 overflow-auto rounded-lg bg-zinc-900 p-3 text-xs text-zinc-100")}>
+                    <pre dir="ltr" tabIndex={0} className={cn("mt-2 max-h-72 overflow-auto rounded-lg bg-zinc-900 p-3 text-xs text-zinc-100")}>
                       {payload}
                     </pre>
                   )}
@@ -452,7 +452,7 @@ export function WebhooksPage({ property }: { property: string }) {
           <p>
             {t("Each request carries X-Kamra-Event, X-Kamra-Event-Id, X-Kamra-Timestamp and X-Kamra-Signature. Recompute the signature over the raw body and reject old timestamps:")}
           </p>
-          <pre className="overflow-x-auto rounded-lg bg-zinc-900 p-3 text-xs leading-relaxed text-zinc-100">
+          <pre dir="ltr" tabIndex={0} className="overflow-x-auto rounded-lg bg-zinc-900 p-3 text-xs leading-relaxed text-zinc-100">
 {`expected = "sha256=" + HMAC_SHA256(secret, timestamp + "." + raw_body).hex()
 valid = constant_time_equal(expected, X-Kamra-Signature)
         and abs(now - timestamp) < 300`}

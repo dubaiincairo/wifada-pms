@@ -11,7 +11,7 @@ import { Button } from "../components/ui/button"
 
 const inputCls =
   "w-full rounded border border-[#E2E8F0] bg-[#ffffff] px-3 py-2 text-sm " +
-  "text-[#191c1e] placeholder:text-[#6f7a71] " +
+  "text-[#191c1e] placeholder:text-[#5c665e] " +
   "focus:outline-2 focus:outline-offset-1 focus:outline-[#1b4dff]"
 
 export default function UpdatePassword() {
@@ -55,7 +55,7 @@ export default function UpdatePassword() {
   if (status === "loading" && !byKey) {
     return (
       <Shell>
-        <p className="text-sm text-[#6f7a71]">{t("Loading…")}</p>
+        <p className="text-sm text-[#5c665e]">{t("Loading…")}</p>
       </Shell>
     )
   }
@@ -93,7 +93,7 @@ export default function UpdatePassword() {
             ? t("Choose a new password")
             : t("Change password")}
       </h1>
-      <p className="mb-4 text-sm text-[#6f7a71]">
+      <p className="mb-4 text-sm text-[#5c665e]">
         {byKey
           ? t("Pick a password you have not used on this hotel before.")
           : t("Enter your current password, then the new one twice.")}
@@ -178,7 +178,7 @@ export default function UpdatePassword() {
       {!byKey && (
         <Link
           to="/"
-          className="mt-4 inline-block text-sm text-[#6f7a71] hover:text-[#1b4dff]"
+          className="mt-4 inline-block text-sm text-[#5c665e] hover:text-[#1b4dff]"
         >
           {t("Cancel")}
         </Link>
@@ -201,7 +201,7 @@ function Shell(props: { children: ReactNode }) {
         <div className="mb-6 flex flex-col items-center gap-2">
           <img src={asset("gulfotel-mark.svg")} alt="" className="size-14" />
           <img src={asset("gulfotel-logo.png")} alt="Gulfotel" className="h-7 w-auto" />
-          <p className="text-xs font-semibold tracking-[0.3em] text-[#6f7a71] rtl:text-sm rtl:tracking-normal">{t("WIFADA PMS")}</p>
+          <p className="text-xs font-semibold tracking-[0.3em] text-[#5c665e] rtl:text-sm rtl:tracking-normal">{t("WIFADA PMS")}</p>
         </div>
         <div className="rounded border border-[#E2E8F0] bg-white p-6">{props.children}</div>
       </div>

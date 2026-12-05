@@ -7,7 +7,7 @@ import { Button } from "../components/ui/button"
 import { Badge } from "../components/ui/badge"
 import { cn } from "../lib/utils"
 import { cur, sellsAlcohol } from "../lib/money"
-import { t as translate, useUILanguage } from "../lib/i18n"
+import { t as translate, useUILanguage, localName } from "../lib/i18n"
 
 /** Bulk menu upload: paste or drop a spreadsheet export, see exactly how the
  * columns map and what would be created vs updated, then import. Mirrors the
@@ -99,9 +99,9 @@ export default function MenuImport({
       "description",
     ]
     const rows = [
-      ["Paneer Tikka", "Starters", "320", "veg", "no", "yes", "Kitchen", "Char-grilled cottage cheese"],
-      ["Chicken Biryani", "Mains", "380", "non-veg", "no", "yes", "Kitchen", ""],
-      ["Kingfisher Draught", "Beverages", "250", "", "yes", "yes", "Bar", ""],
+      ["Hummus", "Starters", "220", "veg", "no", "yes", "Kitchen", "Chickpeas, tahini, olive oil"],
+      ["Grilled Chicken", "Mains", "380", "non-veg", "no", "yes", "Kitchen", ""],
+      ["Draught Beer", "Beverages", "250", "", "yes", "yes", "Bar", ""],
     ]
     // a dry property's template has no alcohol column (index 4) or bar row
     const shown = sellsAlcohol() ? rows : rows.slice(0, 2).map((r) => r.filter((_, i) => i !== 4))
@@ -332,12 +332,12 @@ export default function MenuImport({
                 <option value="">{translate("Choose an outlet…")}</option>
                 {outlets.map((o) => (
                   <option key={o.name} value={o.name}>
-                    {o.outlet_name}
+                    {localName(o.outlet_name)}
                   </option>
                 ))}
               </select>
               <span className="mt-1 block text-xs text-zinc-400">{translate("Used for every row - unless your file has its own")}{" "}
-                <code>outlet</code>{translate(" column.")}</span>
+                <code dir="ltr">outlet</code>{translate(" column.")}</span>
             </label>
 
             <div className="flex flex-wrap gap-2">
@@ -358,13 +358,14 @@ export default function MenuImport({
               <span className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-zinc-600">
                 <Table2 className="size-4" aria-hidden />{translate("…or paste the rows here")}</span>
               <textarea
+                dir="ltr"
                 className={cn(inputCls, "h-56 font-mono text-xs")}
                 placeholder={
                   (sellsAlcohol()
                     ? "item_name,category,price,veg,alcohol,available,station\n" +
-                      "Paneer Tikka,Starters,320,veg,no,yes,Kitchen"
+                      "Hummus,Starters,220,veg,no,yes,Kitchen"
                     : "item_name,category,price,veg,available,station\n" +
-                      "Paneer Tikka,Starters,320,veg,yes,Kitchen")
+                      "Hummus,Starters,220,veg,yes,Kitchen")
                 }
                 value={csv}
                 onChange={(e) => {
@@ -373,8 +374,10 @@ export default function MenuImport({
                 }}
               />
             </label>
-            <p className="text-xs text-zinc-400">{translate("Headers are matched loosely - ")}<em>{translate("Dish / Item / Product")}</em>,{" "}
-              <em>{translate("Rate / Price / MRP")}</em>, <em>{translate("Veg / Non-Veg")}</em>{translate(" all work. Only ")}<strong>{translate("item name")}</strong>{translate(" and ")}<strong>{translate("price")}</strong>{translate(" are required. Re-importing updates existing dishes instead of duplicating them.")}</p>
+            {/* the header names are what the importer matches, in English, so they
+                stay as written (isolated left-to-right) in every language */}
+            <p className="text-xs text-zinc-400">{translate("Headers are matched loosely - ")}<bdi dir="ltr"><em>Dish / Item / Product</em></bdi>{translate(", ")}
+              <bdi dir="ltr"><em>Rate / Price / MRP</em></bdi>{translate(", ")}<bdi dir="ltr"><em>Veg / Non-Veg</em></bdi>{translate(" all work. Only ")}<bdi dir="ltr"><strong>item_name</strong></bdi>{translate(" and ")}<bdi dir="ltr"><strong>price</strong></bdi>{translate(" are required. Re-importing updates existing dishes instead of duplicating them.")}</p>
           </div>
         )}
       </div>

@@ -5,7 +5,7 @@ import { serverError } from "../lib/resource"
 import { Button } from "../components/ui/button"
 import { cn } from "../lib/utils"
 import { cur } from "../lib/money"
-import { t as translate, useUILanguage } from "../lib/i18n"
+import { t as translate, useUILanguage, localName } from "../lib/i18n"
 
 /* Choices: the groups a captain is asked about when a dish goes on the bill -
    milk, ice, extras. A group belongs to one outlet and lists the dishes that
@@ -247,7 +247,7 @@ export default function ModifierManager({ onClose, onChanged }: { onClose: () =>
                       <select className={cn(inputCls, "w-full")} value={form.outlet} disabled={!!form.name}
                         onChange={(e) => patch({ outlet: e.target.value, items: new Set() })}>
                         <option value="">{translate("Pick…")}</option>
-                        {(data?.outlets ?? []).map((o) => <option key={o.name} value={o.name}>{o.outlet_name}</option>)}
+                        {(data?.outlets ?? []).map((o) => <option key={o.name} value={o.name}>{localName(o.outlet_name)}</option>)}
                       </select>
                     </label>
                     <label className="flex items-start gap-2 text-sm">

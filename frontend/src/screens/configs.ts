@@ -795,6 +795,7 @@ export const outletsConfig: ScreenConfig = {
   ],
   form: [
     { field: "outlet_name", label: "Outlet name", type: "data", required: true },
+    { field: "outlet_name_ar", label: "Arabic name", type: "data", hint: "Shown on Arabic screens, tills and the kitchen display." },
     { field: "outlet_type", label: "Type", type: "select", options: ["Restaurant", "Room Service", "Bar", "Spa", "Shop", "Other"] },
     { field: "gst_rate", label: "Tax %", type: "float" },
     { field: "levy_label", label: "Levy name", type: "data", ownRow: true,

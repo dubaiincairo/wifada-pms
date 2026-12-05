@@ -90,6 +90,41 @@ function StatusPill({ status }: { status: CheckStatus }) {
   )
 }
 
+/** The server words each check in English with the numbers baked in
+ *  ("Installed 2.8.6 — latest stable is 2.8.7."). Match the known shapes and
+ *  say them in the screen's language; the values are isolated so a version
+ *  or a zone name keeps its own direction inside Arabic. Anything unknown
+ *  (a raw database error) shows as the server sent it. */
+const DETAILS: [RegExp, string][] = [
+  [/^Installed (\S+) — latest stable is (\S+)\.$/, "Installed {a} — latest stable is {b}."],
+  [/^Installed (\S+) matches latest stable (\S+)\.$/, "Installed {a} matches latest stable {b}."],
+  [/^Installed (\S+); latest on GitHub is (\S+)\.$/, "Installed {a}; latest on GitHub is {b}."],
+  [/^Installed (\S+) is ahead of latest GitHub release (\S+) \(develop \/ pre-release build\)\.$/,
+    "Installed {a} is ahead of latest GitHub release {b} (develop / pre-release build)."],
+  [/^Installed (\S+)\. Could not reach GitHub \((.*)\)\.$/, "Installed {a}. Could not reach GitHub ({b})."],
+  [/^Frappe (\S+) — Wifada targets Frappe v16\.$/, "Frappe {a} — Wifada targets Frappe v16."],
+  [/^Frappe (\S+)\.$/, "Frappe {a}."],
+  [/^kamra \+ frappe present\. Optional: (.+)\.$/, "kamra + frappe present. Optional: {a}."],
+  [/^Missing required app\(s\): (.+)\. Installed: (.+)\.$/, "Missing required app(s): {a}. Installed: {b}."],
+  [/^([\d.]+) GB free of ([\d.]+) GB \((\d+)% free\)\.$/, "{a} GB free of {b} GB ({c}% free)."],
+  [/^Could not measure: (.*)$/, "Could not measure: {a}"],
+  [/^Site clock: (.+)\.$/, "Site clock: {a}."],
+  [/^Site clock is (.+); no Property yet\.$/, "Site clock is {a}; no Property yet."],
+  [/^Property timezone differs from site \((.+)\)\. Set Time zone under Admin → Settings → Property\.$/,
+    "Property timezone differs from site ({a}). Set Time zone under Admin → Settings → Property."],
+]
+const isolate = (v: string) => `\u2066${v}\u2069`
+function checkDetail(detail: string): string {
+  for (const [re, key] of DETAILS) {
+    const m = re.exec(detail)
+    if (m) {
+      const [a = "", b = "", c = ""] = m.slice(1).map(isolate)
+      return translate(key, { a, b, c })
+    }
+  }
+  return translate(detail)
+}
+
 export default function SystemHealth() {
   const { t } = useT()
   const [data, setData] = useState<HealthPayload | null>(null)
@@ -156,21 +191,21 @@ export default function SystemHealth() {
             </CardHeader>
             <CardContent className="grid gap-3 sm:grid-cols-3">
               <div className="rounded-lg border border-zinc-100 bg-zinc-50 px-3 py-2">
-                <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">
+                <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-400 rtl:tracking-normal">
                   {t("Installed")}
                 </p>
-                <p className="mt-0.5 font-mono text-sm font-semibold">
-                  kamra {data.installed.kamra}
+                <p className="mt-0.5 text-sm font-semibold">
+                  {t("Wifada")} <bdi dir="ltr" className="font-mono">{data.installed.kamra}</bdi>
                 </p>
                 <p className="text-xs text-zinc-500">
-                  Frappe {data.installed.frappe ?? "-"}
+                  {t("Frappe")} <bdi dir="ltr" className="font-mono">{data.installed.frappe ?? "-"}</bdi>
                 </p>
               </div>
               <div className="rounded-lg border border-zinc-100 bg-zinc-50 px-3 py-2">
-                <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">
+                <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-400 rtl:tracking-normal">
                   {t("Latest on GitHub")}
                 </p>
-                <p className="mt-0.5 font-mono text-sm font-semibold">
+                <p className="mt-0.5 font-mono text-sm font-semibold" dir={data.latest.tag ? "ltr" : undefined}>
                   {data.latest.tag ?? t("Unavailable")}
                 </p>
                 {data.latest.url && (
@@ -186,10 +221,10 @@ export default function SystemHealth() {
                 )}
               </div>
               <div className="rounded-lg border border-zinc-100 bg-zinc-50 px-3 py-2">
-                <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">
+                <p className="text-[11px] font-medium uppercase tracking-wider text-zinc-400 rtl:tracking-normal">
                   {t("Site")}
                 </p>
-                <p className="mt-0.5 truncate font-mono text-sm font-semibold">
+                <p className="mt-0.5 truncate font-mono text-sm font-semibold" dir="ltr">
                   {data.installed.site}
                 </p>
               </div>
@@ -220,11 +255,11 @@ export default function SystemHealth() {
                             className="text-zinc-400 hover:text-brand-700"
                             aria-label={t("Open details")}
                           >
-                            <ExternalLink className="size-3.5" />
+                            <ExternalLink className="size-3.5" aria-hidden />
                           </a>
                         )}
                       </p>
-                      <p className="mt-0.5 text-sm text-zinc-500">{c.detail}</p>
+                      <p className="mt-0.5 text-sm text-zinc-500">{checkDetail(c.detail)}</p>
                     </div>
                     <StatusPill status={c.status} />
                   </div>
@@ -240,22 +275,22 @@ export default function SystemHealth() {
             <CardContent className="space-y-3 text-sm text-zinc-600">
               <p>{t(data.upgrade.note)}</p>
               <div className="rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2">
-                <p className="text-xs font-medium uppercase tracking-wider text-zinc-400">
+                <p className="text-xs font-medium uppercase tracking-wider text-zinc-400 rtl:tracking-normal">
                   {t("Docker (self-host)")}
                 </p>
-                <code className="mt-1 block break-all font-mono text-xs text-zinc-800">
+                <code dir="ltr" className="mt-1 block break-all font-mono text-xs text-zinc-800">
                   docker pull {data.upgrade.docker_latest}
                 </code>
                 <p className="mt-1 text-xs text-zinc-500">
                   {t("Then recreate the stack / run migrate. Nightly channel")}:{" "}
-                  <code className="font-mono">{data.upgrade.docker_nightly}</code>
+                  <code dir="ltr" className="font-mono">{data.upgrade.docker_nightly}</code>
                 </p>
               </div>
               <div className="rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2">
-                <p className="text-xs font-medium uppercase tracking-wider text-zinc-400">
+                <p className="text-xs font-medium uppercase tracking-wider text-zinc-400 rtl:tracking-normal">
                   {t("Bench")}
                 </p>
-                <code className="mt-1 block whitespace-pre-wrap break-all font-mono text-xs text-zinc-800">
+                <code dir="ltr" className="mt-1 block whitespace-pre-wrap break-all font-mono text-xs text-zinc-800">
                   {data.upgrade.bench}
                 </code>
               </div>

@@ -284,6 +284,7 @@ export default function Banquet() {
                 <Search className="pointer-events-none absolute start-2.5 top-1/2 size-3.5 -translate-y-1/2 text-zinc-400" />
                 <input
                   className={inputCls + " !w-52 ps-8"}
+                  aria-label={t("Search")}
                   placeholder={t("Customer, company, hall…")}
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
@@ -293,6 +294,7 @@ export default function Banquet() {
                 className={inputCls + " !w-auto"}
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
+                aria-label={t("Filter by status")}
               >
                 <option value="">{t("All statuses")}</option>
                 <option value="awaiting">{t("Awaiting guest response")}</option>

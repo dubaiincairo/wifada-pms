@@ -59,9 +59,8 @@ def registry(property: str):
 		},
 		{
 			"category": "Guest messaging (WhatsApp)",
-			"blurb": "WhatsApp is the guest channel in India, Southeast Asia "
-			         "and the Gulf. The Meta Cloud API integration is open "
-			         "source and included - bring your own number.",
+			"blurb": "WhatsApp is where most guests already are. The Meta Cloud API "
+			         "integration is open source and included - bring your own number.",
 			"cards": [
 				_module("WhatsApp - Meta Cloud API",
 				        "Booking confirmations, self check-in links, payment "

@@ -74,13 +74,15 @@ export default function FinishSetup() {
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className={cn("flex items-center gap-1.5 text-sm font-medium", i.done && "text-zinc-400 line-through")}>
+                      <span className="sr-only">{i.done ? t("Done") : t("To do")}: </span>
                       {t(i.label)}
                       {i.doc && <InfoTip doc={i.doc}>{t(i.detail)}</InfoTip>}
                     </p>
                     <p className="text-xs text-zinc-500">{t(i.detail)}</p>
                   </div>
                   {!i.done && (
-                    <Link to={i.to} className="shrink-0 text-sm font-medium text-brand-700 hover:underline">
+                    <Link to={i.to} aria-label={t("Do it: {task}", { task: t(i.label) })}
+                      className="-my-2 inline-flex min-h-11 shrink-0 items-center px-1 text-sm font-medium text-brand-700 hover:underline">
                       {t("Do it")} <span className="inline-block rtl:rotate-180" aria-hidden>→</span>
                     </Link>
                   )}

@@ -84,6 +84,7 @@ export default function BanquetDiary() {
             className={inputCls + " !w-auto"}
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
+            aria-label={translate("Filter by status")}
           >
             <option value="">{translate("All statuses")}</option>
             {STATUSES.map((s) => (

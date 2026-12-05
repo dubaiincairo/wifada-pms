@@ -3,7 +3,7 @@ import { X, Plus, Trash2, Search, CircleAlert } from "lucide-react"
 import { call, getCurrentProperty } from "../lib/api"
 import { Button } from "../components/ui/button"
 import { cn } from "../lib/utils"
-import { t as translate, useUILanguage } from "../lib/i18n"
+import { t as translate, useUILanguage, localName } from "../lib/i18n"
 import { cur } from "../lib/money"
 import { fmtCost, recipeTotals } from "../lib/recipeCost"
 import { useAuth } from "../lib/auth"
@@ -166,7 +166,7 @@ export default function RecipeManager({ onClose }: { onClose: () => void }) {
                         {d.lines || "-"}
                       </span>
                     </div>
-                    <div className="truncate text-xs text-zinc-400">{d.outlet_name}
+                    <div className="truncate text-xs text-zinc-400">{localName(d.outlet_name)}
                       {d.tracked && <span className="ms-1 text-emerald-700">· {translate("own stock")}</span>}
                     </div>
                     {d.lines > 0 && (
@@ -191,7 +191,7 @@ export default function RecipeManager({ onClose }: { onClose: () => void }) {
               <>
                 <div className="border-b border-zinc-100 px-5 py-3">
                   <div className="text-base font-bold text-zinc-800">{picked.item_name}</div>
-                  <div className="text-xs text-zinc-500">{picked.outlet_name}</div>
+                  <div className="text-xs text-zinc-500">{localName(picked.outlet_name)}</div>
                 </div>
 
                 <div className="flex-1 overflow-y-auto px-5 py-3">
@@ -227,6 +227,7 @@ export default function RecipeManager({ onClose }: { onClose: () => void }) {
                             <tr key={i}>
                               <td className="py-1.5 pe-2">
                                 <select value={l.ingredient}
+                                  aria-label={translate("Ingredient")}
                                   onChange={(e) => setLines(lines.map((x, j) =>
                                     j === i ? { ...x, ingredient: e.target.value } : x))}
                                   className="w-full rounded border border-zinc-300 px-2 py-1 text-sm">
@@ -240,6 +241,7 @@ export default function RecipeManager({ onClose }: { onClose: () => void }) {
                               </td>
                               <td className="py-1.5 pe-2 whitespace-nowrap">
                                 <input type="number" min="0" step="any" inputMode="decimal"
+                                  aria-label={translate("Quantity")}
                                   value={l.qty}
                                   onChange={(e) => setLines(lines.map((x, j) =>
                                     j === i ? { ...x, qty: e.target.value } : x))}

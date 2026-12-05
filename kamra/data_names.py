@@ -20,6 +20,7 @@ NAMED = {
 	"Property": ("property_name", "property_name_ar"),
 	"Room Type": ("room_type_name", "room_type_name_ar"),
 	"Rate Plan": ("rate_plan_name", "rate_plan_name_ar"),
+	"POS Outlet": ("outlet_name", "outlet_name_ar"),
 }
 
 

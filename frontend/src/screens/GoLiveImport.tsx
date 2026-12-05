@@ -305,12 +305,13 @@ export default function GoLiveImport({
                   <option value="cloudbeds">{t("Cloudbeds export")}</option>
                 </select>
               )}
-              <label className="cursor-pointer rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm font-medium text-zinc-700 hover:border-brand-400">
+              <label className="cursor-pointer rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm font-medium text-zinc-700 hover:border-brand-400 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand-600">
                 {t("Upload CSV file")}
+                {/* sr-only, not hidden: a hidden input can't take keyboard focus */}
                 <input
                   type="file"
                   accept=".csv,text/csv"
-                  className="hidden"
+                  className="sr-only"
                   onChange={async (e) => {
                     const f = e.target.files?.[0]
                     if (f) setFile(kind, await f.text())
@@ -328,9 +329,11 @@ export default function GoLiveImport({
               </p>
             )}
             <textarea
+              dir="ltr"
+              aria-label={t("Or paste the file here")}
               className={cn(inputCls, "font-mono text-xs")}
               rows={7}
-              placeholder={translate(PLACEHOLDER[kind])}
+              placeholder={PLACEHOLDER[kind]}
               value={files[kind]}
               onChange={(e) => setFile(kind, e.target.value)}
             />

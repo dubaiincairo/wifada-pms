@@ -273,7 +273,7 @@ export function McpAccessPage() {
             {shownTools.map((tool) => (
               <li key={tool.name} className="flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 hover:bg-zinc-50">
                 <span className="min-w-0 truncate text-sm">
-                  <code className="text-xs">{tool.name}</code>
+                  <code dir="ltr" className="text-xs">{tool.name}</code>
                   <span className="ms-2 text-xs text-zinc-400">{t(tool.group)}</span>
                   {tool.mutating && <Badge tone="amber" className="ms-2">{t("changes data")}</Badge>}
                 </span>

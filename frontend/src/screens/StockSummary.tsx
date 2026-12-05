@@ -8,7 +8,7 @@ import { call, getCurrentProperty } from "../lib/api"
 import { serverError } from "../lib/resource"
 import { downloadCsv } from "../lib/csv"
 import { periodRange, type Period } from "../lib/periods"
-import { useT, t as translate } from "../lib/i18n"
+import { useT, t as translate, localName } from "../lib/i18n"
 import { cn } from "../lib/utils"
 import { Button } from "../components/ui/button"
 
@@ -102,7 +102,7 @@ export default function StockSummary({ outlets, outlet, onOpen }: {
         )}
         <select className={box} value={where} onChange={(e) => setWhere(e.target.value)} aria-label={t("Outlet")}>
           <option value="">{t("All outlets")}</option>
-          {outlets.map((o) => <option key={o.name} value={o.name}>{o.outlet_name}</option>)}
+          {outlets.map((o) => <option key={o.name} value={o.name}>{localName(o.outlet_name)}</option>)}
         </select>
         <input className={box} value={search} onChange={(e) => setSearch(e.target.value)}
           placeholder={t("Search…")} aria-label={t("Search…")} />
@@ -139,7 +139,7 @@ export default function StockSummary({ outlets, outlet, onOpen }: {
                     <button type="button" className="text-start">{r.ingredient_name}</button>
                   </td>
                   <td className="px-3 py-2 text-zinc-500">{translate(r.category) || "-"}</td>
-                  {all && <td className="px-3 py-2 text-zinc-500">{r.outlet_name}</td>}
+                  {all && <td className="px-3 py-2 text-zinc-500">{localName(r.outlet_name)}</td>}
                   {COLUMNS.map((c) => (
                     <td key={c} className={cn("px-3 py-2 text-end tabular-nums",
                       c === "ending" ? "font-bold text-zinc-900" : r[c] === 0 ? "text-zinc-300" : "text-zinc-700",

@@ -1136,6 +1136,7 @@ function DishSheet({
                     <td className="py-1.5 pe-2">
                       <select
                         className={inputCls + " !py-1"}
+                        aria-label={translate("Ingredient")}
                         value={r.ingredient ?? ""}
                         onChange={(e) =>
                           setRecipe((rs) =>

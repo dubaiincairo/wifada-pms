@@ -361,12 +361,12 @@ function GatewayHelp({ property, gateway, hasKeys }: {
       {info.needs_webhook ? (
         <p>
           {t("In Razorpay, add a webhook for the payment_link.paid event pointing to")}{" "}
-          <code className="select-all break-all rounded bg-white px-1 py-0.5 text-xs">{info.webhook_url}</code>
+          <code dir="ltr" className="select-all break-all rounded bg-white px-1 py-0.5 text-xs">{info.webhook_url}</code>
         </p>
       ) : (
         <p>
           {t("Nothing to set up in Cashfree: every link reports back to")}{" "}
-          <code className="select-all break-all rounded bg-white px-1 py-0.5 text-xs">{info.webhook_url}</code>
+          <code dir="ltr" className="select-all break-all rounded bg-white px-1 py-0.5 text-xs">{info.webhook_url}</code>
           . {t("Guests need a mobile number on their profile to receive a Cashfree link.")}
         </p>
       )}
@@ -850,7 +850,7 @@ export function AgentAccessCard() {
       <CardContent className="space-y-3 text-sm">
         <p className="text-zinc-600">
           <Link to="/assistant" className="font-medium text-brand-700 hover:underline">{translateUI("Wifada Agent → AI Provider")}</Link>{": "}{translateUI("Use the MCP URL to connect ChatGPT, Claude or another compatible provider. Each person signs in as themselves with OAuth.")}</p>
-        <pre className="overflow-x-auto rounded-lg bg-zinc-100 p-3 text-xs leading-relaxed text-zinc-700">
+        <pre dir="ltr" tabIndex={0} className="overflow-x-auto rounded-lg bg-zinc-100 p-3 text-xs leading-relaxed text-zinc-700">
           {`claude mcp add --transport http kamra ${window.location.origin}/mcp`}
         </pre>
         <p className="text-xs text-zinc-400">{translateUI("Service keys for unattended agents are issued by IT under Developers.")}</p>
@@ -998,7 +998,7 @@ export function LaundryRatesCard({ property }: { property: string }) {
         </div>
         <div className="flex gap-2">
           <Button variant="ghost" disabled={rates.length === 0} onClick={exportCsv}>{translateUI("Export CSV")}</Button>
-          <label className="inline-flex cursor-pointer items-center rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm font-medium text-zinc-800 transition-colors hover:bg-zinc-100">{translateUI("Import CSV")}<input type="file" accept=".csv,text/csv" className="hidden"
+          <label className="inline-flex cursor-pointer items-center rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm font-medium text-zinc-800 transition-colors hover:bg-zinc-100 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand-600">{translateUI("Import CSV")}<input type="file" accept=".csv,text/csv" className="sr-only"
               onChange={(e) => {
                 const f = e.target.files?.[0]
                 if (f) importCsv(f)
@@ -1015,7 +1015,7 @@ export function LaundryRatesCard({ property }: { property: string }) {
           <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl bg-zinc-50 p-2">
             <input className="w-36 rounded-lg border border-zinc-300 px-2 py-1.5 text-sm" placeholder={translateUI("Item (Shirt…)")}
               value={form.item} onChange={(e) => setForm({ ...form, item: e.target.value })} autoFocus />
-            <select className="rounded-lg border border-zinc-300 px-2 py-1.5 text-sm"
+            <select className="rounded-lg border border-zinc-300 px-2 py-1.5 text-sm" aria-label={translateUI("Service")}
               value={form.service} onChange={(e) => setForm({ ...form, service: e.target.value })}>
               {["Wash & Iron", "Dry Clean", "Iron Only"].map((s) => <option key={s} value={s}>{translateUI(s)}</option>)}
             </select>

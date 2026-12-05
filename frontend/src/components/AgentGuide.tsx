@@ -145,7 +145,7 @@ export function menuTiles(): Tile[] {
     { id: "change", icon: CalendarClock, label: translate("Change a stay"),
       hint: translate("Extra night, new dates, another room") },
     { id: "payment", icon: Wallet, label: translate("Take a payment"),
-      hint: translate("Cash, UPI, card or bank") },
+      hint: translate("Cash, card or bank") },
     { id: "order", icon: UtensilsCrossed, label: translate("Food order"),
       hint: translate("Room service or a table, straight to the kitchen") },
     { id: "charge", icon: Receipt, label: translate("Add a charge"),
@@ -438,7 +438,7 @@ export function flows(): Record<FlowId, Flow> {
         key: "mode",
         load: async () => ({
           ask: translate("How did they pay?"),
-          choices: ["Cash", "UPI", "Card", "Bank"].map((m) => ({ label: translate(m), value: m })),
+          choices: ["Cash", "Card", "Bank"].map((m) => ({ label: translate(m), value: m })),
         }),
       },
     ],
