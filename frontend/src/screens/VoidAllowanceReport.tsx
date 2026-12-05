@@ -12,6 +12,25 @@ import { Button } from "../components/ui/button"
 import { useT, t as translate } from "../lib/i18n"
 import { fmtStamp } from "../components/financeDates"
 
+/** The server writes each log line in English ("Voided Room Charge ... - reason").
+ * Re-word the known shapes in the screen's language; anything else shows as written. */
+const DETAIL_SHAPES: [RegExp, string, string[]][] = [
+  [/^Asked for an allowance of (.+?): (.*)$/s, "Asked for an allowance of {amount}: {text}", ["amount", "text"]],
+  [/^Allowance (.+?) - (.*?) \(asked by (.+)\)$/s, "Allowance {amount} - {text} (asked by {who})", ["amount", "text", "who"]],
+  [/^Allowance (.+?) - (.*)$/s, "Allowance {amount} - {text}", ["amount", "text"]],
+  [/^Allowance (.+?): (.*)$/s, "Allowance {amount}: {text}", ["amount", "text"]],
+  [/^Voided (.+?) - (.*)$/s, "Voided {what} - {text}", ["what", "text"]],
+  [/^Voided (.+)$/s, "Voided {what}", ["what"]],
+  [/^Invoice (\S+) cancelled: (.*)$/s, "Invoice {what} cancelled: {text}", ["what", "text"]],
+]
+function localDetail(detail: string): string {
+  for (const [re, key, names] of DETAIL_SHAPES) {
+    const m = detail.match(re)
+    if (m) return translate(key, Object.fromEntries(names.map((n, i) => [n, m[i + 1]])))
+  }
+  return detail
+}
+
 interface Row {
   when: string
   actor: string
@@ -217,7 +236,7 @@ export default function VoidAllowanceReport() {
                       <span className="block text-xs text-zinc-400">{t("approved by {name}", { name: r.approver })}</span>
                     ) : null}
                   </td>
-                  <td className="px-3 py-2 text-zinc-700"><bdi>{r.detail ?? "-"}</bdi></td>
+                  <td className="px-3 py-2 text-zinc-700">{r.detail ? localDetail(r.detail) : "-"}</td>
                 </tr>
               ))
             )}
