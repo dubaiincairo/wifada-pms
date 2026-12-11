@@ -230,6 +230,10 @@ export function ActivityTab({ property }: { property: string }) {
   const [kind, setKind] = useState("")
   const { allowed } = useAuth()
   const { t } = useT()
+  const lang = useUILanguage()
+  // Arabic screens stay fully Arabic: the server writes the "why" note in English,
+  // so the list hides an English-only note there. It stays in the row details.
+  const showNote = (note: string) => lang !== "ar" || /[\u0600-\u06FF]/.test(note)
   const canSeeSignIns = allowed("Agent Action Log", "view_sign_ins", SIGN_IN_ROLES)
   const [page, setPage] = useState(0)
   const [expanded, setExpanded] = useState<string | null>(null)
@@ -348,7 +352,7 @@ export function ActivityTab({ property }: { property: string }) {
                     <span className="font-medium">
                       {prettyAction(r.action_type)}
                     </span>
-                    {r.rationale && (
+                    {r.rationale && showNote(r.rationale) && (
                       <span className="text-zinc-500"> - {r.rationale}</span>
                     )}
                   </td>
@@ -403,7 +407,7 @@ export function ActivityTab({ property }: { property: string }) {
                             <p className="text-zinc-600">
                               <span className="text-[11px] font-medium uppercase tracking-wider text-zinc-400">{translate("Why:")}{" "}
                               </span>
-                              {detail.rationale}
+                              <bdi dir="auto">{detail.rationale}</bdi>
                             </p>
                           )}
                           {(detail.before_snapshot || detail.after_snapshot) != null && (
