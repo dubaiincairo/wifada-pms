@@ -35,5 +35,8 @@ git commit -am "Sync Kamra vX.Y.Z + rebrand" && git push
 - Gulfotel logo/icons and Gulfotel cobalt brand colours.
 - Usage reporting is always off: `WIFADA_OFF` in `kamra/telemetry.py` stops the daily
   heartbeat to kamrapms.com. Keep it when merging upstream.
+- Marketplace shows only what a Gulf hotel can use: `_gulf_only()` in `kamra/marketplace.py`
+  keeps the Saudi and UAE country packs and hides the other countries, India-only accounting and
+  the upstream country-pack link. Keep it when merging upstream.
 - Left unchanged on purpose (they are data, not text): DocType and Role names, `X-Kamra-*`
   webhook headers, Python module paths.
