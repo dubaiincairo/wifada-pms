@@ -39,7 +39,7 @@ def registry(property: str):
 	me = frappe.session.user
 	has_key = bool(frappe.db.get_value("User", me, "api_key"))
 
-	return [
+	return _gulf_only([
 		{
 			"category": "Kamra apps",
 			"blurb": "The rooms of your PMS - every app is open and included.",
@@ -213,7 +213,28 @@ def registry(property: str):
 				 "status": "on_request", "action": "pair"},
 			],
 		},
-	]
+	])
+
+
+# Wifada (Gulfotel): show only what a Gulf hotel can use. Hides the other
+# countries' tax packs, India-only accounting and the upstream "write your own
+# country pack" link. Keep this filter when merging upstream Kamra.
+GULF_COUNTRY_PACKS = {"Saudi Arabia", "United Arab Emirates"}
+NOT_FOR_GULF = {"ERPNext + India Compliance", "Your country"}
+
+
+def _gulf_only(categories):
+	out = []
+	for cat in categories:
+		cards = [
+			c for c in cat["cards"]
+			if c.get("name") not in NOT_FOR_GULF
+			and (cat["category"] != "Country packs"
+			     or c.get("name") in GULF_COUNTRY_PACKS)
+		]
+		if cards:
+			out.append({**cat, "cards": cards})
+	return out
 
 
 def _module(name, blurb, planned=False, detail=None):
